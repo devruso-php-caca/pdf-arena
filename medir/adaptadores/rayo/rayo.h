@@ -1,6 +1,6 @@
 // Rayo: interfaces entre módulos.
 //
-//   quijote.c   protocolo de la arena y elección de ruta para cada página
+//   rayo.c      protocolo de la arena y elección de ruta para cada página
 //   objetos.c, fichero.c, arbol.c   lector propio de la estructura del PDF
 //   inflar.c    Deflate propio, con decodificación especulativa en paralelo
 //   contenido.c analizador de streams de contenido

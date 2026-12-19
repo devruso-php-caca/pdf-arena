@@ -12,7 +12,7 @@ y árboles de páginas de un millón de niveles) lo calcula con algoritmos propi
   arbitraria (el recorrido normal se abandona cuando cargaría demasiados object streams).
 - **Deflate (`inflar.c`)**: descompresor propio que parte un único flujo en tramos que empiezan en
   cabeceras de bloque reconocibles y los decodifica a la vez, cosiendo los tramos que encajan.
-- **Formularios en cascada (`formas.c`)**: compone grupos de transparencia aislados con sus modos de
+- **Formularios en cascada (`puente.c`)**: compone grupos de transparencia aislados con sus modos de
   mezcla, alfas y máscaras de luminosidad, guardando cada formulario una sola vez como textura al tamaño
   en que se ve.
 - **Ruta vectorial (`motor.c`, `raster.c`)**: intérprete propio de contenidos masivos, trazos y rellenos
