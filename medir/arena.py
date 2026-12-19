@@ -99,6 +99,7 @@ LECTORES = {
     'laminapdf': '',
     'kret-pdf-engine': '',
     'quijote': 'MuPDF más motores propios contra los molinos de viento',
+    'rayo': 'todo propio, sin MuPDF salvo de reserva',
     'sioyek': 'su motor, MuPDF 1.20.0, con sus pasos',
     'churro': 'PHP puro: ni una extensión de dibujo, solo zlib',
     'vibepdf': 'el mejor peor lector de PDFs del mundo',
@@ -113,6 +114,7 @@ AUTORES = {
     'churro': 'williamgds',
     'kret-pdf-engine': 'no0bie',
     'vibepdf': 'vgb95',
+    'rayo': 'devruso',
 }
 
 # Lectores cuyas celdas de resultados se tapan con un emoji en la web y en la hoja (decisión del
@@ -131,7 +133,7 @@ def comando(lector, fichero, prefijo, paginas):
     """Línea de comandos del adaptador, o None si el lector no está instalado."""
     pags = [str(p) for p in paginas]
     if lector in ('pdfium', 'mupdf', 'sumatrapdf', 'poppler', 'pdfkit', 'puntillista', 'laminapdf',
-                  'kret-pdf-engine', 'quijote', 'sioyek', 'vibepdf'):
+                  'kret-pdf-engine', 'quijote', 'rayo', 'sioyek', 'vibepdf'):
         exe = os.path.join(BIN, lector)
         return [exe, fichero, str(LADO), prefijo, *pags] if os.path.exists(exe) else None
     if lector == 'churro':
@@ -185,6 +187,12 @@ def compilar(_args):
                                      os.path.join(rel, 'libmupdf.a'), '-lz',
                                      os.path.join(rel, 'libmupdf-third.a'), '-lm',
                                      '-o', os.path.join(BIN, 'quijote')]))
+        fuentes = sorted(glob.glob(os.path.join(ADAPT, 'rayo', '*.c')))
+        trabajos.append(('rayo', ['cc', '-std=c11', '-O3', '-pthread', '-Wall', '-Wextra',
+                                  '-I', os.path.join(mupdf, 'include'), *fuentes,
+                                  os.path.join(rel, 'libmupdf.a'), '-lz',
+                                  os.path.join(rel, 'libmupdf-third.a'), '-lm',
+                                  '-o', os.path.join(BIN, 'rayo')]))
         # vibe-pdf: un proceso por baldosa de 4x4 píxeles; ver adaptadores/vibepdf/README.md.
         trabajos.append(('vibepdf', ['cc', '-O2', '-Wall', '-I', ADAPT,
                                      '-I', os.path.join(mupdf, 'include'),
@@ -472,6 +480,7 @@ TEXTO_LECTORES = """\
 - **[El Puntillista](medir/adaptadores/puntillista/README.md)**: no es un visor de uso general. Reconoce las construcciones concretas de estos PDFs, tal como los escribía `generar.py` antes de la semilla, y las dibuja con algoritmos propios; el resto se lo deja a MuPDF. Con los PDFs de semilla no reconoce ninguna y todo lo dibuja MuPDF.
 - **[LaminaPDF](https://github.com/SecureCMD/laminapdf)** y **[kret-pdf-engine](https://github.com/no0bie/kret-pdf-engine)**: motores propios (kret-pdf-engine, en C11 y sin MuPDF ni PDFium) que CMake descarga y compila desde su repositorio, en la versión fijada en su adaptador. Los dos dibujan con todos los núcleos.
 - **[Quijote](medir/adaptadores/quijote/README.md)**: dibuja con motores propios lo que a un rasterizador corriente le cuesta minutos (geometría más fina que un píxel, patrones anidados, funciones larguísimas, imágenes y mallas enormes) y deja el resto a MuPDF. Reparte el trabajo entre todos los núcleos.
+- **[Rayo](medir/adaptadores/rayo/README.md)**: motor propio en C11 sin MuPDF como pintor (solo lo usa de reserva): analizador de PDF, descompresión Deflate en paralelo de un único flujo, compositor de formularios en cascada con transparencias y modos de mezcla, intérprete vectorial con cobertura analítica para geometría más fina que un píxel, sombreados Tipo 1 y 5 con funciones PostScript compiladas, patrones anidados por muestreo, reducción de imágenes gigantes en streaming y árboles de páginas de un millón de niveles. Reparte el trabajo entre todos los núcleos.
 - **[Churro](medir/adaptadores/churro/README.md)**: PHP puro, sin librerías de dibujo (solo el zlib de PHP), con analizador, rasterizador e intérprete propios. Se mide con PHP 8.6.0 compilado desde su código fuente, con el JIT activado, y reparte los sombreados caros entre los núcleos con procesos (`pcntl_fork`).
 - **[vibe-pdf](medir/adaptadores/vibepdf/README.md)**: MuPDF, pero divide cada página en 62.500 baldosas de 4 × 4 píxeles y abre un proceso nuevo por baldosa, que reabre el documento, dibuja la página entera y conserva su trozo. No se mide: con el límite de 5 minutos no terminaría ninguna página (la más rápida, la de los guiones, le llevaría unos 47).
 """
