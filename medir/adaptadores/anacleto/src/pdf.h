@@ -66,6 +66,9 @@ double pdf_pagina_userunit(const PdfPagina *p);
 // /Resources heredado, ya resuelto, o NULL.
 const PdfObj *pdf_pagina_recursos(const PdfPagina *p);
 
+// Diccionario /Page de la página ya resuelto, o NULL.
+const PdfObj *pdf_pagina_dict(const PdfPagina *p);
+
 // Contenido de la página decodificado y concatenado (si /Contents es un
 // array, las partes se separan con un salto de línea). Nunca es NULL salvo
 // falta de memoria; *n recibe el tamaño. Lo libera quien llama con free().

@@ -52,11 +52,11 @@ static _Thread_local int puente_profundidad;
 static int eval_func4_imagen(void *ctx, const PdfObj *funcion, int nin, const float *in,
                              int nout, float *out) {
     (void)ctx;
-    if (!funcion || nin < 0 || nout < 0 || nin > 16 || nout > 16) return 0;
+    if (!funcion || nin < 0 || nout < 0 || nin > 64 || nout > 64) return 0;
     size_t n = 0;
     uint8_t *codigo = pdf_stream(funcion, &n);
     if (!codigo) return 0;
-    double entrada[16] = {0.0}, salida[16] = {0.0};
+    double entrada[64] = {0.0}, salida[64] = {0.0};
     for (int i = 0; i < nin; i++) entrada[i] = isfinite(in[i]) ? (double)in[i] : 0.0;
     int ok = jit_interpretar(codigo, n, entrada, nin, salida, nout) == 0;
     free(codigo);

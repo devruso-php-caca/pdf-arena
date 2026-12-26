@@ -227,11 +227,12 @@ static void leer_coord(LectorBits *lb, const SombraDef *def, float *dst) {
     dst[1] = (float)(def->decode[2] + (double)vy * (def->decode[3] - def->decode[2]) / mx);
 }
 
-// Lee un color de ncomp componentes, decodificado.
+// Lee un color de ncomp (o 1 si con_funcion) componentes, decodificado.
 static void leer_color(LectorBits *lb, const SombraDef *def, float *dst) {
     int bm = def->bits_comp;
+    int nc = def->con_funcion ? 1 : def->ncomp;
     double mc = (double)(((uint64_t)1 << bm) - 1);
-    for (int k = 0; k < def->ncomp; k++) {
+    for (int k = 0; k < nc; k++) {
         uint32_t v = lb_leer(lb, bm);
         dst[k] = (float)(def->decode[4 + 2 * k] +
                          (double)v * (def->decode[5 + 2 * k] - def->decode[4 + 2 * k]) / mc);
@@ -258,6 +259,8 @@ static inline uint32_t empaquetar_rgb(const float rgb[3]) {
 typedef struct {
     LienzoSombra *l;
     const SombraDef *def;
+    FuncEval fn;
+    void *fnctx;
     Matriz m;       // del espacio del sombreado al lienzo
     uint32_t *sub;  // n_sub muestras RGBA empaquetadas por píxel (a=255 si pintada, 0 si vacía)
     int sub_propio; // 1 si `sub` lo reservó Malla y debe liberarlo malla_terminar
@@ -267,10 +270,24 @@ typedef struct {
     int puede_sub;   // cabe en memoria el búfer de submuestras
 } Malla;
 
+static inline void malla_evalua_color(const Malla *m, const double *interp,
+                                      double *comp_out, float rgb[3]) {
+    if (m->def->con_funcion && m->fn) {
+        double t = interp[0];
+        m->fn(m->fnctx, &t, comp_out);
+        aplicar_color(m->def, comp_out, rgb);
+    } else {
+        aplicar_color(m->def, interp, rgb);
+    }
+}
+
 static void malla_iniciar(Malla *m, LienzoSombra *l, const SombraDef *def, Matriz mat,
+                          FuncEval fn, void *fnctx,
                           int x0, int y0, int x1, int y1) {
     m->l = l;
     m->def = def;
+    m->fn = fn;
+    m->fnctx = fnctx;
     m->m = mat;
     m->x0 = x0;
     m->y0 = y0;
@@ -439,10 +456,11 @@ static void malla_pixel(Malla *m, const Gouraud *g, int x, int y, double r0, dou
         } else {
             l0 = l1 = l2 = 1.0 / 3.0;
         }
-        int ncomp = m->def->ncomp;
-        for (int k = 0; k < ncomp; k++)
+        int n_datos = m->def->con_funcion ? 1 : m->def->ncomp;
+        double comp_fn[SOMBRA_MAX_COMP];
+        for (int k = 0; k < n_datos; k++)
             comp[k] = l0 * g->ca[k] + l1 * g->cb[k] + l2 * g->cc[k];
-        aplicar_color(m->def, comp, rgb);
+        malla_evalua_color(m, comp, comp_fn, rgb);
         lienzo_mezclar(m->l, x, y, rgb, (float)dentro / (float)(n * n));
         return;
     } else if (m->muestras == 1) {
@@ -472,10 +490,11 @@ static void malla_pixel(Malla *m, const Gouraud *g, int x, int y, double r0, dou
     } else {
         l0 = l1 = l2 = 1.0 / 3.0;
     }
-    int ncomp = m->def->ncomp;
-    for (int k = 0; k < ncomp; k++)
+    int n_datos = m->def->con_funcion ? 1 : m->def->ncomp;
+    double comp_fn[SOMBRA_MAX_COMP];
+    for (int k = 0; k < n_datos; k++)
         comp[k] = l0 * g->ca[k] + l1 * g->cb[k] + l2 * g->cc[k];
-    aplicar_color(m->def, comp, rgb);
+    malla_evalua_color(m, comp, comp_fn, rgb);
     malla_frag_mask(m, x, y, mask, rgb);
 }
 
@@ -491,7 +510,7 @@ static void malla_pixel(Malla *m, const Gouraud *g, int x, int y, double r0, dou
 static void malla_triangulo(Malla *m, const Punto *pa, const Punto *pb, const Punto *pc,
                            const float *ca, const float *cb, const float *cc) {
     const SombraDef *def = m->def;
-    int ncomp = def->ncomp;
+    int ncomp = def->con_funcion ? 1 : def->ncomp;
     double ax = pa->x, ay = pa->y;
     double bx = pb->x, by = pb->y;
     double cx = pc->x, cy = pc->y;
@@ -561,9 +580,9 @@ static void malla_triangulo(Malla *m, const Punto *pa, const Punto *pb, const Pu
         return;
     }
 
-    // Con tres componentes y sin máscara de color, el recorte del interior es
-    // directo: se decide una vez por triángulo.
-    const int color_directo = !def->a_rgb && ncomp == 3;
+    // Con tres componentes y sin máscara de color ni /Function, el recorte del
+    // interior es directo: se decide una vez por triángulo.
+    const int color_directo = !def->con_funcion && !def->a_rgb && ncomp == 3;
 
     for (int y = iy0; y <= iy1; y += BLOQUE) {
         int y1 = y + BLOQUE - 1;
@@ -626,8 +645,9 @@ static void malla_triangulo(Malla *m, const Punto *pa, const Punto *pb, const Pu
                             comp[2] += dc[2];
                         }
                     } else {
+                        double comp_fn[SOMBRA_MAX_COMP];
                         for (int i = 0; i < ancho; i++) {
-                            aplicar_color(def, comp, rgb);
+                            malla_evalua_color(m, comp, comp_fn, rgb);
                             malla_frag_mask(m, x + i, y + j, 0xFu, rgb);
                             for (int k = 0; k < ncomp; k++) comp[k] += dc[k];
                         }
@@ -1093,7 +1113,7 @@ typedef struct {
 static void vert_escala_init(VertEscala *ve, const SombraDef *def) {
     ve->bc = def->bits_coord;
     ve->bm = def->bits_comp;
-    ve->ncomp = def->ncomp;
+    ve->ncomp = def->con_funcion ? 1 : def->ncomp;
     double mx = (double)(((uint64_t)1 << ve->bc) - 1);
     double mc = (double)(((uint64_t)1 << ve->bm) - 1);
     ve->x0 = def->decode[0];
@@ -1633,7 +1653,7 @@ static AEstado pintar_tipo5_paralelo(Malla *m, const SombraDef *def, int n_hilos
     if (def->bits_comp < 1 || def->bits_comp > 16) return A_ERR_FORMATO;
     if (def->bits_flag < 0 || def->bits_flag > 8) return A_ERR_FORMATO;
     if (def->columnas < 2) return A_ERR_FORMATO;
-    int ncomp = def->ncomp;
+    int ncomp = def->con_funcion ? 1 : def->ncomp;
     if (ncomp < 1 || ncomp > SOMBRA_MAX_COMP) return A_ERR_FORMATO;
     if (def->columnas > MALLA_MAX_COLUMNAS) return A_ERR_LIMITE;
     uint64_t bits_vertice =
@@ -1658,7 +1678,7 @@ static AEstado pintar_tipo5_paralelo(Malla *m, const SombraDef *def, int n_hilos
     size_t npix = (size_t)m->ancho * (size_t)m->alto;
     int tw = (m->ancho + 15) >> 4;
     int th = (m->alto + 15) >> 4;
-    if (def->bits_flag == 0 && def->bits_coord == 16 && def->bits_comp == 8 &&
+    if (!def->con_funcion && def->bits_flag == 0 && def->bits_coord == 16 && def->bits_comp == 8 &&
         ncomp == 3 && !def->a_rgb && m->l->canales == 4 &&
         (fila_bits & 7u) == 0 && n_filas >= 32 &&
         npix >= 65536 && npix <= ((size_t)1 << 20) &&
@@ -1780,7 +1800,7 @@ static AEstado pintar_tipo5_paralelo(Malla *m, const SombraDef *def, int n_hilos
     // Camino paralelo cuando las filas tienen longitud constante: cada hilo
     // rasteriza a su búfer de submuestras y luego se fusionan en orden estricto
     // (la submuestra más reciente gana, preservando la oclusión exacta de pliegues).
-    if (n_hilos > 1 && def->bits_flag == 0 && m->l->canales == 4 &&
+    if (!def->con_funcion && n_hilos > 1 && def->bits_flag == 0 && m->l->canales == 4 &&
         n_filas >= 32 && npix > 0 && npix <= ((size_t)1 << 20)) {
         int nf = n_hilos > 8 ? 8 : n_hilos;
         if ((uint64_t)nf > n_filas - 1) nf = (int)(n_filas - 1);
@@ -1875,7 +1895,7 @@ static AEstado pintar_tipo4(Malla *m, const SombraDef *def) {
     if (def->bits_coord < 1 || def->bits_coord > 32) return A_ERR_FORMATO;
     if (def->bits_comp < 1 || def->bits_comp > 16) return A_ERR_FORMATO;
     if (def->bits_flag < 2 || def->bits_flag > 8) return A_ERR_FORMATO;
-    int ncomp = def->ncomp;
+    int ncomp = def->con_funcion ? 1 : def->ncomp;
     if (ncomp < 1 || ncomp > SOMBRA_MAX_COMP) return A_ERR_FORMATO;
     int paso = 2 + ncomp;
     size_t bytes = (size_t)paso * sizeof(float);
@@ -2032,7 +2052,7 @@ static AEstado pintar_parches(Malla *m, const SombraDef *def, int tensor) {
     if (def->bits_coord < 1 || def->bits_coord > 32) return A_ERR_FORMATO;
     if (def->bits_comp < 1 || def->bits_comp > 16) return A_ERR_FORMATO;
     if (def->bits_flag < 2 || def->bits_flag > 8) return A_ERR_FORMATO;
-    int ncomp = def->ncomp;
+    int ncomp = def->con_funcion ? 1 : def->ncomp;
     if (ncomp < 1 || ncomp > SOMBRA_MAX_COMP) return A_ERR_FORMATO;
     int nvert = tensor ? 16 : 12;
     if (def->vertices_parche > 0 && def->vertices_parche != nvert) return A_ERR_FORMATO;
@@ -2153,8 +2173,9 @@ static AEstado pintar_def(LienzoSombra *l, const SombraDef *def, Matriz m, Rect 
     }
     default: {
         if (def->ncomp < 1 || def->ncomp > SOMBRA_MAX_COMP) return A_ERR_FORMATO;
+        if (def->con_funcion && !fn) return A_ERR_FORMATO;
         Malla malla;
-        malla_iniciar(&malla, l, def, m, ix0, iy0, ix1, iy1);
+        malla_iniciar(&malla, l, def, m, fn, fnctx, ix0, iy0, ix1, iy1);
         AEstado est;
         if (def->tipo == SOMBRA_MALLA_RETICULA) est = pintar_tipo5_paralelo(&malla, def, n_hilos);
         else if (def->tipo == SOMBRA_MALLA_LIBRE) est = pintar_tipo4(&malla, def);

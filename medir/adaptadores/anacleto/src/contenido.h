@@ -98,6 +98,21 @@ typedef struct {
     const char *filtros[4];   // cadena de filtros inline (si n_filtros > 0)
     int n_filtros;
     int con_mascara;          // /IM true
+    int hay_decode;
+    double decode[8];
+    int n_decode;
+    int hay_dp;
+    int ccitt_k;
+    int ccitt_cols;
+    int ccitt_rows;
+    int ccitt_align;
+    int ccitt_black1;
+    int ccitt_eol;
+    int ccitt_eob;
+    int predictor;
+    int dp_colors;
+    int dp_bpc;
+    int dp_cols;
     Matriz matriz;            // cuadrado unidad -> página
     Color color;              // color de relleno para /ImageMask
     double opacidad;          // opacidad de relleno (/ca) para /ImageMask
@@ -135,7 +150,10 @@ typedef struct {
     Rect bbox_local;          // /BBox del Form en su espacio local
     int hay_bbox_local;
     Matriz ctm_local;         // espacio local del Form -> espacio de página
+    Matriz smask_ctm;         // CTM vigente al fijar /SMask (independiente de ctm_local)
+    int hay_smask_ctm;
     int recortado;            // 1 si el /BBox quedó recortado significativamente por el clip padre
+    const Clip *clip_externo; // recorte arbitrario del llamador al aislar un Form
     int hay_estado_heredado;  // 1 si los campos siguientes vienen del Estado del intérprete
     Color relleno_heredado;
     Color trazo_heredado;

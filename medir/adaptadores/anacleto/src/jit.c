@@ -66,7 +66,7 @@
 
 // ------------------------------------------------------------------ límites
 
-#define JIT_PILA_MAX 256          // valores en la pila (la especificación exige 100)
+#define JIT_PILA_MAX 1024         // valores en la pila (la especificación exige 100)
 #define JIT_CONTADORES 8          // contadores de bucle anidados como máximo
 #define JIT_MAX_ITEMS 4000000     // nodos del árbol (el oráculo ronda el millón)
 #define JIT_MAX_ANIDAMIENTO 64    // llaves anidadas

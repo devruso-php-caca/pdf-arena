@@ -73,6 +73,10 @@ void dispositivo_reiniciar(Dispositivo *d, Lienzo *lienzo);
 // Concatena `m` a la matriz actual (cm).
 void dispositivo_matriz(Dispositivo *d, Matriz m);
 
+// Interseca el recorte actual del dispositivo con el rectángulo `r` (en
+// espacio de usuario actual). Usado p. ej. para aislar anotaciones /AP.
+void dispositivo_recortar_rect(Dispositivo *d, Rect r);
+
 // q y Q: guarda o restaura el estado, incluido el recorte del rasterizador.
 void dispositivo_guardar(Dispositivo *d);
 void dispositivo_restaurar(Dispositivo *d);

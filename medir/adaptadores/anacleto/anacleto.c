@@ -172,73 +172,6 @@ static Matriz matriz_de_array_pdf(const PdfObj *o) {
     return (Matriz){v[0], v[1], v[2], v[3], v[4], v[5]};
 }
 
-// Localiza el diccionario /Page de la página `p` (base 1) recorriendo /Pages
-// de forma iterativa con salto por /Count. Se usa solo cuando no hay Arbol
-// (pdf.h no expone pdf_pagina_dict).
-typedef struct {
-    const PdfObj *kids;
-    int idx, len;
-} MarcoPagina;
-
-static const PdfObj *pagina_dict_de(const PdfDoc *doc, int p) {
-    if (!doc || p < 1) return NULL;
-    const PdfObj *raiz = pdf_raiz_paginas(doc);
-    if (!raiz) raiz = pdf_dict_get(pdf_catalogo(doc), "Pages");
-    if (!raiz || pdf_tipo(raiz) != PDF_DICT) return NULL;
-    const PdfObj *rkids = pdf_dict_get(raiz, "Kids");
-    if (!rkids || pdf_tipo(rkids) != PDF_ARRAY) return p == 1 ? raiz : NULL;
-
-    MarcoPagina pila_local[64];
-    MarcoPagina *pila = pila_local;
-    int cap = 64, top = 0;
-    pila[top++] = (MarcoPagina){rkids, 0, pdf_array_len(rkids)};
-    int64_t rest = (int64_t)p - 1;
-    const PdfObj *hallada = NULL;
-    int pasos = 0;
-    while (top > 0 && pasos < 1048576) {
-        pasos++;
-        MarcoPagina *m = &pila[top - 1];
-        if (m->idx >= m->len) {
-            top--;
-            continue;
-        }
-        const PdfObj *hijo = pdf_array_get(m->kids, m->idx++);
-        if (!hijo || pdf_tipo(hijo) != PDF_DICT) continue;
-        const PdfObj *kids = pdf_dict_get(hijo, "Kids");
-        if (kids && pdf_tipo(kids) == PDF_ARRAY) {
-            double c = pdf_num(pdf_dict_get(hijo, "Count"), -1.0);
-            if (isfinite(c) && c >= 1.0 && c <= 2.0e9 && rest >= (int64_t)c) {
-                rest -= (int64_t)c;
-                continue;
-            }
-            if (top == cap) {
-                int ncap = cap * 2;
-                if (ncap > 1048576) break;
-                MarcoPagina *np;
-                if (pila == pila_local) {
-                    np = a_malloc((size_t)ncap * sizeof *np);
-                    if (!np) break;
-                    memcpy(np, pila_local, (size_t)top * sizeof *np);
-                } else {
-                    np = a_realloc(pila, (size_t)ncap * sizeof *np);
-                    if (!np) break;
-                }
-                pila = np;
-                cap = ncap;
-            }
-            pila[top++] = (MarcoPagina){kids, 0, pdf_array_len(kids)};
-        } else {
-            if (rest == 0) {
-                hallada = hijo;
-                break;
-            }
-            rest--;
-        }
-    }
-    if (pila != pila_local) free(pila);
-    return hallada;
-}
-
 // Estado mínimo de /OCProperties /D, cargado solo si una anotación tiene /OC.
 typedef struct {
     int cargado, base_off;
@@ -301,10 +234,14 @@ static int ocmd_anot_politica(const char *p, int n_on, int n_off) {
     return n_on == 0;  // /AnyOn por defecto
 }
 
-static int ve_anot_visible(const OcgAnot *oc, const PdfDoc *doc, const PdfObj *o, int prof) {
-    if (!o || prof > 32) return -1;
+static int ve_anot_visible(const OcgAnot *oc, const PdfDoc *doc, const PdfObj *o, int prof,
+                           const PdfObj *pila[33], int *visitas) {
+    if (!o || prof > 32 || !visitas || *visitas >= 4096) return -1;
     o = pdf_resolver(doc, o);
     if (!o) return -1;
+    for (int i = 0; i < prof; i++)
+        if (pila[i] == o) return -1;
+    (*visitas)++;
     int t = pdf_tipo(o);
     if (t == PDF_DICT) return !ocg_anot_oculto(oc, o);
     if (t != PDF_ARRAY) return -1;
@@ -312,10 +249,11 @@ static int ve_anot_visible(const OcgAnot *oc, const PdfDoc *doc, const PdfObj *o
     if (n < 1) return -1;
     const char *op = pdf_nombre(pdf_array_get(o, 0));
     if (!op) return -1;
+    pila[prof] = o;
     if (strcmp(op, "And") == 0) {
         int visto = 0, res = 1;
         for (int i = 1; i < n; i++) {
-            int v = ve_anot_visible(oc, doc, pdf_array_get(o, i), prof + 1);
+            int v = ve_anot_visible(oc, doc, pdf_array_get(o, i), prof + 1, pila, visitas);
             if (v < 0) continue;
             visto = 1;
             if (!v) res = 0;
@@ -325,7 +263,7 @@ static int ve_anot_visible(const OcgAnot *oc, const PdfDoc *doc, const PdfObj *o
     if (strcmp(op, "Or") == 0) {
         int visto = 0, res = 0;
         for (int i = 1; i < n; i++) {
-            int v = ve_anot_visible(oc, doc, pdf_array_get(o, i), prof + 1);
+            int v = ve_anot_visible(oc, doc, pdf_array_get(o, i), prof + 1, pila, visitas);
             if (v < 0) continue;
             visto = 1;
             if (v) res = 1;
@@ -333,7 +271,7 @@ static int ve_anot_visible(const OcgAnot *oc, const PdfDoc *doc, const PdfObj *o
         return visto ? res : -1;
     }
     if (strcmp(op, "Not") == 0 && n >= 2) {
-        int v = ve_anot_visible(oc, doc, pdf_array_get(o, 1), prof + 1);
+        int v = ve_anot_visible(oc, doc, pdf_array_get(o, 1), prof + 1, pila, visitas);
         return v < 0 ? -1 : !v;
     }
     return -1;
@@ -344,7 +282,11 @@ static int oc_anot_oculto(OcgAnot *oc, const PdfDoc *doc, const PdfObj *o) {
     if (!o) return 0;
     ocg_anot_cargar(oc, doc);
     const PdfObj *ve = pdf_dict_get(o, "VE");
-    if (ve && pdf_tipo(ve) == PDF_ARRAY) return ve_anot_visible(oc, doc, ve, 0) == 0;
+    if (ve && pdf_tipo(ve) == PDF_ARRAY) {
+        const PdfObj *pila[33];
+        int visitas = 0;
+        return ve_anot_visible(oc, doc, ve, 0, pila, &visitas) == 0;
+    }
     const PdfObj *ocgs = pdf_dict_get(o, "OCGs");
     if (ocgs) {
         const char *pol = pdf_nombre(pdf_dict_get(o, "P"));
@@ -366,14 +308,6 @@ static int oc_anot_oculto(OcgAnot *oc, const PdfDoc *doc, const PdfObj *o) {
         return 0;
     }
     return ocg_anot_oculto(oc, o);
-}
-
-// lee_numero() de contenido.c no admite exponentes: fijamos rangos finitos
-// y ajustamos valores minúsculos a 0 para formatear con %.10f sin 'e'/'E'.
-static int num_pdf_ok(double *v) {
-    if (!isfinite(*v) || fabs(*v) > 1e15) return 0;
-    if (fabs(*v) < 1e-12) *v = 0.0;
-    return 1;
 }
 
 // Dibuja las apariencias normales (/AP /N) de /Annots aplicando el
@@ -437,12 +371,8 @@ static void dibujar_anotaciones(PdfDoc *doc, const PdfObj *pag_dict, Dispositivo
         double sy = (r.y1 - r.y0) / (tb.y1 - tb.y0);
         Matriz A = {sx, 0.0, 0.0, sy, r.x0 - tb.x0 * sx, r.y0 - tb.y0 * sy};
         Matriz M = matriz_mul(fm, A);
-        double rx0 = r.x0, ry0 = r.y0, rw = r.x1 - r.x0, rh = r.y1 - r.y0;
-        double bx0 = bbox.x0, by0 = bbox.y0, bw = bbox.x1 - bbox.x0, bh = bbox.y1 - bbox.y0;
-        if (!num_pdf_ok(&rx0) || !num_pdf_ok(&ry0) || !num_pdf_ok(&rw) || !num_pdf_ok(&rh) ||
-            !num_pdf_ok(&M.a) || !num_pdf_ok(&M.b) || !num_pdf_ok(&M.c) || !num_pdf_ok(&M.d) ||
-            !num_pdf_ok(&M.e) || !num_pdf_ok(&M.f) ||
-            !num_pdf_ok(&bx0) || !num_pdf_ok(&by0) || !num_pdf_ok(&bw) || !num_pdf_ok(&bh))
+        if (!isfinite(M.a) || !isfinite(M.b) || !isfinite(M.c) || !isfinite(M.d) ||
+            !isfinite(M.e) || !isfinite(M.f))
             continue;
 
         size_t n_ap = 0;
@@ -451,32 +381,11 @@ static void dibujar_anotaciones(PdfDoc *doc, const PdfObj *pag_dict, Dispositivo
             free(ap_bytes);
             continue;
         }
-        char pref[512];
-        int plen = snprintf(pref, sizeof pref,
-                            "q %.10f %.10f %.10f %.10f re W n "
-                            "%.10f %.10f %.10f %.10f %.10f %.10f cm "
-                            "%.10f %.10f %.10f %.10f re W n\n",
-                            rx0, ry0, rw, rh,
-                            M.a, M.b, M.c, M.d, M.e, M.f,
-                            bx0, by0, bw, bh);
-        static const char suf[] = "\nQ";
-        if (plen <= 0 || (size_t)plen >= sizeof pref ||
-            n_ap > SIZE_MAX - (size_t)plen - sizeof suf) {
-            free(ap_bytes);
-            continue;
-        }
-        size_t total = (size_t)plen + n_ap + (sizeof suf - 1);
-        uint8_t *buf = a_malloc(total);
-        if (!buf) {
-            free(ap_bytes);
-            break;
-        }
-        memcpy(buf, pref, (size_t)plen);
-        memcpy(buf + plen, ap_bytes, n_ap);
-        memcpy(buf + plen + n_ap, suf, sizeof suf - 1);
-        free(ap_bytes);
 
         dispositivo_guardar(disp);
+        dispositivo_recortar_rect(disp, r);
+        dispositivo_matriz(disp, M);
+        dispositivo_recortar_rect(disp, bbox);
         int en_grupo = 0;
         const PdfObj *grp = pdf_dict_get(ap, "Group");
         if (grp && pdf_tipo(grp) == PDF_DICT && disp->grupo_inicio && disp->grupo_fin) {
@@ -489,20 +398,20 @@ static void dibujar_anotaciones(PdfDoc *doc, const PdfObj *pag_dict, Dispositivo
                 gr.alfa = 1.0;
                 gr.aislado = pdf_bool(pdf_dict_get(grp, "I"), 0);
                 gr.knockout = pdf_bool(pdf_dict_get(grp, "K"), 0);
-                gr.caja = r;
+                gr.caja = bbox;
                 gr.objeto = ap;
                 gr.bbox_local = bbox;
                 gr.hay_bbox_local = 1;
-                gr.ctm_local = M;
+                gr.ctm_local = matriz_identidad();
                 disp->grupo_inicio(disp, &gr);
                 en_grupo = 1;
             }
         }
-        AEstado ae = contenido_ejecutar_bytes(doc, buf, total, pdf_dict_get(ap, "Resources"),
+        AEstado ae = contenido_ejecutar_bytes(doc, ap_bytes, n_ap, pdf_dict_get(ap, "Resources"),
                                               disp, disp, NULL);
         if (en_grupo) disp->grupo_fin(disp);
         dispositivo_restaurar(disp);
-        free(buf);
+        free(ap_bytes);
         if (ae == A_ERR_MEMORIA) break;
     }
     free((void *)ocg.ocultos);
@@ -695,7 +604,7 @@ int main(int argc, char **argv) {
                                               userunit));
         AEstado dibujo = contenido_ejecutar(doc, pag, disp, disp);
         if (dibujo == A_OK && !senal_recibida) {
-            if (!pag_dict) pag_dict = pagina_dict_de(doc, p);
+            if (!pag_dict) pag_dict = pdf_pagina_dict(pag);
             dibujar_anotaciones(doc, pag_dict, disp);
         }
         int conservar = (dibujo == A_OK && !senal_recibida &&
