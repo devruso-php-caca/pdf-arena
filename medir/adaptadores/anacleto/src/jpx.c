@@ -2185,6 +2185,7 @@ static AEstado decode_tile_comp(const TileComp *tc, int bpc, int max_r,
                                 int32_t **out_i, float **out_f, int *out_is53,
                                 uint32_t **mag_buf, uint8_t **flg_buf, size_t *cap_cb,
                                 uint8_t **seg_buf, size_t *cap_seg) {
+    if (!tc->res || tc->nlevels < 0 || max_r < 0 || max_r > tc->nlevels) return A_OK;
     int64_t cw = tc->res[max_r].x1 - tc->res[max_r].x0;
     int64_t ch = tc->res[max_r].y1 - tc->res[max_r].y0;
     if (cw <= 0 || ch <= 0) return A_OK;
@@ -2260,6 +2261,8 @@ static inline uint8_t sample_to_u8(float v, int bpc, int sgn, int dc_shift) {
 static inline float read_tc_sample(const int32_t *bi, const float *bf, int is_53,
                                    const TileComp *tc, int max_r, int64_t ref_x, int64_t ref_y,
                                    const CompSiz *cs) {
+    if (!tc->res || max_r < 0 || max_r > tc->nlevels) return 0.0f;
+    if (is_53 ? !bi : !bf) return 0.0f;
     int64_t rx0 = tc->res[max_r].x0;
     int64_t ry0 = tc->res[max_r].y0;
     int64_t cw = tc->res[max_r].x1 - rx0;
@@ -2630,23 +2633,39 @@ AEstado jpx_decodificar(const uint8_t *datos, size_t n,
         }
 
         // Decodificar componentes. Si hay MCT (RCT/ICT) y >=3 componentes con misma
-        // geometría, mantener 0..2 simultáneos; si no, procesar componente a componente.
-        CodParams tcod = td->hdr.has_cod ? td->hdr.cod : info.main_hdr.cod;
-        int do_mct = (tcod.mct && info.csiz >= 3 &&
-                      tcs[0].x0 == tcs[1].x0 && tcs[0].x1 == tcs[1].x1 &&
-                      tcs[0].y0 == tcs[1].y0 && tcs[0].y1 == tcs[1].y1 &&
-                      tcs[0].x0 == tcs[2].x0 && tcs[0].x1 == tcs[2].x1 &&
-                      tcs[0].y0 == tcs[2].y0 && tcs[0].y1 == tcs[2].y1 &&
-                      tcs[0].cod.xform == tcs[1].cod.xform &&
-                      tcs[0].cod.xform == tcs[2].cod.xform);
-
+        // geometría reducida, mantener 0..2 simultáneos; si no, procesar componente a componente.
         int32_t *ci[JPX_MAX_COMP] = {0};
         float *cf[JPX_MAX_COMP] = {0};
         int c53[JPX_MAX_COMP] = {0};
         int tc_max_r[JPX_MAX_COMP] = {0};
         for (int c = 0; c < info.csiz; c++) {
-            int mr = tcs[c].nlevels - r_discard;
-            tc_max_r[c] = mr > 0 ? mr : 0;
+            if (!tcs[c].res || tcs[c].nlevels < 0) {
+                tc_max_r[c] = -1;
+            } else {
+                int mr = tcs[c].nlevels - r_discard;
+                if (mr < 0) mr = 0;
+                if (mr > tcs[c].nlevels) mr = tcs[c].nlevels;
+                tc_max_r[c] = mr;
+            }
+        }
+
+        CodParams tcod = td->hdr.has_cod ? td->hdr.cod : info.main_hdr.cod;
+        int do_mct = 0;
+        if (tcod.mct && info.csiz >= 3 &&
+            tc_max_r[0] >= 0 && tc_max_r[1] >= 0 && tc_max_r[2] >= 0 &&
+            tcs[0].res && tcs[1].res && tcs[2].res &&
+            tcs[0].cod.xform == tcs[1].cod.xform &&
+            tcs[0].cod.xform == tcs[2].cod.xform) {
+            const Resolution *r0 = &tcs[0].res[tc_max_r[0]];
+            const Resolution *r1 = &tcs[1].res[tc_max_r[1]];
+            const Resolution *r2 = &tcs[2].res[tc_max_r[2]];
+            if (r0->x1 > r0->x0 && r0->y1 > r0->y0 &&
+                r0->x0 == r1->x0 && r0->x1 == r1->x1 &&
+                r0->y0 == r1->y0 && r0->y1 == r1->y1 &&
+                r0->x0 == r2->x0 && r0->x1 == r2->x1 &&
+                r0->y0 == r2->y0 && r0->y1 == r2->y1) {
+                do_mct = 1;
+            }
         }
 
         // Comprobar presupuesto total de coeficientes vivos si necesitamos varios a la vez.
@@ -2655,6 +2674,7 @@ AEstado jpx_decodificar(const uint8_t *datos, size_t n,
             for (int c = 0; c < info.csiz; c++) {
                 if (c >= 4 && !(jp2.pclr.present && jp2.n_cmap > 0)) continue;
                 int mr = tc_max_r[c];
+                if (!tcs[c].res || mr < 0) continue;
                 int64_t cw = tcs[c].res[mr].x1 - tcs[c].res[mr].x0;
                 int64_t ch = tcs[c].res[mr].y1 - tcs[c].res[mr].y0;
                 size_t cb = 0;
@@ -2674,6 +2694,7 @@ AEstado jpx_decodificar(const uint8_t *datos, size_t n,
         int n_dec = (info.csiz < 4) ? info.csiz : 4;
         if (jp2.pclr.present && jp2.n_cmap > 0) n_dec = info.csiz;
         for (int c = 0; c < n_dec; c++) {
+            if (!tcs[c].res || tc_max_r[c] < 0) continue;
             st = decode_tile_comp(&tcs[c], info.comp[c].bpc, tc_max_r[c],
                                   &ci[c], &cf[c], &c53[c],
                                   &mag_buf, &flg_buf, &cap_cb, &seg_buf, &cap_seg);
@@ -2690,18 +2711,20 @@ AEstado jpx_decodificar(const uint8_t *datos, size_t n,
             int mr0 = tc_max_r[0];
             int64_t cw = tcs[0].res[mr0].x1 - tcs[0].res[mr0].x0;
             int64_t ch = tcs[0].res[mr0].y1 - tcs[0].res[mr0].y0;
-            size_t np = (size_t)cw * (size_t)ch;
+            size_t np = (cw > 0 && ch > 0) ? (size_t)cw * (size_t)ch : 0;
             if (c53[0]) {
-                for (size_t i = 0; i < np; i++) {
-                    int32_t y = ci[0][i];
-                    int32_t u = ci[1][i];
-                    int32_t v = ci[2][i];
-                    int32_t g = y - floordiv_pow2_i32((int64_t)u + v, 2);
-                    ci[0][i] = v + g;
-                    ci[1][i] = g;
-                    ci[2][i] = u + g;
+                if (ci[0] && ci[1] && ci[2]) {
+                    for (size_t i = 0; i < np; i++) {
+                        int32_t y = ci[0][i];
+                        int32_t u = ci[1][i];
+                        int32_t v = ci[2][i];
+                        int32_t g = y - floordiv_pow2_i32((int64_t)u + v, 2);
+                        ci[0][i] = v + g;
+                        ci[1][i] = g;
+                        ci[2][i] = u + g;
+                    }
                 }
-            } else {
+            } else if (cf[0] && cf[1] && cf[2]) {
                 for (size_t i = 0; i < np; i++) {
                     float y = cf[0][i];
                     float cb = cf[1][i];

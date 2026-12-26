@@ -600,6 +600,14 @@ CMap *cmap_identidad(int wmode) {
     return cm;
 }
 
+CMap *cmap_identidad_1byte(int wmode) {
+    CMap *cm = (CMap *)calloc(1, sizeof *cm);
+    if (!cm) return NULL;
+    cm->identidad = 2;
+    cm->wmode = wmode ? 1 : 0;
+    return cm;
+}
+
 static int coincide_nombre(const uint8_t *s, size_t n, const char *lit) {
     size_t l = strlen(lit);
     return n == l && memcmp(s, lit, l) == 0;
@@ -616,6 +624,8 @@ CMap *cmap_parse(const uint8_t *datos, size_t n) {
         return cmap_identidad(0);
     if (coincide_nombre(p, tn, "Identity-V") || coincide_nombre(p, tn, "/Identity-V"))
         return cmap_identidad(1);
+    if (coincide_nombre(p, tn, "OneByteIdentityH") || coincide_nombre(p, tn, "/OneByteIdentityH"))
+        return cmap_identidad_1byte(0);
 
     CMap *cm = (CMap *)calloc(1, sizeof *cm);
     if (!cm) return NULL;
@@ -725,6 +735,11 @@ int cmap_decodificar(const CMap *cm, const uint8_t *s, size_t n, uint32_t *cid_o
     if (cid_out) *cid_out = 0;
     if (consumidos) *consumidos = 0;
     if (!cm || !s || n == 0) return 0;
+    if (cm->identidad == 2) {
+        if (cid_out) *cid_out = (uint32_t)s[0];
+        if (consumidos) *consumidos = 1;
+        return 1;
+    }
     if (cm->identidad) {
         if (n >= 2) {
             if (cid_out) *cid_out = ((uint32_t)s[0] << 8) | s[1];

@@ -14,15 +14,15 @@ los nueve monstruos, dibujarlos bien y ser el más rápido en cada prueba.
 | `src/cifrado.c` | cifrado estándar PDF (RC4 y AES-128/256, V1–V5 / R2–R6) |
 | `src/arbol.c` | árbol de páginas iterativo con herencia, para 1 M de niveles |
 | `src/contenido.c` | tokenizador e intérprete del contenido sobre un dispositivo abstracto |
-| `src/dispositivo.c` | la vtable de dibujo: rasterizado, sombreados, patrones, imágenes, grupos |
+| `src/dispositivo.c` | la vtable de dibujo: rasterizado, caché alfa de glifos, sombreados, patrones, imágenes, grupos |
 | `src/raster.c` | caminos, rellenos y trazos con cobertura analítica y NEON |
-| `src/sombra.c` | sombreados tipo 1, 2, 3, 5 y 7 |
+| `src/sombra.c` | sombreados tipo 1–7 (incluidas mallas/parches con `/Function`) |
 | `src/patron.c` | patrones de mosaico anidados, media recursiva y caché |
 | `src/imagen.c` | imágenes en streaming, reducción por cajas |
 | `src/inflar.c` | DEFLATE propio con decodificación paralela de un único stream |
 | `src/jit.c` | compilador de funciones tipo 4 a ARM64 y x86-64 |
-| `src/fuente.c` | TrueType, CFF, Type 1, CID, colecciones TTC, fuentes estándar y glifos |
-| `src/cmap.c` | parser de CMap (1–4 bytes) y modo vertical `WMode` |
+| `src/fuente.c` | TrueType, CFF, Type 1, CID, colecciones TTC, fuentes estándar, respaldo CJK y glifos |
+| `src/cmap.c` | parser de CMap (1–4 bytes), `OneByteIdentityH` y modo vertical `WMode` |
 | `src/jbig2.c` | decodificador JBIG2 (ITU-T T.88) autónomo |
 | `src/jpx.c` | decodificador JPEG 2000 (ISO/IEC 15444-1) autónomo |
 | `src/trans.c` | grupos de transparencia, modos de fusión y máscaras suaves |

@@ -102,6 +102,10 @@ double fuente_avance_cid(Fuente *f, int cid);
 // equivalentes (misma familia y estilo) comparten la sustituta cargada.
 Fuente *fuente_estandar14(const char *nombre_base);
 
+// Carga una fuente CJK del sistema (macOS o Linux) adecuada para el /Ordering
+// del CIDFont ("Japan1", "Korea1", "GB1", "CNS1"...), o NULL si no hay ninguna.
+Fuente *fuente_sistema_cjk(const char *ordering);
+
 void fuente_libre(Fuente *f);
 
 // Ancho de avance horizontal en em (1.0 = un tamaño de fuente).

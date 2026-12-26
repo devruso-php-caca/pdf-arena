@@ -21,6 +21,9 @@ CMap *cmap_parse(const uint8_t *datos, size_t n);
 // 1 = vertical).
 CMap *cmap_identidad(int wmode);
 
+// CMap identidad de 1 byte (p. ej. /OneByteIdentityH).
+CMap *cmap_identidad_1byte(int wmode);
+
 void cmap_libre(CMap *cm);
 
 // Modo de escritura: 0 = horizontal, 1 = vertical (0 si cm es NULL).

@@ -2977,6 +2977,50 @@ static void suelta_sustituta(Fuente *f) {
     f->datos_sustituta_tam = 0;
 }
 
+Fuente *fuente_sistema_cjk(const char *ordering) {
+    const char *candidatas[12];
+    int k = 0;
+    int es_jp = ordering && strstr(ordering, "Japan") != NULL;
+    int es_kr = ordering && strstr(ordering, "Korea") != NULL;
+    if (es_jp) {
+        candidatas[k++] = "/System/Library/Fonts/Supplemental/Arial Unicode.ttf";
+        candidatas[k++] = "/System/Library/Fonts/Hiragino Sans GB.ttc";
+        candidatas[k++] = "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc";
+        candidatas[k++] = "/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc";
+        candidatas[k++] = "/System/Library/Fonts/PingFang.ttc";
+        candidatas[k++] = "/System/Library/Fonts/STHeiti Light.ttc";
+    } else if (es_kr) {
+        candidatas[k++] = "/System/Library/Fonts/AppleSDGothicNeo.ttc";
+        candidatas[k++] = "/System/Library/Fonts/Supplemental/Arial Unicode.ttf";
+        candidatas[k++] = "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc";
+        candidatas[k++] = "/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc";
+    } else {
+        candidatas[k++] = "/System/Library/Fonts/PingFang.ttc";
+        candidatas[k++] = "/System/Library/Fonts/Hiragino Sans GB.ttc";
+        candidatas[k++] = "/System/Library/Fonts/STHeiti Light.ttc";
+        candidatas[k++] = "/System/Library/Fonts/Supplemental/Arial Unicode.ttf";
+        candidatas[k++] = "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc";
+        candidatas[k++] = "/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc";
+    }
+    candidatas[k++] = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf";
+    candidatas[k] = NULL;
+    for (int i = 0; candidatas[i]; i++) {
+        size_t n = 0;
+        uint8_t *datos = mapear_fichero(candidatas[i], &n);
+        if (!datos) continue;
+        Fuente *s = fuente_ttf(datos, n);
+        if (!s || (!s->cmap4 && !s->cmap12)) {
+            if (s) fuente_libre(s);
+            munmap(datos, n);
+            continue;
+        }
+        s->datos_sustituta = datos;
+        s->datos_sustituta_tam = n;
+        return s;
+    }
+    return NULL;
+}
+
 static void metricas_estandar(int familia, int *asc, int *desc, int *hueco) {
     switch (familia) {
         case FAM_TIMES: *asc = 683; *desc = -217; break;

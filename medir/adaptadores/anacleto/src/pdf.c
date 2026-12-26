@@ -5160,9 +5160,13 @@ PdfPagina *pdf_pagina(PdfDoc *d, int n) {
     if (!heredar_por_indice(d, n, pagina, &h)) heredar(pagina, &h);
     p->recursos = h.recursos;
     p->caja = rect_de_array(h.media, (Rect){0, 0, 612, 792});
+    if (!(p->caja.x1 > p->caja.x0 && p->caja.y1 > p->caja.y0))
+        p->caja = (Rect){0, 0, 612, 792};
     Rect crop = rect_de_array(h.crop, p->caja);
     Rect dentro = rect_interseca(crop, p->caja);
-    p->crop = rect_vacio_p(dentro) ? p->caja : dentro;
+    p->crop = (rect_vacio_p(dentro) || !(dentro.x1 > dentro.x0 && dentro.y1 > dentro.y0))
+                  ? p->caja
+                  : dentro;
     p->rotacion = h.hay_rotacion ? h.rotacion : 0;
     p->userunit = h.userunit;
     return p;
@@ -5188,6 +5192,10 @@ double pdf_pagina_userunit(const PdfPagina *p) {
 
 const PdfObj *pdf_pagina_recursos(const PdfPagina *p) {
     return p ? p->recursos : NULL;
+}
+
+const PdfObj *pdf_pagina_dict(const PdfPagina *p) {
+    return p ? p->pagina : NULL;
 }
 
 uint8_t *pdf_pagina_contenido(const PdfPagina *p, size_t *n) {

@@ -15,7 +15,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define COLOR_MAX 16  // componentes que se manejan en la pila
+#define COLOR_MAX 64  // componentes que se manejan en la pila
 #define CAL_TABLA 256 // entradas de las tablas de CalGray y CalRGB
 // Anidamiento máximo de funciones PDF (un tipo 3 dentro de otro): una función
 // hostil puede encadenarse o contenerse a sí misma, y la pila no es infinita.

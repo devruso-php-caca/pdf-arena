@@ -1863,8 +1863,10 @@ static AEstado parse_symdict(JbCtx *ctx, uint32_t seg_num, const uint32_t *refs,
         if (!ex_syms) { err = A_ERR_MEMORIA; goto fail; }
     }
     size_t ex_idx = 0, n_exported = 0;
+    size_t ex_iter = 0, ex_max = total_syms * 2u + 4u;
     int ex_flag = 0;
     while (ex_idx < total_syms) {
+        if (++ex_iter > ex_max) { err = A_ERR_FORMATO; goto fail; }
         if (sd_huff ? br.eof : mq_agotado(&mq)) { err = A_ERR_FORMATO; goto fail; }
         int64_t run = 0;
         int r = sd_huff ? huff_decode(&agg_b1, &br, &run) : mq_ia_int(&mq, iaex, &run);
