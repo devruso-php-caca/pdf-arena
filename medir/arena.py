@@ -101,7 +101,7 @@ TESEO_COMMIT = 'bdffa87f2251fabeda78e452595adb5cc545353c'
 TESEO_BLOOD = '0.0.19'
 TESEO_BLOOD_SHA256 = '7cbb55dae59d7224e2d1fb1c6a204a4d360105c258f7a8a0e463637ced922128'  # blood-0.0.19-macos-arm64.tar.gz
 # Etiqueta de tinta que se compila (ver compilar).
-TINTA_TAG = 'v0.4.0'
+TINTA_TAG = 'v0.5.0'
 # Etiqueta de goPDF que se compila (ver compilar), commit 913559a.
 GOPDF_TAG = 'v0.1.7'
 # Etiqueta de Legio que se compila (ver compilar), commit ea4e3f5; su binario `legio` ya es el adaptador.
