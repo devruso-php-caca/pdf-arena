@@ -125,4 +125,11 @@ uint8_t *pdf_stream(const PdfObj *o, size_t *n);
 // dentro del mmap del documento; vive hasta pdf_cerrar. NULL si no es flujo.
 const uint8_t *pdf_stream_crudo(const PdfObj *o, size_t *n);
 
+// Decodifica un flujo CCITT Fax (T.4 Grupo 3 1D/2D y T.6 Grupo 4) con sus
+// parámetros explícitos. Devuelve 1 si tuvo éxito, 0 si falla o los parámetros
+// son inválidos. La salida se devuelve en *out (liberar con free()).
+int pdf_decodificar_ccitt(const uint8_t *src, size_t n, int K, int columnas,
+                          int filas, int negro1, int con_eol, int alinear,
+                          int eob, uint8_t **out, size_t *out_n);
+
 #endif  // ANACLETO_PDF_H

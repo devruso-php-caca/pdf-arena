@@ -1,53 +1,67 @@
 <!DOCTYPE html>
 <!-- Generado por `python3 medir/arena.py paginas` desde medir/plantilla_web.html: no editar a mano. -->
-<html lang="$html" data-idioma="$idioma" data-base="$base">
+<html lang="$html" data-idioma="$idioma" data-base="$base" data-lema="$lema" data-seccion="$seccion">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>$titulo</title>
+<meta name="theme-color" content="#f1f1ef" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f0f10" media="(prefers-color-scheme: dark)">
 <meta name="description" content="$descripcion">
 <link rel="canonical" href="$url">
 $alternativas
-<meta property="og:title" content="$titulo">
+<meta property="og:title" content="$lema_og">
 <meta property="og:description" content="$descripcion">
 <meta property="og:url" content="$url">
 <meta property="og:locale" content="$og_locale">
-<meta property="og:site_name" content="PDF arena">
+<meta property="og:site_name" content="PDF Arena">
 <meta property="og:type" content="website">
 <meta property="og:image" content="${web}compartir.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="$og_alt">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="${base}favicon.ico" sizes="32x32">
 <link rel="icon" href="${base}icono.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="${base}apple-touch-icon.png">
+<link rel="preload" href="${base}fuentes/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="${base}fuentes/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${base}visor.css">
-<script src="${base}datos.js"></script>
-<script src="${base}estabilidad.js"></script>
-<script src="${base}conformidad.js"></script>
-<script src="${base}interactividad.js"></script>
-<script src="${base}reales.js"></script>
-<script src="${base}corrientes.js"></script>
+<script src="${base}datos.js" defer></script>
+<script src="${base}estabilidad.js" defer></script>
+<script src="${base}conformidad.js" defer></script>
+<script src="${base}interactividad.js" defer></script>
+<script src="${base}reales.js" defer></script>
+<script src="${base}corrientes.js" defer></script>
+<script src="${base}tokens.js" defer></script>
+<script src="${base}historial.js" defer></script>
+<script src="${base}parientes.js" defer></script>
 $i18n
 <script src="${base}visor.js" defer></script>
+$jsonld
 </head>
 <body>
-<button class="boton-menu" id="boton-menu" aria-controls="lateral" aria-expanded="false"></button>
-<aside id="lateral">
-  <a class="marca" href="#resumen">PDF arena</a>
-  <nav class="idiomas" id="idiomas" aria-label="Idioma · Language · 语言">$idiomas</nav>
-  <p class="ronda" id="ronda"></p>
-  <nav id="secciones"></nav>
-  <section class="filtro" aria-labelledby="titulo-lectores">
-    <h2 id="titulo-lectores"></h2>
-    <div class="acciones">
-      <button type="button" id="todos"></button>
-      <button type="button" id="ninguno"></button>
-    </div>
-    <ul id="lectores"></ul>
-  </section>
-  <p class="pie"><a id="enlace-repo" href="https://github.com/devruso-php-caca/pdf-arena"></a></p>
-</aside>
-<main id="contenido" tabindex="-1"></main>
+<a class="saltar" href="#contenido" data-saltar>$saltar</a>
+<div class="patro" id="patro" hidden></div>
+<header>
+  <div class="wrap">
+    <a class="logo" href="#resumen" id="logo">
+      <svg width="30" height="34" viewBox="0 0 30 34" aria-hidden="true"><path d="M2 2h18l8 8v22H2z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M20 2v8h8" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><circle cx="15" cy="21" r="5.5" fill="none" stroke="#d1006c" stroke-width="2"/><path d="M15 13v16M7 21h16" stroke="#d1006c" stroke-width="2"/></svg>
+      PDF Arena
+    </a>
+    <nav class="sec" id="nav-portada"></nav>
+    <details class="menu menu-tablas" id="menu-tablas">
+      <summary id="menu-tablas-txt"></summary>
+      <div class="pop"><span class="portada-g" id="menu-portada"></span><nav id="secciones" style="display:contents"></nav></div>
+    </details>
+    <details class="menu lang-m">$idiomas</details>
+  </div>
+</header>
+<main id="contenido" tabindex="-1">$contenido</main>
+<div id="pie"></div>
+<dialog id="ficha" aria-labelledby="ficha-tit"></dialog>
 <dialog id="visor" aria-labelledby="visor-titulo"></dialog>
+<div class="fptip" id="fptip" aria-hidden="true"></div>
 <noscript><p class="sin-js">$noscript</p></noscript>
 </body>
 </html>

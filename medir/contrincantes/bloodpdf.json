@@ -1,0 +1,5 @@
+{"id":"bloodpdf","orden":99,"nota":"motor propio en Blood","autor":"ikurotime","repo":"https://github.com/ikurotime/blood-pdf","comando":"estandar",
+  "parientes": [
+    {"de": "blood-pdf", "tipo": "piezas", "que": "el analizador del PDF", "prueba": "https://github.com/ikurotime/blood-pdf/blob/8062fdb0929d217e2cb8e64684f9dde87f600bfd/README.md"}
+  ]
+}

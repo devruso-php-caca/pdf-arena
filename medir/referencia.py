@@ -17,6 +17,7 @@ import numpy as np
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, RAIZ)
+import figuras  # noqa: E402
 import generar as g  # noqa: E402
 
 N = 1000  # lado en píxeles; main lo cambia al de cada ronda (generar.lado_ronda: 992 o 1008, o 1000 en las de antes)
@@ -434,7 +435,8 @@ def ref_ovillo(semilla=None):
     la regla no nula cuando todas van en el mismo sentido. Con `semilla`, el ovillo de esa ronda
     (generar.ovillo_params), y en sus cuadros testigo la cobertura exacta: las tiras van alineadas con los píxeles (el
     macizo, todo; el rayado, una columna sí y otra no), y el cuadro de agujas, si lo lleva, todo (las agujas de los
-    extremos se salen menos de 0,08 px, que no se cuentan). Unos 2 minutos.
+    extremos se salen menos de 0,08 px, que no se cuentan). Las figuras (generar.ovillo_figuras), exactas también, menos
+    en los píxeles de su borde, donde se supone que las agujas y la figura se tapan al azar. Unos 2 minutos.
 
     Hasta el 22-12-2026 era un modelo, 1 - exp(-área), que supone que las agujas se solapan al azar: se quedaba a 7,8
     de la cobertura exacta (en el ovillo van casi ordenadas y se tapan menos), así que salía ganando quien copiaba ese
@@ -451,6 +453,10 @@ def ref_ovillo(semilla=None):
             cob[f[0], f[1].start + 1:f[1].stop:2] = 0.0
     if prm['agujas'] is not None:
         cob[ovillo_testigo_zona(prm['agujas'])] = 1.0
+    for _, contornos, _ in g.ovillo_figuras(prm, N):  # donde hay figura, lleno; en su borde, lo que dejen ver las agujas
+        (f, c), fig = g.ovillo_figuras_cobertura(contornos, N)
+        z = (slice(f, f + fig.shape[0]), slice(c, c + fig.shape[1]))
+        cob[z] = 1 - (1 - cob[z]) * (1 - fig)
     return 1 + cob[..., None] * (rgb(prm['color']) - 1)
 
 
@@ -778,7 +784,7 @@ def ref_infinito(semilla, pagina, paginas=1_000_000, profundidad=5, n=None, ss=4
     """Una página del infinito (generar.gen_infinito): sobre blanco, el fractal de profundidad 5 (_fractal_grupo)
     con su escala y su giro, y encima el rótulo «Pagina k de N» en negro, con los contornos de Noto Sans (incrustada
     desde el 21-12-2026). Con el /Rotate heredado y el lado mayor a n píxeles (el otro, redondeado, como
-    adaptadores/comun.h). Imagen 0..1."""
+    adaptadores/comun.h). La imagen, 0..1, y cuánto hay pintado en cada píxel: la página no pinta su fondo."""
     n = N if n is None else n
     prm = g.fractal_params(semilla)
     pg = infinito_pagina(semilla, pagina, paginas)
@@ -792,7 +798,7 @@ def ref_infinito(semilla, pagina, paginas=1_000_000, profundidad=5, n=None, ss=4
     mips = _mips(col * alfa[..., None], alfa)
     a_, b_, c_, d_, e_, f_ = pg['mat']
     det = a_ * d_ - b_ * c_
-    img = np.ones((H * ss, W * ss, 3), np.float32)
+    img, pintado = np.ones((H * ss, W * ss, 3), np.float32), np.zeros((H * ss, W * ss), np.float32)
     xs = ((np.arange(W * ss) + 0.5) / ss).astype(np.float64)
     for r0 in range(0, H * ss, trozo):
         r1 = min(H * ss, r0 + trozo)
@@ -802,7 +808,7 @@ def ref_infinito(semilla, pagina, paginas=1_000_000, profundidad=5, n=None, ss=4
         u = (d_ * (x - e_) - c_ * (y - f_)) / det
         v = (-b_ * (x - e_) + a_ * (y - f_)) / det
         pm, a = _muestrear(mips, tam, u, v)
-        img[r0:r1] = pm + (1 - a[..., None])
+        img[r0:r1], pintado[r0:r1] = pm + (1 - a[..., None]), a
     # El rótulo, en negro: los contornos de los glifos de Noto Sans, con su avance, a `cuerpo` puntos.
     f = g.noto()
     x0, y0 = pg['origen']
@@ -820,8 +826,8 @@ def ref_infinito(semilla, pagina, paginas=1_000_000, profundidad=5, n=None, ss=4
         f0, f1 = max(0, int(todo[:, 1].min()) - 1), min(H * ss, int(np.ceil(todo[:, 1].max())) + 1)
         if c1 > c0 and f1 > f0:
             dentro = _dentro_rejilla(polis, np.arange(c0, c1) + 0.5, np.arange(f0, f1) + 0.5)
-            img[f0:f1, c0:c1][dentro] = 0
-    return img.reshape(H, ss, W, ss, 3).mean(axis=(1, 3))
+            img[f0:f1, c0:c1][dentro], pintado[f0:f1, c0:c1][dentro] = 0, 1
+    return img.reshape(H, ss, W, ss, 3).mean(axis=(1, 3)), pintado.reshape(H, ss, W, ss).mean(axis=(1, 3))
 
 
 PERGAMINO_ROTULO = (0.55, 65)   # el rótulo «Pagina k de N» (Helvetica sin incrustar) cae en x < 0,55·W y a menos
@@ -887,10 +893,10 @@ def infinito_con_noto(ruta):
 
 def fractal_con_testigo(ruta):
     """Si el PDF del fractal lleva el cuadro testigo (desde el 21-12-2026): el diccionario /XObject de la página tiene
-    dos entradas (la cadena y la hoja); los de los niveles, una. Los de rondas anteriores con semilla no lo llevan, y
+    dos entradas (la cadena y la hoja), o más si van las figuras sueltas; los de los niveles, una. Los de rondas anteriores con semilla no lo llevan, y
     su respuesta no se puede escribir con el cuadro."""
     d = re.sub(rb'%[^\r\n]*', b'', open(ruta, 'rb').read())
-    return any(len(re.findall(rb'\d+\s+0\s+R', m)) == 2 for m in re.findall(rb'/XObject\s*<<(.*?)>>', d, re.S))
+    return any(len(re.findall(rb'\d+\s+0\s+R', m)) >= 2 for m in re.findall(rb'/XObject\s*<<(.*?)>>', d, re.S))
 
 
 def fractal_testigo_zona(semilla, n=None):
@@ -1031,6 +1037,28 @@ def semilla_ronda(mon):
     return g.semilla_de_ronda(m.group(1).decode()) if m else None
 
 
+def base_infinito(semilla, pagina, n=None, paginas=1_000_000):
+    """La matriz que lleva el cuadro de 1000 de las figuras sueltas del infinito a las muestras de esa página, y su tamaño
+    en píxeles (alto, ancho)."""
+    n = N if n is None else n
+    pg = infinito_pagina(semilla, pagina, paginas)
+    w, h, giro = pg['w'], pg['h'], pg['giro']
+    dw, dh = (w, h) if giro in (0, 180) else (h, w)
+    k, m = n / max(dw, dh), min(w, h)
+    p = [_de_pagina((w - m) / 2 + x * m / 1000, (h - m) / 2 + y * m / 1000, w, h, giro, k) for x, y in ((0, 0), (1, 0), (0, 1))]
+    M = figuras.M
+    o, u, v = ([float(c) * M for c in q] for q in p)
+    return (u[0] - o[0], u[1] - o[1], v[0] - o[0], v[1] - o[1], *o)
+
+
+def con_sueltas(img, semilla, monstruo, pagina, alfa=None):
+    """La respuesta `img` (de 0 a 1) con las figuras sueltas que lleva el monstruo desde el 24-12-2026 (figuras.py)."""
+    if monstruo not in figuras.MONSTRUOS or not figuras.con_figuras(semilla):
+        return img
+    base = base_infinito(semilla, pagina) if monstruo == 'infinito' else None
+    return figuras.poner(np.asarray(img) * 255, semilla, monstruo, 1 if base else pagina, base, alfa=alfa) / 255
+
+
 def main():
     """Las respuestas de los PDFs de out/: las de una ronda con `%ronda` van a out/medidas/referencias/<semilla>/;
     las de antes, sin semilla, a out/medidas/referencia_*.ppm."""
@@ -1060,6 +1088,8 @@ def main():
         res = f(semilla)
         if res is None:  # el gigapixel solo tiene respuesta con semilla; el fractal de rondas anteriores, sin testigo, no
             continue
+        res, alfa = res if mon == 'infinito' else (res, None)
+        res = con_sueltas(res, semilla, mon, int(nombre.rsplit('_p', 1)[1]), alfa)
         os.makedirs(out, exist_ok=True)
         im = (np.clip(res, 0, 1) * 255 + 0.5).astype(np.uint8)
         with open(os.path.join(out, f'referencia_{nombre}.ppm'), 'wb') as fich:

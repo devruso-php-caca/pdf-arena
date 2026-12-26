@@ -98,11 +98,8 @@ fn main() {
                 continue;
             }
         };
-        // El motor redondea hacia arriba el tamaño en píxeles (ceil de puntos × escala, en f32): con la
-        // escala exacta, una página de 14400 pt sale de 1001 px. Una milésima de píxel menos la deja en
-        // `lado`, como en los demás lectores.
-        let escala = ((lado as f64 - 1e-3) / f64::from(tam.w.max(tam.h).max(f32::MIN_POSITIVE))) as f32;
-        let req = RenderRequest::page(n - 1, escala).threads(hilos);
+        let escala = f64::from(lado) / f64::from(tam.w.max(tam.h).max(f32::MIN_POSITIVE));
+        let req = RenderRequest::page_f64(n - 1, escala).threads(hilos);
         let bm = match doc.render(&req, &CancelToken::new()) {
             Ok(b) => b,
             Err(e) => {

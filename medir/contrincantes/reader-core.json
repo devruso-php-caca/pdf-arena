@@ -4,5 +4,8 @@
   "nota": "motor en Rust puro sobre Hayro y Vello CPU",
   "autor": "caviri",
   "repo": "https://github.com/caviri/reader-core",
-  "comando": "estandar"
+  "comando": "estandar",
+  "parientes": [
+    {"de": "hayro", "tipo": "motor", "que": "Hayro 0.10, con rutas rápidas propias", "prueba": "https://github.com/caviri/reader-core/blob/v0.5.1/Cargo.toml"}
+  ]
 }

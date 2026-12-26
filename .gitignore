@@ -8,3 +8,7 @@ medir/node_modules/
 medir/package-lock.json
 lectores/
 lectores-asan/
+medir/adaptadores/churro/compilado/
+docs/og/
+medir/compartir/node_modules
+.wrangler/

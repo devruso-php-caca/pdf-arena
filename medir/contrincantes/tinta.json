@@ -4,5 +4,8 @@
   "nota": "visor minimalista en Rust, motor propio y MuPDF",
   "autor": "ivanheral",
   "repo": "https://github.com/ivanheral/tinta",
-  "comando": "tinta"
+  "comando": "tinta",
+  "parientes": [
+    {"de": "mupdf", "tipo": "motor", "que": "MuPDF para el día a día y un motor propio para lo enorme", "prueba": "https://github.com/ivanheral/tinta/blob/v0.4.0/README.md"}
+  ]
 }

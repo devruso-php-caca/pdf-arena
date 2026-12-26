@@ -1,0 +1,9 @@
+{
+  "name": "pdf-arena-compartir",
+  "private": true,
+  "type": "commonjs",
+  "description": "Las imágenes que salen al compartir un enlace de pdf-arena.com",
+  "dependencies": {
+    "@resvg/resvg-js": "2.6.2"
+  }
+}

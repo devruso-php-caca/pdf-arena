@@ -348,7 +348,7 @@ final class Masa {
         $x = $this->t[$this->p++] ?? '';
         if ($x === '(') { $a = $this->ternario(); $this->pide(')'); }
         elseif ($x === 'sizeof') { $this->pide('('); $t = $this->tipo(); $this->pide(')'); $a = ['k', $this->tam($t), 'i64']; }
-        elseif ($x !== '' && (ctype_digit($x[0]) || ($x[0] === '.' && strlen($x) > 1))) {
+        elseif ($x !== '' && ($x[0] >= '0' && $x[0] <= '9' || ($x[0] === '.' && strlen($x) > 1))) {
             if (str_starts_with($x, '0x')) $a = ['k', self::hex($x), 'i64'];
             elseif (strpbrk($x, '.e') !== false || $x[-1] === 'f') $a = $x[-1] === 'f' ? ['k', unpack('g', pack('g', (float)rtrim($x, 'f')))[1], 'f32'] : ['k', (float)$x, 'f64'];
             else $a = ['k', (int)$x, 'i64'];

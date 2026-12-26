@@ -1,8 +1,11 @@
 {
   "id": "puntillista",
   "orden": 10,
-  "nota": "hecho a medida para la arena",
+  "nota": "derivado de KriptaPDF y kret-pdf-engine",
   "autor": "felipebasurto",
   "repo": "medir/adaptadores/puntillista",
-  "comando": "estandar"
+  "comando": "estandar",
+  "parientes": [
+    {"de": "kriptapdf", "tipo": "deriva", "que": "su versión 53b5cea, con otra cobertura para los trazados densos", "prueba": "medir/adaptadores/puntillista/README.md"}
+  ]
 }

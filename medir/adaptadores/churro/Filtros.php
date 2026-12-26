@@ -122,13 +122,15 @@ final class Filtros {
         return self::$tab = $r;
     }
 
-    public static function ccitt(string $s, array $par): string {
+    public static int $leidos = 0;     // bytes que ha gastado el último ccitt()
+
+    public static function ccitt(string $s, array $par, int $topeCols = 1 << 20): string {
         $k = (int)($par['K'] ?? 0);
         $cols = max(1, (int)($par['Columns'] ?? 1728));
         $filas = max(0, (int)($par['Rows'] ?? 0));
         $alinear = (bool)($par['EncodedByteAlign'] ?? false);
         $negro1 = (bool)($par['BlackIs1'] ?? false);
-        if ($cols > 1 << 20) throw new RuntimeException('CCITT: demasiadas columnas');
+        if ($cols > $topeCols) throw new RuntimeException('CCITT: demasiadas columnas');
         $tab = self::tablas();
         $s .= "\0\0\0\0\0\0\0\0";
         $fin = (strlen($s) - 8) * 8;
@@ -222,6 +224,8 @@ final class Filtros {
             $cam[] = $cols; $cam[] = $cols;
             $ref = $cam;
         }
+        if ($k < 0 && $ver(24) === 0x001001) $bp += 24;
+        self::$leidos = ($bp + 7) >> 3;
         $o = implode('', $out);
         if ($filas > 0 && $filas * $fila <= self::TOPE) $o = str_pad($o, $filas * $fila, $negro1 ? "\0" : "\xff");
         return $o;

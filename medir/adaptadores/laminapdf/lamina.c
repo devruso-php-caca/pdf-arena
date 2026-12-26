@@ -1,7 +1,7 @@
-// Adaptador de LaminaPDF, con su API en C (laminapdf/laminapdf.h). Protocolo: ver comun.h.
+// Adaptador de LeyendaPDF (antes LaminaPDF), con su API en C (leyendapdf/leyendapdf.h). Protocolo: ver comun.h.
 // Se compila con `medir/arena.py compilar` (ver CMakeLists.txt de esta carpeta).
 #include <stdlib.h>
-#include <laminapdf/laminapdf.h>
+#include <leyendapdf/leyendapdf.h>
 #include "comun.h"
 
 int main(int argc, char **argv) {
@@ -11,7 +11,7 @@ int main(int argc, char **argv) {
     }
     const char *fichero = argv[1], *prefijo = argv[3];
     int lado = atoi(argv[2]);
-    evento_motor("LaminaPDF", lp_version_string());
+    evento_motor("LeyendaPDF", lp_version_string());
 
     lp_context_options opciones;
     lp_context_options_init(&opciones);
@@ -50,6 +50,7 @@ int main(int argc, char **argv) {
         unsigned char *px = malloc((size_t)wpx * hpx * 4);
         lp_render_params rp;
         lp_render_params_init(&rp);
+        rp.thin_lines = 1;  /* las líneas más finas que un píxel, por el área que cubren */
         lp_fit_matrix(&caja, wpx, 1.0, rp.matrix);
         lp_bitmap bm = {px, wpx, hpx, (size_t)wpx * 4, LP_RGBA8};
         lp_status st = px ? lp_page_render(page, &rp, &bm) : LP_ERR_MEMORY;

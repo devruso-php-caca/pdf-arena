@@ -7,7 +7,7 @@ Es la prueba que un lector no puede pasar sin saber dibujar: los monstruos pregu
 por un color liso. Aquí, quien pinta el rectángulo que envuelve un triángulo suspende.
 
 Cada página se reduce a la media de sus bloques de 8x8 píxeles y se cuentan los que se ven distintos (más de 32 niveles en
-algún canal). Está `bien` si no pasan de su `umbral` (2,5 %; 4,5 % con mosaicos o tramas): sobra para los bordes, y no llega para
+algún canal). Está `bien` si no pasan de su `umbral` (2,5 %; 4,5 % con mosaicos, tramas o celdas): sobra para los bordes, y no llega para
 perder un elemento, porque corrientes.py sortea cada página hasta que cualquiera que falte cambia bastante más.
 
   python3 corrientes.py [--semilla N]              # el corpus, en out/corrientes
@@ -35,17 +35,20 @@ import corrientes  # noqa: E402
 import estabilidad  # noqa: E402
 
 CORPUS = os.path.join(RAIZ, "out", "corrientes")
-TIRAS = os.path.join(RAIZ, "out", "medidas", "corrientes")      # <semilla>/<lector>.webp: las páginas de muestra
+RESPUESTAS = os.path.join(RAIZ, "out", "medidas", "corrientes")  # <semilla>/referencia.webp: la respuesta de la muestra
+TIRA = "corrientes.webp"                                         # la de cada lector, en la carpeta de su medición
 DOCS = os.path.join(RAIZ, "docs")
 RESULTADOS = os.path.join(MEDIR, "paginas_corrientes.jsonl")
 LIMITE = 30             # segundos por página: son diminutas, sobra
 A_LA_VEZ = 4            # el tiempo no se mide
-MUESTRA = 8             # páginas que se enseñan en la web
+MEMORIA_GB = 6          # por página: van cuatro a la vez, y ninguna necesita ni uno
+MUESTRA = 16            # páginas que se enseñan en la web
+POR_FILA = 8
 MINI = 240              # y su lado, en píxeles
 
 
 def muestra():
-    """Las páginas que se enseñan: en cada paso, la que lleva más tipos de los que aún faltan. Salen los 21."""
+    """Las páginas que se enseñan: en cada paso, la que lleva más tipos de los que aún faltan. Salen todos."""
     faltan, sale, plan = set(corrientes.TIPOS), [], corrientes.plan()
     while len(sale) < MUESTRA:
         i = max((i for i in range(len(plan)) if i not in sale), key=lambda i: (len(faltan & set(plan[i][0])), i))
@@ -58,7 +61,7 @@ def dibujar(lector, i, umbral, corpus):
     """(clase, % de bloques distintos, el dibujo o None) de la página i."""
     with tempfile.TemporaryDirectory(prefix="corrientes_") as tmp:
         cmd = arena.comando(lector, os.path.join(corpus, "p%02d.pdf" % i), os.path.join(tmp, "c"), [1])
-        estado = estabilidad.ejecutar(cmd, LIMITE)[0]
+        estado = estabilidad.ejecutar(cmd, LIMITE, MEMORIA_GB)[0]
         if estado in ("cierre", "cuelgue", "memoria"):
             return estado, None, None
         try:
@@ -75,20 +78,20 @@ def dibujar(lector, i, umbral, corpus):
 
 
 def tira(imgs, ruta):
-    """Las páginas de muestra en una sola imagen, en fila. Lo que no se dibujó queda en gris."""
+    """Las páginas de muestra en una sola imagen, en filas. Lo que no se dibujó queda en gris."""
     from PIL import Image
-    im = Image.new("RGB", (len(imgs) * (MINI + 8) - 8, MINI), (128, 128, 128))
+    im = Image.new("RGB", (POR_FILA * (MINI + 8) - 8, -(-len(imgs) // POR_FILA) * (MINI + 8) - 8), (128, 128, 128))
     for k, a in enumerate(imgs):
         if a is not None:
             m = Image.fromarray(a)
             m.thumbnail((MINI, MINI), Image.LANCZOS)
-            im.paste(m, (k * (MINI + 8) + (MINI - m.width) // 2, (MINI - m.height) // 2))
+            im.paste(m, (k % POR_FILA * (MINI + 8) + (MINI - m.width) // 2, k // POR_FILA * (MINI + 8) + (MINI - m.height) // 2))
     os.makedirs(os.path.dirname(ruta), exist_ok=True)
     im.save(ruta, quality=80)
 
 
-def ruta_tira(semilla, nombre):
-    return os.path.join(TIRAS, str(semilla), nombre + ".webp")
+def ruta_respuesta(semilla):
+    return os.path.join(RESPUESTAS, str(semilla), "referencia.webp")
 
 
 def cargar():
@@ -107,7 +110,7 @@ def medir(args):
         indice = json.load(f)
     semilla, paginas, ver = indice["semilla"], indice["paginas"], muestra()
     arena.LADO = indice["lado"]
-    tira([arena.leer_ppm(os.path.join(args.corpus, "p%02d.ppm" % i)) for i in ver], ruta_tira(semilla, "referencia"))
+    tira([arena.leer_ppm(os.path.join(args.corpus, "p%02d.ppm" % i)) for i in ver], ruta_respuesta(semilla))
     for l in args.lectores:
         t0 = time.time()
         cmd = arena.comando(l, "x.pdf", "x", [1])
@@ -117,11 +120,14 @@ def medir(args):
         ctx = arena.contexto(cmd)
         with ThreadPoolExecutor(A_LA_VEZ) as ex:
             res = list(ex.map(lambda i: dibujar(l, i, paginas[i]["umbral"], args.corpus), range(len(paginas))))
-        tira([res[i][2] for i in ver], ruta_tira(semilla, l))
+        carpeta = arena.carpeta_nueva(l, semilla, ctx.get("binario"))
+        suya = os.path.join(arena.ruta_medicion(l, carpeta), TIRA)
+        tira([res[i][2] for i in ver], suya)
         cuenta = collections.Counter(r[0] for r in res)
         reg = {"fecha": datetime.datetime.now().isoformat(timespec="seconds"), "maquina": arena.maquina(), "lector": l,
                "semilla": semilla, "lado": arena.LADO, "paginas": len(paginas), "cuenta": dict(cuenta),
-               "clases": [r[0] for r in res], "dif": [r[1] for r in res], **ctx}
+               "clases": [r[0] for r in res], "dif": [r[1] for r in res],
+               "carpeta": carpeta, "tira": arena.huella(suya), **ctx}
         datos = cargar()
         datos[l] = reg
         with open(RESULTADOS, "w") as f:
@@ -153,28 +159,35 @@ def web(_args):
     if not datos:
         raise SystemExit("no hay resultados: python3 medir/paginas_corrientes.py medir")
     reg, ids = arena.ultimos(), [l for l in arena.LECTORES if l in datos]
+    for l in ids:
+        if "carpeta" not in datos[l]:
+            raise SystemExit("el resultado de %s del %s no dice en qué carpeta están sus dibujos: hay que volver a medirlo"
+                             % (l, datos[l]["fecha"]))
+    tiras = {l: arena.guardado(datos[l], TIRA, datos[l]["tira"]) for l in ids}  # antes de tocar docs/
     destino = os.path.join(DOCS, "img", "corrientes")
     shutil.rmtree(destino, ignore_errors=True)
     os.makedirs(destino)
 
-    def imagen(semilla, nombre, como):
-        ruta = ruta_tira(semilla, nombre)
+    def imagen(ruta, como):
+        # Con la huella del contenido en el nombre, que así no cambia nunca de imagen y se puede guardar para siempre
+        # (ver medir/miniaturas.py).
         if not os.path.exists(ruta):
             return None
-        shutil.copyfile(ruta, os.path.join(destino, como + ".webp"))
-        return "img/corrientes/%s.webp" % como
+        nombre = "%s.%s.webp" % (como, arena.huella(ruta)[:8])
+        shutil.copyfile(ruta, os.path.join(destino, nombre))
+        return "img/corrientes/" + nombre
 
     semillas = sorted({datos[l]["semilla"] for l in ids})
     ver = muestra()
     salida = {"generado": max(r["fecha"] for r in datos.values())[:10], "maquina": arena.maquina(),
               "paginas": corrientes.PAGINAS, "tipos": [{"id": t, "desc": d} for t, d in corrientes.TIPOS.items()],
               "muestra": ver,
-              "referencias": {s: imagen(s, "referencia", "referencia_%s" % s) for s in semillas},
+              "referencias": {s: imagen(ruta_respuesta(s), "referencia_%s" % s) for s in semillas},
               "lectores": [{"id": l, "nombre": arena.nombre_motor(reg, l) or l, "nota": arena.LECTORES.get(l),
                             "autor": arena.AUTORES.get(l), "emoji": arena.EMOJI.get(l)} for l in ids],
               "resultados": {l: {"semilla": datos[l]["semilla"], "cuenta": datos[l]["cuenta"], "tipos": por_tipo(datos[l]),
                                  "muestra": [datos[l]["clases"][i] for i in ver],
-                                 "imagen": imagen(datos[l]["semilla"], l, l)} for l in ids}}
+                                 "imagen": imagen(tiras[l], l)} for l in ids}}
     with open(os.path.join(DOCS, "corrientes.js"), "w") as f:
         f.write("// Generado por medir/paginas_corrientes.py web: no editar a mano.\nwindow.ARENA_CORRIENTES = ")
         json.dump(salida, f, ensure_ascii=False, separators=(",", ":"))

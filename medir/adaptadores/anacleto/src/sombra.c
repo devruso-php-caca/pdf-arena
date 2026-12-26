@@ -889,16 +889,33 @@ static AEstado pintar_tipo1(LienzoSombra *l, const SombraDef *def, Matriz inv,
 
 // ---------------------------------------------------------------- tipos 2 y 3
 
-// LUT de 1025 muestras de un gradiente (t = i/1024). Solo se usa si todas las
+// Dominio 1D para tipos 2 y 3 (ISO 32000-1 §8.7.4.5.4-5): {0, 0} se trata
+// como el valor por defecto [0, 1] para mantener compatibilidad con SombraDef={0}.
+static inline void dominio_1d(const SombraDef *def, double *d0, double *d1) {
+    // ponytail: un PDF con /Domain [0 0] explícito se trataría como [0, 1];
+    // añadir un flag hay_dominio si algún caso real necesita [0, 0] degenerado.
+    if (def->dominio[0] == 0.0 && def->dominio[1] == 0.0) {
+        *d0 = 0.0;
+        *d1 = 1.0;
+    } else {
+        *d0 = def->dominio[0];
+        *d1 = def->dominio[1];
+    }
+}
+
+// LUT de 1025 muestras de un gradiente (t = i/1024 mapeado a /Domain). Solo se usa si todas las
 // muestras son finitas y la curva es suave (ningún salto mayor de 0,05 entre
 // muestras vecinas, unas 13 unidades de 8 bits), para que la interpolación
 // lineal no se note. Devuelve 1 si la LUT es utilizable.
 static int construir_lut_1d(const SombraDef *def, FuncEval fn, void *fnctx,
                             float lut[1025][3]) {
+    double d0, d1;
+    dominio_1d(def, &d0, &d1);
+    double dd = d1 - d0;
     double comp[SOMBRA_MAX_COMP];
     for (int i = 0; i <= 1024; i++) {
-        double t = (double)i / 1024.0;
-        fn(fnctx, &t, comp);
+        double u = d0 + ((double)i / 1024.0) * dd;
+        fn(fnctx, &u, comp);
         aplicar_color(def, comp, lut[i]);
         if (!isfinite(lut[i][0]) || !isfinite(lut[i][1]) || !isfinite(lut[i][2]))
             return 0;
@@ -933,6 +950,9 @@ static AEstado pintar_tipo2(LienzoSombra *l, const SombraDef *def, Matriz inv,
     double px0 = def->coords[0], py0 = def->coords[1];
     double dx = def->coords[2] - px0, dy = def->coords[3] - py0;
     double dd = dx * dx + dy * dy;
+    double d0, d1;
+    dominio_1d(def, &d0, &d1);
+    double du = d1 - d0;
     double comp[SOMBRA_MAX_COMP];
     float rgb[3];
     int usa_lut = 0;
@@ -962,7 +982,8 @@ static AEstado pintar_tipo2(LienzoSombra *l, const SombraDef *def, Matriz inv,
             if (usa_lut) {
                 muestrear_lut_1d(lut, tt, rgb);
             } else {
-                fn(fnctx, &tt, comp);
+                double u = d0 + tt * du;
+                fn(fnctx, &u, comp);
                 aplicar_color(def, comp, rgb);
             }
             lienzo_poner(l, x, y, rgb);
@@ -1015,6 +1036,9 @@ static AEstado pintar_tipo3(LienzoSombra *l, const SombraDef *def, Matriz inv,
     // evita resolver la ecuación radial por píxel.
     int concentrico = !axial && fabs(dx) < 1e-12 && fabs(dy) < 1e-12 &&
                       fabs(r0) < 1e-12 && r1 > 0.0;
+    double d0, d1;
+    dominio_1d(def, &d0, &d1);
+    double du = d1 - d0;
     double comp[SOMBRA_MAX_COMP];
     float rgb[3];
     int usa_lut = 0;
@@ -1047,7 +1071,8 @@ static AEstado pintar_tipo3(LienzoSombra *l, const SombraDef *def, Matriz inv,
             if (usa_lut) {
                 muestrear_lut_1d(lut, t, rgb);
             } else {
-                fn(fnctx, &t, comp);
+                double u = d0 + t * du;
+                fn(fnctx, &u, comp);
                 aplicar_color(def, comp, rgb);
             }
             lienzo_poner(l, x, y, rgb);
@@ -2106,6 +2131,13 @@ static AEstado pintar_def(LienzoSombra *l, const SombraDef *def, Matriz m, Rect 
     if (!def || !lienzo_sombra_valido(l) || !tipo_valido((int)def->tipo)) return A_ERR_FORMATO;
     int ix0, iy0, ix1, iy1;
     if (!rango_pixeles(clip, l->ancho, l->alto, &ix0, &iy0, &ix1, &iy1)) return A_OK;
+    if (def->hay_fondo) {
+        float bg[3] = {recortar01(def->fondo[0]), recortar01(def->fondo[1]),
+                       recortar01(def->fondo[2])};
+        for (int y = iy0; y <= iy1; y++)
+            for (int x = ix0; x <= ix1; x++)
+                lienzo_poner(l, x, y, bg);
+    }
     switch (def->tipo) {
     case SOMBRA_FUNCION:
     case SOMBRA_AXIAL:

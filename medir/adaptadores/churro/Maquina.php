@@ -13,10 +13,49 @@ final class Maquina {
 
     /** Compila un programa en Masa; $entrada es la función por la que empieza. */
     public static function compilar(string $fuente, string $entrada): string {
-        $m = new Masa();
-        $m->leer($fuente);
-        [$cod, $bss] = $m->compilar($entrada);
+        // el compilador trabaja una sola vez: el JIT de PHP tardaría más en estudiarlo que él en acabar (147 ms frente a 47)
+        $jit = @ini_set('opcache.jit', 'off');
+        try {
+            $m = new Masa();
+            $m->leer($fuente);
+            [$cod, $bss] = $m->compilar($entrada);
+        } finally {
+            if (is_string($jit) && $jit !== '') @ini_set('opcache.jit', $jit);
+        }
         return self::macho(pack('V', 0xAA1303FC) . $cod, max($bss, 16384));       // mov x28, x19: las globales
+    }
+
+    /** Dónde guarda `--instalar` los programas compilados: `-d churro.compilado=CARPETA` o, si no, `compilado/`, junto a este fichero. */
+    private static function casa(): string { return rtrim((string)(get_cfg_var('churro.compilado') ?: __DIR__ . '/compilado'), '/'); }
+
+    /** El fuente de un programa y el nombre que le toca: cambia con él y con el compilador, así que uno viejo no se usa nunca. */
+    private static function fuente(string $nombre, array $masas): array {
+        $s = '';
+        foreach ($masas as $m) $s .= file_get_contents(__DIR__ . "/$m.masa");
+        $h = hash('xxh128', $s . file_get_contents(__DIR__ . '/Masa.php') . file_get_contents(__FILE__));
+        return [$s, "churro-$nombre-$h"];
+    }
+
+    /** El programa hecho con esos ficheros .masa: la ruta del que dejó `--instalar` o, si no está, el ejecutable recién compilado. @return array{0:string,1:bool} [cuál, es una ruta] */
+    public static function programa(string $nombre, string ...$masas): array {
+        [$s, $n] = self::fuente($nombre, $masas);
+        $f = self::casa() . "/$n";
+        return is_executable($f) ? [$f, true] : [self::compilar($s, 'entrada'), false];
+    }
+
+    /** Compila para esta máquina los programas fijos y los deja en casa(), sin los de versiones anteriores. */
+    public static function instalar(): int {
+        if (!self::disponible()) { echo "En este sistema no hay motor nativo: Churro lo hace todo en PHP y no hay nada que compilar.\n"; return 0; }
+        $d = self::casa();
+        if (!is_dir($d) && !@mkdir($d, 0755, true)) { fwrite(STDERR, "no se puede crear $d\n"); return 1; }
+        foreach (['bloste' => ['Inflado', 'Bloste'], 'jpx' => ['Jpx']] as $nombre => $masas) {
+            [$s, $n] = self::fuente($nombre, $masas);
+            $t = "$d/$n." . getmypid();
+            if (@file_put_contents($t, self::compilar($s, 'entrada')) === false || !chmod($t, 0755) || !rename($t, "$d/$n")) { @unlink($t); fwrite(STDERR, "no se puede escribir en $d\n"); return 1; }
+            foreach (glob("$d/churro-$nombre-*") as $v) if (preg_match('/-[0-9a-f]{32}$/', $v) && basename($v) !== $n) unlink($v);
+            echo "$n\n";
+        }
+        return 0;
     }
 
     private static function macho(string $codigo, int $bss): string {
@@ -57,14 +96,17 @@ final class Maquina {
         return $f . str_pad(pack('N5', 0xfade0cc0, 20 + $cdl, 1, 0, 20) . $cd, $sigl, "\0");
     }
 
-    /** Con $mapa, un fichero abierto, el proceso lo recibe como descriptor 3. @return array{0:resource,1:resource,2:resource} [proceso, entrada, salida] */
-    public static function lanzar(string $bin, mixed $mapa = null): array {
-        $f = tempnam(sys_get_temp_dir(), 'churro');
-        file_put_contents($f, $bin);
-        chmod($f, 0700);
+    /** Con $mapa, un fichero abierto, el proceso lo recibe como descriptor 3. Con $hecho, $bin es la ruta. @return array{0:resource,1:resource,2:resource} [proceso, entrada, salida] */
+    public static function lanzar(string $bin, mixed $mapa = null, bool $hecho = false): array {
+        $f = $bin;
+        if (!$hecho) {
+            $f = tempnam(sys_get_temp_dir(), 'churro');
+            file_put_contents($f, $bin);
+            chmod($f, 0700);
+        }
         $p = proc_open([$f], [['pipe', 'r'], ['pipe', 'w'], ['file', '/dev/null', 'w'], ...($mapa === null ? [] : [$mapa])], $t);
-        if (!is_resource($p)) { @unlink($f); throw new RuntimeException('no se puede lanzar el núcleo nativo'); }
-        self::$fich[] = $f;
+        if (!is_resource($p)) { if (!$hecho) @unlink($f); throw new RuntimeException('no se puede lanzar el núcleo nativo'); }
+        if (!$hecho) self::$fich[] = $f;
         return [$p, $t[0], $t[1]];
     }
     private static array $fich = [];
@@ -73,8 +115,8 @@ final class Maquina {
     public static function limpiar(): void { foreach (self::$fich as $f) @unlink($f); self::$fich = []; }
 
     /** Lanza, da la entrada entera y devuelve la salida entera (o null si el proceso acaba mal). */
-    public static function correr(string $bin, string $entrada): ?string {
-        [$p, $in, $out] = self::lanzar($bin);
+    public static function correr(string $bin, string $entrada, bool $hecho = false): ?string {
+        [$p, $in, $out] = self::lanzar($bin, null, $hecho);
         for ($o = 0, $n = strlen($entrada); $o < $n; $o += $w) if (!($w = @fwrite($in, substr($entrada, $o, 1 << 20)))) break;
         fclose($in);
         $s = stream_get_contents($out);

@@ -3,5 +3,8 @@
   "orden": 21,
   "nota": "su motor, hayro, en Rust",
   "repo": "https://github.com/anomalyco/darkline",
-  "comando": "estandar"
+  "comando": "estandar",
+  "parientes": [
+    {"de": "hayro", "tipo": "motor", "que": "Hayro 0.9 con parches propios", "prueba": "https://github.com/anomalyco/darkline/blob/073867bc060e92b60db8003161f83003710ba6e4/Cargo.toml"}
+  ]
 }

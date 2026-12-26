@@ -1,4 +1,4 @@
-"""Pruebas del ejecutable. Ejecutar antes arena.py compilar.
+"""Pruebas de El Puntillista 4 sobre MuPDF. Ejecutar antes arena.py compilar.
 
 Usan los PDFs en su forma original, sin semilla: comprueban las rutas especializadas, no la arena.
 """
@@ -45,7 +45,7 @@ class Puntillista(unittest.TestCase):
     def ejecutar(self, pdf, lado, paginas=(1,), motor='puntillista', error=False):
         exe = Path(arena.BIN) / motor
         if motor == 'puntillista':
-            exe = os.environ.get('PUNTILLISTA_BIN', exe)
+            exe = os.environ.get('PUNTILLISTA_BIN', Path(arena.BIN) / 'puntillista4')
         prefijo = self.ruta.parent / motor
         for n in paginas:
             Path(f'{prefijo}_p{n}.ppm').unlink(missing_ok=True)

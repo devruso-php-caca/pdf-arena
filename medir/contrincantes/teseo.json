@@ -1,8 +1,8 @@
 {
   "id": "teseo",
   "orden": 26,
-  "nota": "motor propio en Rust, sin dependencias",
+  "nota": "motor propio en Blood, sin dependencias",
   "autor": "aintoniodev",
-  "repo": "https://github.com/aintoniodev/teseo",
+  "repo": "https://github.com/aintoniodev/teseo-blood",
   "comando": "estandar"
 }

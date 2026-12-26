@@ -1,0 +1,8 @@
+{
+  "id": "lectorjavaphpero",
+  "orden": 99,
+  "nota": "motor propio a medias: PHP lee el PDF y Java lo dibuja",
+  "autor": "2mandos1neurona",
+  "repo": "medir/adaptadores/lectorjavaphpero",
+  "comando": "estandar"
+}

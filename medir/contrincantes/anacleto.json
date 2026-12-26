@@ -4,5 +4,8 @@
   "nota": "motor propio, desde cero",
   "autor": "vgb95",
   "repo": "medir/adaptadores/anacleto",
-  "comando": "estandar"
+  "comando": "estandar",
+  "parientes": [
+    {"de": "boquitapdf", "tipo": "piezas", "que": "parte de su Deflate en paralelo", "prueba": "medir/adaptadores/anacleto/CREDITOS.md"}
+  ]
 }

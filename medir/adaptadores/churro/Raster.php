@@ -1,5 +1,6 @@
 <?php
-// Churro: rasterizador. Cobertura exacta por acumulación de áreas con signo (como font-rs/stb_truetype),
+// Churro: rasterizador. Cobertura exacta por acumulación de áreas con signo. Raster::acumular es una adaptación a PHP de
+// draw_line, de font-rs (Copyright 2015 Google Inc., licencia Apache 2.0: ver LICENSE-font-rs). Es por área exacta,
 // así que una arista menor que un píxel cuesta O(1) y lo finísimo no se engorda.
 declare(strict_types=1);
 
@@ -28,6 +29,9 @@ final class Capa {
         }
     }
 
+    /** Un lienzo del núcleo que no es la página. */
+    public static function lienzo(Bloste $b, int $w, int $h): self { $o = new self(0, 0, 0, 0); $o->w = $w; $o->h = $h; $o->nat = $b; return $o; }
+
     /** De una capa pintada k veces más grande, a su tamaño. */
     public function reduce(int $k): void {
         $w = intdiv($this->w, $k); $h = intdiv($this->h, $k);
@@ -47,6 +51,7 @@ final class Capa {
     /** Lo que hace falta ahora no lo sabe hacer el núcleo nativo: se trae lo pintado y se sigue en PHP. */
     public function traer(): void {
         if ($this->nat === null) return;
+        if ($this->nat->abiertas > 0) throw new SinCapas('capas abiertas');          // a medio pintar no se puede traer
         [$this->R, $this->G, $this->B] = $this->nat->imagen($this->w, $this->h);
         $this->A = array_fill(0, $this->w * $this->h, 1.0);
         $this->nat = null;
@@ -171,10 +176,18 @@ final class Raster {
         $bw = $ix1 - $ix0;
         $bh = $iy1 - $iy0;
         if ($L->nat !== null) {
+            if (($bm !== 'Normal' || $sm !== null || is_object($pintor)) && Bloste::sirve($sm)) {
+                $caja = [$ix0, $iy0, $ix1, $iy1]; $n = $L->nat;
+                $t = is_object($pintor) ? Bloste::textura($pintor, $bw * $bh) : null;
+                $n->conCapa($caja, $bm, $sm, $alpha, fn($al) => $t !== null ? $n->ponTextura($e, $eo, $t, $al, $rc, $caja) : $n->rellenar($e, $eo, $pintor, $al, $rc, null, $caja));
+                return;
+            }
+            $sm = $L->nat->valores($sm);
             if ($bm === 'Normal') { $L->nat->rellenar($e, $eo, $pintor, $alpha, $rc, $sm, [$ix0, $iy0, $ix1, $iy1]); return; }
             $L->traer();
         }
         $rc->listo();
+        if ($sm !== null && $sm[4] === null) $sm = Interp::$nucleo->valores($sm);
         // Con muchísimas aristas, los solapes se tratan como al azar (ver barrer)
         $contar = !$eo && count($e) > 40000;
         [$a, $rmin, $rmax, $cn] = self::acumular($e, $ix0, $iy0, $bw, $bh, $contar);
@@ -440,8 +453,8 @@ final class Raster {
             }
             $ax = $x0 - $ux * $ex0; $ay = $y0 - $uy * $ex0;
             $bx = $x1 + $ux * $ex1; $by = $y1 + $uy * $ex1;
-            $px = -$uy * $h; $py = $ux * $h;
-            // sentido fijo: (a+p) -> (b+p) -> (b-p) -> (a-p)
+            $px = $uy * $h; $py = -$ux * $h;
+            // sentido fijo, el mismo que el de las uniones y los remates (si no, se anularían): (a+p) -> (b+p) -> (b-p) -> (a-p)
             $e[] = $ax + $px; $e[] = $ay + $py; $e[] = $bx + $px; $e[] = $by + $py;
             $e[] = $bx + $px; $e[] = $by + $py; $e[] = $bx - $px; $e[] = $by - $py;
             $e[] = $bx - $px; $e[] = $by - $py; $e[] = $ax - $px; $e[] = $ay - $py;
@@ -513,8 +526,9 @@ final class Raster {
         $fase = fmod($fase, $per);
         if ($fase < 0) $fase += $per;
         $k = 0;
-        while ($fase >= $patron[$k]) { $fase -= $patron[$k]; $k = ($k + 1) % count($patron); }
-        $resta = $patron[$k] - $fase;
+        while ($fase > 0.0 && $fase >= $patron[$k]) {   // un guion de longitud cero al principio también se pinta
+             $fase -= $patron[$k]; $k = ($k + 1) % count($patron); }
+        $resta = max(1e-9, $patron[$k] - $fase);
         $on = ($k % 2) === 0;
         $out = [];
         $cur = $on ? [$pts[0], $pts[1]] : [];

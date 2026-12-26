@@ -86,7 +86,8 @@ final class Nucleo {
                 case 'ne': $b = $this->pop(); $this->p[] = self::no(self::conm('eq', $this->pop(), $b)); break;
                 case 'and': case 'or': case 'xor':
                     $b = $this->pop(); $a = $this->pop();
-                    if (!self::esBool($a) || !self::esBool($b)) throw new RuntimeException("$t de enteros");
+                    if (self::esBool($a) !== self::esBool($b)) throw new RuntimeException("$t de un entero y un booleano");
+                    if (!self::esBool($a)) { $this->p[] = self::conm(['and' => 'yi', 'or' => 'oi', 'xor' => 'xi'][$t], $a, $b); break; }
                     $this->p[] = self::conm(['and' => 'y', 'or' => 'o', 'xor' => 'xo'][$t], $a, $b);
                     break;
                 case 'not': $a = $this->pop(); if (!self::esBool($a)) throw new RuntimeException('not de un entero'); $this->p[] = self::no($a); break;
@@ -158,7 +159,7 @@ final class Nucleo {
                     if (count($formas) > 60) continue 2;
                 }
             } catch (RuntimeException) { continue; }
-            $pz = $this->enrollar($tr);
+            $pz = $this->enrollar(self::porDivisor($tr));
             if (count($pz) <= 60) return $pz;
         }
         if ($n > 20000) throw new RuntimeException('programa largo sin repeticiones');
@@ -179,6 +180,28 @@ final class Nucleo {
         return $cub >= 0.9 * $total;
     }
 
+    /**
+     * Con unos pocos divisores distintos en los `mod`, cada uno hace su propia forma: así queda fijo en el código y el
+     * cociente sale con una multiplicación.
+     */
+    private static function porDivisor(array $tr): array {
+        $claves = []; $vistas = [];
+        foreach ($tr as $j => $t) {
+            $k = ''; $i = 0;
+            $mira = function (Nd $x) use (&$mira, &$i, &$k, $t): void {
+                if ($x->op === 'k') { $i++; return; }
+                foreach ($x->a as $h) $mira($h);
+                if ($x->op === 'mod' && $x->a[1]->op === 'k') $k .= '%' . $t[4][$i - 1];
+            };
+            if (str_contains($t[2], 'mod(')) foreach ($t[3] as $x) $mira($x);
+            $claves[$j] = $k;
+            $vistas[$k] = true;
+            if (count($vistas) > 12) return $tr;
+        }
+        foreach ($claves as $j => $k) $tr[$j][2] .= $k;
+        return $tr;
+    }
+
     private function enrollar(array $tr): array {
         $n = count($tr); $o = []; $i = 0;
         while ($i < $n) {
@@ -191,8 +214,10 @@ final class Nucleo {
                 if ($v >= 16 && $v * $per > $mejor[0]) $mejor = [$v * $per, $per];
             }
             $f = []; $j = $i;                              // unas pocas formas, en cualquier orden
-            while ($j < $n && $tr[$j][0] === $D && $tr[$j][1] === $D && (isset($f[$tr[$j][2]]) || count($f) < 4)) $f[$tr[$j++][2]] = true;
-            // el primer paso suele llevar delante la inicialización: va aparte
+            while ($j < $n && $tr[$j][0] === $D && $tr[$j][1] === $D && (isset($f[$tr[$j][2]]) || count($f) < 16)) $f[$tr[$j++][2]] = true;
+            // el último suele llevar pegado el final del programa: una forma que solo sale ahí va aparte
+            while ($j - $i >= 50) { $v = 0; for ($q = $j - 1; $q >= $i && $v < 2; $q--) $v += $tr[$q][2] === $tr[$j - 1][2] ? 1 : 0; if ($v > 1) break; $j--; }
+            // y el primero, delante, la inicialización
             if ($j - $i >= 50) { $v = 0; for ($q = $i; $q < min($j, $i + 200); $q++) $v += $tr[$q][2] === $tr[$i][2] ? 1 : 0; if ($v < 2) { $o[] = ['recta', $tr[$i++]]; continue; } }
             if ($j - $i >= 50 && !self::regular($tr, $i, $j)) { $o[] = ['salteado', array_slice($tr, $i, $j - $i)]; $i = $j; }
             elseif ($mejor[0]) { $o[] = ['bucle', array_slice($tr, $i, $mejor[0]), $mejor[1]]; $i += $mejor[0]; }
@@ -204,7 +229,7 @@ final class Nucleo {
     // ------------------------------------------------------------------ intervalos
     /** Intervalo de una expresión de enteros, o null si puede no serlo o pasarse. $max: tope de lo intermedio. */
     private static function intervalo(Nd $x, array $e, array $c, int &$i, float $max): ?array {
-        if ($x->op === 'k') { $v = $c[$i++]; $r = [min((array)$v), max((array)$v)]; if ($r[0] !== floor($r[0]) || $r[1] !== floor($r[1])) return null; return self::cabe($r, $max); }
+        if ($x->op === 'k') { $v = $c[$i++]; $r = is_array($v) ? [$v[0], $v[1]] : [$v, $v]; if ($r[0] !== floor($r[0]) || $r[1] !== floor($r[1])) return null; return self::cabe($r, $max); }
         if ($x->op === 'i') return $e[(int)$x->v];
         if ($x->op === 'cvi' && $x->a[0]->op === 'i' && isset($e['bruto'])) { $q = $e['bruto'][(int)$x->a[0]->v]; return $q === null ? null : [(float)(int)$q[0], (float)(int)$q[1]]; }
         $a = [];
@@ -222,6 +247,11 @@ final class Nucleo {
             case 'mod':
                 if ($x->a[1]->op !== 'k' || is_array($kv) || $kv < 2 || $a[0][0] < 0) return null;
                 return [0.0, min($a[0][1], $kv - 1)];
+            case 'yi': case 'oi': case 'xi':               // de no negativos: ni salen de los bits que hay ni cambian de signo
+                if ($a[0][0] < 0 || $a[1][0] < 0 || max($a[0][1], $a[1][1]) >= 2 ** 31) return null;
+                if ($x->op === 'yi') return [0.0, min($a[0][1], $a[1][1])];
+                for ($m = 1; $m <= max($a[0][1], $a[1][1]); $m *= 2);
+                return self::cabe([0.0, $m - 1.0], $max);
         }
         return null;
     }
@@ -268,6 +298,7 @@ final class Nucleo {
         return match ($op) {
             'add' => "({$a[0]} + {$a[1]})", 'mul' => "({$a[0]} * {$a[1]})", 'neg' => "(-{$a[0]})", 'no' => "(!{$a[0]})", 'si' => '(1 == 1)',
             'lt' => "({$a[0]} < {$a[1]})", 'eq' => "({$a[0]} == {$a[1]})", 'y' => "({$a[0]} && {$a[1]})", 'o' => "({$a[0]} || {$a[1]})", 'xo' => "({$a[0]} ^ {$a[1]})",
+            'yi' => "(f64)((i64){$a[0]} & (i64){$a[1]})", 'oi' => "(f64)((i64){$a[0]} | (i64){$a[1]})", 'xi' => "(f64)((i64){$a[0]} ^ (i64){$a[1]})",
             'ite' => "({$a[0]} ? {$a[1]} : {$a[2]})", 'div' => "divi({$a[0]}, {$a[1]})", 'idiv' => "idiv({$a[0]}, {$a[1]})", 'mod' => "resto({$a[0]}, {$a[1]})",
             'abs' => "absd({$a[0]})", 'sqrt' => "raiz(maxd({$a[0]}, 0.0))", 'floor' => "piso({$a[0]})", 'ceiling' => "techo({$a[0]})", 'cvi' => "trunca({$a[0]})",
             'round' => "piso({$a[0]} + 0.5)", 'sin' => "seno({$a[0]})",
@@ -277,6 +308,7 @@ final class Nucleo {
     private static function vectorial(array $n, array $a): string {
         return match ($n[0]) {
             'add' => "({$a[0]} + {$a[1]})", 'mul' => "({$a[0]} * {$a[1]})", 'neg' => "(-{$a[0]})", 'cvi', 'floor', 'ceiling', 'round' => $a[0],
+            'yi' => "({$a[0]} & {$a[1]})", 'oi' => "({$a[0]} | {$a[1]})", 'xi' => "({$a[0]} ^ {$a[1]})",
             'mod' => "({$a[0]} - vshr(vmulh({$a[0]}, r_{$a[1]}), d_{$a[1]}) * {$a[1]})",
         };
     }
@@ -377,7 +409,14 @@ M;
             $fijas = [];
             foreach ($grupos as $g => $filas) {
                 $nc = count($filas[0]);
-                for ($c = 0; $c < $nc; $c++) { $col = array_column($filas, $c); $fijas[$g][$c] = min($col) === max($col) ? $col[0] : [min($col), max($col)]; }
+                $cols = [];
+                for ($c = 0; $c < $nc; $c++) {
+                    $col = array_column($filas, $c); if (min($col) === max($col)) { $fijas[$g][$c] = $col[0]; continue; }
+                    // la misma constante usada varias veces (salió de un `dup`) ocupa una sola columna: [mínimo, máximo, cuál]
+                    $igual = array_search($col, $cols, true);
+                    $fijas[$g][$c] = $igual === false ? [min($col), max($col)] : [min($col), max($col), $igual];
+                    if ($igual === false) $cols[$c] = $col;
+                }
             }
             $cuerpos = [];
             if ($pz[0] === 'bucle') for ($g = 0; $g < $por; $g++) $cuerpos[$g] = $pz[1][$g];
@@ -398,14 +437,14 @@ M;
                 $rr = $sig;
                 if ($v === 39) $vec = false;
             }
-            $ncol = max(array_map(fn($f) => count(array_filter($f, 'is_array')), $fijas) ?: [0]);
-            $paso = $pz[0] === 'bucle' ? array_sum(array_map(fn($f) => count(array_filter($f, 'is_array')), $fijas)) : $ncol + 1;
+            $ncol = max(array_map(fn($f) => self::columnas($f), $fijas) ?: [0]);
+            $paso = $pz[0] === 'bucle' ? array_sum(array_map(fn($f) => self::columnas($f), $fijas)) : $ncol + 1;
             $base = count($this->tabla);
             if ($paso) foreach ($pz[1] as $j => $t) {
                 $g = $pz[0] === 'bucle' ? $j % $por : $formas[$t[2]][0];
                 if ($pz[0] !== 'bucle') $this->tabla[] = $g;
                 $m = 0;
-                foreach ($t[4] as $c => $val) if (is_array($fijas[$g][$c])) { $this->tabla[] = $vec ? (int)$val : unpack('q', pack('e', $val))[1]; $m++; }
+                foreach ($t[4] as $c => $val) if (is_array($fijas[$g][$c]) && !isset($fijas[$g][$c][2])) { $this->tabla[] = $vec ? (int)$val : unpack('q', pack('e', $val))[1]; $m++; }
                 if ($pz[0] !== 'bucle') for (; $m < $ncol; $m++) $this->tabla[] = 0;
             }
             $vueltas = intdiv(count($pz[1]), $por);
@@ -424,10 +463,12 @@ M;
         foreach ($s as $j => $e) if (!($pila[$j]->op === 'i' && (int)$pila[$j]->v === $j)) $this->src .= 'G[i + ' . $j * self::LOTE . "] = (f64)$e;\n";
     }
 
+    private static function columnas(array $f): int { return count(array_filter($f, fn($x) => is_array($x) && !isset($x[2]))); }
+
     /** Texto de las constantes de un trozo dentro de un bucle; $m: columna de la tabla por la que va. */
     private static function textos(array $fijas, int &$m, bool $vec): array {
         $o = [];
-        foreach ($fijas as $f) $o[] = is_array($f) ? ($vec ? "vdupi(t[" . $m++ . "])" : 'debits(t[' . $m++ . '])') : ($vec ? self::fijaVec($f) : self::lit($f));
+        foreach ($fijas as $f) $o[] = isset($f[2]) && is_array($f) ? $o[$f[2]] : (is_array($f) ? ($vec ? "vdupi(t[" . $m++ . "])" : 'debits(t[' . $m++ . '])') : ($vec ? self::fijaVec($f) : self::lit($f)));
         return $o;
     }
     private static function fijaVec(float $v): string { return 'c' . str_replace('-', 'm', (string)(int)$v); }
@@ -532,7 +573,11 @@ M;
             if (!$regular) { $m = 1; $this->src .= ($g ? 'else ' : '') . ($g < $n - 1 ? "if (t[0] == $g) " : ''); }
             $this->src .= "{\n";
             $txt = self::textos($fijas[$g] ?? [], $m, true);
-            foreach ($txt as $c => $x) if (str_starts_with($x, 'vdupi')) { $v = $this->nueva(); $this->src .= "v4i $v = $x;\n"; $txt[$c] = $v; }
+            $ya = [];
+            foreach ($txt as $c => $x) if (str_starts_with($x, 'vdupi')) {
+                if (!isset($ya[$x])) { $ya[$x] = $this->nueva(); $this->src .= "v4i {$ya[$x]} = $x;\n"; }
+                $txt[$c] = $ya[$x];
+            }
             for ($v = 0; $v < $nv; $v++) {
                 $est = array_map(fn($j) => "s{$j}_$v", range(0, $D - 1));
                 $this->src .= "{\n";

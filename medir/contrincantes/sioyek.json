@@ -3,5 +3,8 @@
   "orden": 16,
   "nota": "su motor, MuPDF 1.20.0, con sus pasos",
   "repo": "https://github.com/ahrm/sioyek",
-  "comando": "estandar"
+  "comando": "estandar",
+  "parientes": [
+    {"de": "mupdf", "tipo": "motor", "que": "MuPDF 1.20.0", "prueba": "https://github.com/ahrm/sioyek/blob/v2.0.0/.gitmodules"}
+  ]
 }

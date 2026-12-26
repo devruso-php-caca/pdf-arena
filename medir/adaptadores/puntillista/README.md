@@ -1,133 +1,98 @@
-# El Puntillista
+# El Puntillista 5
 
-Lector experimental en C sobre MuPDF. Examina los operadores y recursos de la página
-y calcula la cobertura de cada píxel para los tipos de contenido que reconoce.
-MuPDF se encarga de abrir el documento y de dibujar el resto.
+Motor en C11 derivado de [KriptaPDF, The Two Towers](https://github.com/Kripta-Studios/KriptaPDF/tree/53b5cead7d3066a88c5ff98b7faa693e3eaa0c29)
+de Kripta Studios, que a su vez deriva de [kret-pdf-engine](https://github.com/no0bie/kret-pdf-engine) de no0bie.
+La versión [4 sobre MuPDF](VERSION4.md) se conserva para poder reproducir sus pruebas.
 
-## Compilar en macOS
+## Compilación
 
-Desde la raíz del repositorio, con las herramientas de línea de comandos de Xcode,
-Python 3 y NumPy. Si ya tienes las bibliotecas de MuPDF en `lectores/mupdf/`,
-basta con ejecutar la última orden.
+Desde la raíz de la arena, con Git, CMake 3.22 o posterior, Python 3, zlib y el compilador C de macOS o Linux.
 
 ```sh
-mkdir -p lectores/mupdf
-curl -fL https://mupdf.com/downloads/archive/mupdf-1.28.7-source.tar.gz | tar -xz -C lectores/mupdf
-make -C lectores/mupdf/mupdf-1.28.7-source -j6 build=release HAVE_X11=no HAVE_GLUT=no libs
-python3 medir/arena.py compilar
+cmake -S medir/adaptadores/puntillista -B lectores/puntillista \
+    -DCMAKE_BUILD_TYPE=Release -DCMAKE_RUNTIME_OUTPUT_DIRECTORY="$PWD/lectores/bin"
+cmake --build lectores/puntillista --parallel
+python3 medir/test_puntillista5.py -v
 ```
 
-## Dibujar una página
+También se compila con `python3 medir/arena.py compilar`. El binario de esta versión se llama
+`lectores/bin/puntillista`. Si está instalada la biblioteca de MuPDF, la compilación conjunta
+crea además `lectores/bin/puntillista4`.
 
-Este ejemplo genera solo Babel y guarda su zoom de 10²⁰ en `out/babel_p2.ppm`.
-Se puede ejecutar sin modificar los resultados de la arena.
+CMake descarga la etiqueta de KriptaPDF y comprueba la revisión. Para reutilizar un clon limpio de
+esa misma revisión, pasa `-DFETCHCONTENT_SOURCE_DIR_KRIPTA_BASE=/ruta/al/clon`. El script
+`v5/integrar.py` aplica los cambios a una copia privada en el directorio de compilación. Se mantienen
+intactos tanto el clon original como el ejecutable de KriptaPDF que participa por separado.
+
+## Qué cambia
+
+* **Cobertura de trazados densos.** Partimos de la unión de intervalos de KriptaPDF. Cuando
+  los contornos permiten ese cálculo, integramos la tinta en 24 subfilas y hasta 2048 subcolumnas
+  por píxel. Cada lote de cuatro subfilas reutiliza el mapa de bits del anterior. La memoria del
+  mapa por hilo no supera la de la rejilla original de 8 × 1024. Los recortes y el relleno
+  par-impar conservan sus propios algoritmos.
+* **Dos direcciones.** Un trazo casi horizontal puede pasar entre las líneas de muestreo.
+  El segundo barrido intercambia los ejes de la matriz de transformación. Estimamos la variación
+  de cobertura entre los seis lotes en cada dirección y la suavizamos en una vecindad de 3 × 3.
+  Al combinar los dos resultados damos más peso al más estable. Cuando solo una dirección
+  detecta un borde, conservamos ese detalle. La idea de integrar en los dos ejes y ponderar por
+  varianza se inspira en `cobertura_agujas` de `medir/referencia.py`. Aquí el cálculo trabaja
+  con los contornos que entrega el intérprete y uniones discretas por lotes. La composición
+  con el fondo, el alfa y el modo de mezcla se hace una vez.
+* **Franjas rectangulares.** Conservamos en coma flotante las cajas demasiado estrechas
+  para la rejilla de 1/16 de píxel. En un relleno no nulo de rectángulos con el mismo sentido,
+  si cada uno abarca todo el ancho o todo el alto del conjunto, la unión se puede separar por
+  ejes. Ordenamos y unimos los intervalos, calculamos las longitudes cubiertas en cada columna
+  y fila y restamos el área de los cruces. Así una franja repetida no oscurece la imagen.
+* **Sesiones.** Una apertura por documento. Las dos últimas imágenes pequeñas (hasta
+  4 MiB RGBA cada una) se guardan en memoria dentro de esa sesión. Toda la interpretación y
+  preparación de cada página entra en el tiempo medido. La escritura del PPM queda fuera.
+
+El análisis PDF, fuentes, filtros, sombreados, intérprete de funciones, texturas, listas de dibujo,
+paralelismo y las demás rutas de rasterización proceden de KriptaPDF. El binario solo necesita el PDF
+y los argumentos del protocolo de `comun.h`.
+
+## Costes y límites
+
+El doble barrido sacrifica velocidad para ganar precisión. Se reserva para superficies completas de
+hasta 4096 píxeles por eje y 4 194 304 píxeles en total (64 MiB adicionales como máximo).
+Si falta memoria o solo una dirección admite la unión, se usa un solo eje. Cuando ninguna
+sirve, el motor utiliza su rasterizador general. El muestreo finito puede
+perder rasgos más pequeños que su paso. El cálculo separable se limita a 262144 rectángulos por
+relleno y exige que sus lados sean paralelos a los ejes del dispositivo.
+
+## Medición
 
 ```sh
-python3 generar.py babel
-lectores/bin/puntillista out/singularidad_babel.pdf 1000 out/babel 2
-```
-
-## Reproducir la medición completa
-
-Omite la generación si ya tienes los nueve PDFs. La última orden añade las doce
-sesiones a `medir/resultados.jsonl` y guarda las imágenes en `out/medidas/`.
-
-```sh
-python3 generar.py todos
-python3 medir/test_puntillista.py -v
+python3 generar.py todos --semilla 84719263
 python3 medir/arena.py medir --lectores puntillista
+python3 medir/referencia.py
+python3 medir/interactividad.py medir --lectores puntillista
 ```
 
-## Saltos y tiempos
+Las órdenes de medición actualizan los registros locales de la arena. Las referencias se calculan
+aparte y pueden tardar bastante. Para comparar con el motor base, compila también el adaptador de
+KriptaPDF y mide ambos sobre los mismos PDF. Para cambiar el dibujo y la resolución, vuelve a generar
+el corpus con otra semilla.
 
-El ejecutable sigue el protocolo de `comun.h`. Para visitar tres páginas en una
-sesión con el lado mayor a 1600 píxeles, usa esta orden.
+### Comparar sin modificar los resultados publicados
 
 ```sh
-lectores/bin/puntillista out/singularidad_infinito.pdf 1600 out/salto 982335 999999 1
+python3 medir/adaptadores/puntillista/comparar.py --pdfs ovillo babel
 ```
 
-Toda la preparación específica de la página, incluida la construcción de índices,
-entra en el tiempo de dibujo. La escritura del PPM queda fuera. El lector funciona
-sin el generador, las referencias ni una caché en disco.
+Sin `--pdfs`, se ejecutan las 16 sesiones. El script necesita los dos binarios, los PDF y
+el registro local de sus semillas. Imprime una línea JSON por sesión con las medidas, si los
+píxeles son idénticos y el error frente a cada referencia disponible. Un error medio `null`
+indica que falta la referencia. Las imágenes se escriben en un directorio temporal. El script
+devuelve un código distinto de cero si falla una ejecución o si El Puntillista incumple un
+control de dibujo. Estas comprobaciones locales no asignan una posición en la tabla.
 
-La arena inicia un proceso por sesión y mide el primer dibujo de cada página.
-Si se piden varias páginas en un mismo proceso, el documento y la resolución son
-fijos. El lector conserva en RAM hasta dos imágenes de 4 MiB como máximo cada una.
-En este ejemplo la primera petición dibuja la trama y las otras dos vuelven
-a escribir el PPM a partir del RGB guardado.
+## Licencias
 
-```sh
-lectores/bin/puntillista out/singularidad_guiones.pdf 1000 out/trama 1 1 1
-```
-
-## Qué hace con cada tipo de contenido
-
-* **Formularios repetidos** (`formas.c`). En cadenas de grupos de transparencia
-  aislados con un hijo repetido, estima el tamaño proyectado a partir de la mayor
-  escala de cada nivel. Rasteriza de dentro hacia fuera en una copia privada,
-  conserva el alfa y deja a MuPDF componer las instancias con sus máscaras, giros
-  y modos de mezcla. Limita las texturas intermedias a entre 96 y 4096 píxeles.
-  El remuestreo sucesivo puede suavizar detalles finos del fractal.
-* **Imagen RGB** (`imagen.c`). Para una imagen de página completa con Flate,
-  ocho bits por canal e interpolación, consume como máximo 16 filas de entrada
-  por bloque. Promedia cajas con fronteras redondeadas al píxel fuente y comprueba
-  el final de la descompresión. Las sumas de área son de 64 bits. El filtro
-  puede diferir del interpolador de otros lectores.
-* **Planos** (`plano.c`). Lee las órdenes por líneas, pinta los marcos con el ancho
-  proyectado sin imponer un mínimo y recorta los octógonos contra cada píxel.
-  Envía los rótulos visibles a MuPDF en lotes. Por debajo de 0,75 píxeles estima
-  la tinta de Helvetica por la caja del texto. Las esquinas de los marcos y el
-  solape de trazos son aproximados. La trama de abismo queda más clara que en
-  los visores que engrosan todas las líneas.
-* **Mallas** (`mallas.c`). Reconoce dos sombreados de tipo 5 con una máscara
-  de luminosidad que vuelve a usar la primera malla. Interpola por coordenadas
-  baricéntricas en el centro del píxel. Las filas de la malla se distribuyen en
-  bloques contiguos y se componen en su orden original. MuPDF aplica la máscara
-  y la mezcla Hue. Las diferencias de cobertura se concentran en los pliegues.
-* **Árbol de páginas en cadena** (`arbol.c`). Para árboles grandes con una hoja
-  y una continuación por nodo, descomprime los object streams por lotes. Contrasta
-  cada entrada con la xref activa, sigue Kids y valida Parent y Count. Guarda los
-  orígenes de MediaBox, Rotate y Resources por página. Para la primera se puede
-  consultar la raíz directamente. Los saltos posteriores reutilizan el índice.
-  La página seleccionada se copia sin arrastrar a sus antepasados.
-* **Mosaicos anidados** (`patron.c`). Memoriza cada patrón compartido. Si toda la
-  vista cae en un fondo, combina las matrices inversas antes de reducir coordenadas
-  a una celda. Lee los coeficientes del diccionario original en doble precisión
-  para conservar escalas enormes. Toma 4 × 4 muestras por píxel y aproxima los niveles
-  subpíxel por su media de área, como la referencia de babel.
-* **Funciones de tipo 4** (`funcion.c`). Reconoce una secuencia concreta de
-  operadores PostScript para la iteración cuadrática y su coloración sinusoidal.
-  Verifica el cuerpo repetido completo y el corte final. Extrae dominio, número
-  de pasos, frecuencia y fases. Evalúa el bucle en C con salida temprana,
-  descarte analítico de dos regiones interiores y una paleta por número de pasos.
-  El redondeo de operaciones complejas puede cambiar puntos del borde.
-* **Tramas** (`tramas.c`). Cuando caben al menos 64 ciclos por píxel, la opacidad
-  de cada línea es la fracción de tinta del periodo. En ARM64 se leen en paralelo
-  los dígitos de dos decimales de formato fijo y se comprueba la geometría repetida.
-  En macOS el lector adelanta el primer acceso a la memoria de salida mientras
-  descomprime el contenido de páginas sencillas. Ambas tareas se cronometran.
-  Si la primera capa es horizontal y las otras dos tienen el mismo paso proyectado,
-  cada cruce de franjas selecciona una pareja de tintas. Se calcula una paleta por
-  fila y NEON expande los índices de 16 píxeles a RGB de una vez. Si el espaciado
-  o el redondeo impiden asegurar el orden de los cruces, se proyectan las dos capas
-  por separado. También hay una ruta escalar. Las interferencias entre tramas
-  correlacionadas pueden perderse al promediar el periodo.
-* **Agujas** (`agujas.c`). Para al menos 1024 triángulos del mismo sentido con
-  bases de hasta 1/64 de píxel, integra el ancho decreciente entre los cruces
-  del eje con los bordes de píxel. Estima la fracción de fondo visible como
-  `exp(-área)`. Los solapes correlacionados pueden hacer que se sobreestime la tinta.
-
-## Alcance
-
-Son rutas especializadas para estos tipos de contenido. Los operadores adicionales,
-las formas no admitidas y los formatos de compresión que no se reconocen se
-delegan a MuPDF. En esos casos se conservan sus costes y limitaciones.
-El lado de salida admite entre 1 y 16384 píxeles. En macOS se emplea Grand Central
-Dispatch. La arena mide páginas completas a la resolución indicada, no una ventana
-interactiva durante un desplazamiento.
-
-Las pruebas de `medir/test_puntillista.py` comparan con las referencias numéricas,
-con MuPDF en documentos de control y con cálculos de cobertura independientes.
-Para distinguir una aceleración real de una página vacía conviene revisar además
-los PPM en `out/medidas`, especialmente cuando no hay una imagen de referencia.
+El código aportado a esta carpeta se ofrece bajo la [licencia MIT de la arena](../../../LICENSE).
+La compilación combina ese código con KriptaPDF y kret-pdf-engine bajo **AGPL-3.0-only**.
+Al redistribuir el conjunto se aplica esa licencia. La copia de compilación conserva
+[LICENSE](https://github.com/Kripta-Studios/KriptaPDF/blob/53b5cead7d3066a88c5ff98b7faa693e3eaa0c29/LICENSE),
+[NOTICE](https://github.com/Kripta-Studios/KriptaPDF/blob/53b5cead7d3066a88c5ff98b7faa693e3eaa0c29/NOTICE)
+y los avisos de terceros del motor base.

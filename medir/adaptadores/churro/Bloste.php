@@ -9,7 +9,7 @@ final class Bloste {
     public const NADA = 0, OPERADOR = 1, GLIFO = 2, FALLO = 3, SERIE = 4;
     private const MAPA = 1 << 24;
     private const EST = 'd32a/q21b/d12c/qmn', LARGO = 528;
-    private const FUSION = ['Normal', 'Multiply', 'Screen', 'Overlay', 'Darken', 'Lighten', 'ColorDodge', 'ColorBurn', 'HardLight', 'SoftLight', 'Difference', 'Exclusion', 'Hue', 'Saturation', 'Color', 'Luminosity'];
+    public const FUSION = ['Normal', 'Multiply', 'Screen', 'Overlay', 'Darken', 'Lighten', 'ColorDodge', 'ColorBurn', 'HardLight', 'SoftLight', 'Difference', 'Exclusion', 'Hue', 'Saturation', 'Color', 'Luminosity'];
     private const DISP = ['Gray' => 1, 'RGB' => 3, 'CMYK' => 4];
     public int $prof = 0;             // cuántos estados guarda (q) el núcleo
     public int $turno = 0, $dueno = 0;
@@ -24,6 +24,13 @@ final class Bloste {
     private array $gl = [];           // "fuente:glifo" => número
     private array $hay = [];          // por fuente, los códigos que ya tiene
     private int $w = 0, $h = 0;
+    private bool $ko = false;         // lo que se está pintando es de un grupo knockout
+    public int $abiertas = 0;         // capas y lienzos sin cerrar: mientras los haya, la página no se puede traer
+    private array $vals = [];         // los valores de las máscaras suaves que ha hecho falta mirar aquí
+    private int $nIm = 0;             // cuánto ocupan las imágenes que tiene guardadas
+    private array $imgs = [];         // [Stm, Imagen] de las que se pueden volver a usar, por objeto
+    private array $suave = [];        // la última máscara suave que se le ha mandado con una imagen: [máscara, dónde]
+    private const TOPE_IM = 1 << 29;
 
     public static function nueva(): ?self {
         if (!Maquina::disponible()) return null;
@@ -33,11 +40,19 @@ final class Bloste {
     private function __construct() {
         $f = @tmpfile() ?: null;
         if ($f !== null && !@ftruncate($f, self::MAPA)) $f = null;
-        [$this->proc, $this->in, $this->out] = Maquina::lanzar(Maquina::compilar(file_get_contents(__DIR__ . '/Inflado.masa') . file_get_contents(__DIR__ . '/Bloste.masa'), 'entrada'), $f);
+        [$bin, $hecho] = Maquina::programa('bloste', 'Inflado', 'Bloste');
+        [$this->proc, $this->in, $this->out] = Maquina::lanzar($bin, $f, $hecho);
         stream_set_chunk_size($this->out, 1 << 20);
-        $this->pide(0, 0, Paralelo::nucleos());
-        if (unpack('q', $this->lee(8))[1] === 2) $this->mapa = $f;
-        Maquina::limpiar();
+        $this->pide(0, 0);
+        $this->mapa = $f;
+    }
+
+    /** Espera a que el núcleo termine de prepararse, que lo hace mientras PHP carga lo suyo. Falso si no ha podido. */
+    public function lista(): bool {
+        try {
+            if (unpack('q', $this->lee(8))[1] !== 2) $this->mapa = null;
+            return true;
+        } catch (BlosteRoto) { return false; } finally { Maquina::limpiar(); }
     }
 
     // ------------------------------------------------------------------ tuberías
@@ -59,7 +74,8 @@ final class Bloste {
     // ------------------------------------------------------------------ página
     public function pagina(int $w, int $h): void {
         $this->pide(1, 0, $w, $h);
-        $this->w = $w; $this->h = $h; $this->prof = 0; $this->reg = []; $this->ids = [];
+        $this->w = $w; $this->h = $h; $this->prof = 0; $this->reg = []; $this->ids = []; $this->abiertas = 0; $this->ko = false; $this->vals = []; $this->suave = [];
+        if ($this->nIm > self::TOPE_IM) { $this->nIm = 0; $this->imgs = []; }        // lo de la página anterior ya está pintado
     }
     public function termina(): void { $this->pide(11, 0); $this->lee(8); }
     /** Cuántas veces más fina conviene pintar la página para que no se noten las juntas de lo que lleva. */
@@ -83,22 +99,220 @@ final class Bloste {
         return [$R, $G, $B];
     }
 
+    // ------------------------------------------------------------------ capas y lienzos
+    /** ¿Sabe componer el núcleo con esta máscara suave? */
+    public static function sirve(?array $sm): bool { return Interp::$conCapas && ($sm === null || isset($sm[6])); }
+    /** Abre una capa en la caja dada; con $fondo, empieza con lo que hay debajo. Devuelve su número (-1: no se ve). */
+    public function abre(array $caja, bool $fondo = false, bool $ko = false): int {
+        $this->pide(31, 0, ($fondo ? 1 : 0) | ($ko ? 2 : 0), 1, datos: pack('d4', ...$caja));
+        $n = unpack('q', $this->lee(8))[1];
+        if ($n >= 0) $this->abiertas++;
+        return $n;
+    }
+    /** La cierra y la compone con lo de abajo. Dice si dentro había modos de fusión. */
+    public function cierra(int $n, float $alfa, string $bm, ?Recorte $rc, ?array $sm, bool $fondo = false): bool {
+        if ($n < 0) return false;
+        $this->abiertas--;
+        $this->pide(32, 0, $n, (int)array_search($bm, self::FUSION, true) | ($fondo ? 256 : 0), $rc !== null ? $this->nodo($rc) : -1, $sm[6] ?? 0, $f = $bm !== 'Normal' && $rc !== null ? 1 : 0, 0, pack('d', $alfa));
+        return $f && unpack('q', $this->lee(8))[1] === 1;
+    }
+    public function enKo(): bool { return $this->ko; }
+    public function ponKo(bool $k): bool { $a = $this->ko; if ($a !== $k) { $this->ko = $k; $this->pide(37, 0, $k ? 1 : 0); } return $a; }
+    /** Pinta algo suelto, con su alfa ($f lo recibe), con un modo de fusión y una máscara. */
+    public function conCapa(array $caja, string $bm, ?array $sm, float $alpha, callable $f): void {
+        if ($bm === 'Normal' && $sm === null) { $f($alpha); return; }
+        $n = $this->abre($caja);
+        if ($n < 0) return;
+        $f(1.0);
+        $this->cierra($n, $alpha, $bm, null, $sm);
+    }
+    /** Un lienzo aparte: lo que se pinte hasta cerrarlo va a él. */
+    public function abreLienzo(int $w, int $h): void { $this->abiertas++; $this->pide(33, 0, $w, $h); }
+    /** El lienzo, como máscara suave en una caja: [x, y, ancho, alto, null (los valores, si hacen falta: ver valores), fuera, dónde está], y si tiene algo. */
+    public function cierraMascara(bool $lum, int $x, int $y, int $w, int $h, float $fondo, float $fuera, ?array $tabla): array {
+        $this->abiertas--;
+        $this->pide(34, 0, $lum ? 1 : 2, $x, $y, $w, $h, $tabla !== null ? count($tabla) : 0, pack('d2', $fondo, $fuera) . ($tabla !== null ? self::floats($tabla) : ''));
+        [$o, $algo] = array_values(unpack('q2', $this->lee(16)));
+        return [[$x, $y, $w, $h, null, $fuera, $o], $algo === 1];
+    }
+    /** El lienzo, como tesela, promediando cuadros de $kx x $ky. Devuelve dónde está. */
+    public function cierraTesela(int $kx, int $ky): int {
+        $this->abiertas--;
+        $this->pide(34, 0, 3, $kx, $ky, datos: pack('d2', 0.0, 0.0));
+        return unpack('q2', $this->lee(16))[1];
+    }
+    /** Una máscara que vale lo mismo en todas partes. */
+    public function vacia(float $fuera): array { $this->abreLienzo(1, 1); return $this->cierraMascara(false, 0, 0, 0, 0, 0.0, $fuera, null)[0]; }
+    /** La máscara, con sus valores en PHP. */
+    public function valores(?array $sm): ?array {
+        if ($sm === null || $sm[4] !== null) return $sm;
+        if (!isset($this->vals[$sm[6]])) { $n = $sm[2] * $sm[3]; $this->pide(35, 0, $sm[6] + 8, $n); $this->vals[$sm[6]] = $n ? array_values(unpack('f*', $this->lee(4 * $n))) : []; }
+        $sm[4] = $this->vals[$sm[6]];
+        return $sm;
+    }
+    /** Deja en el núcleo una de las texturas de abajo, para que otra la use; dice dónde. */
+    private function deja(string $tex): int { $this->pide(38, intdiv(strlen($tex), 4), datos: $tex); return unpack('q', $this->lee(8))[1]; }
+    private static function texPlano(array $inv, array $c, array $q): string { return pack('d12', ...$inv, ...$c) . pack('q12', ...$q); }
+    /** La textura de un mosaico (ver PintorTextura). */
+    public static function texMosaico(array $inv, float $xs, float $ys, float $bx, float $by, int $w, int $h, int $o, int $n): string {
+        return self::texPlano($inv, [$xs, $ys, $bx, $by, 0.0, 0.0], [$w, $h, 0, $o, $n, 0, -1, 0, 0, 0, 0, 0]);
+    }
+    /** La de un degradado (ver PintorGradiente), con sus 2049 colores detrás. */
+    public static function texDegradado(array $inv, int $tipo, array $co, array $ext, string $colores): string {
+        $co = array_map('floatval', array_pad($co, 6, 0.0));
+        return self::texPlano($inv, $co, [$tipo, ($ext[0] ? 1 : 0) | ($ext[1] ? 2 : 0), -1, -1, 0, 0, -1, 0, 0, 0, 0, 0]) . $colores;
+    }
+    /** La de una malla (ver Malla::general): los triángulos, y los 256 colores de su función si la hay. */
+    public static function texMalla(array $inv, int $x0, int $y0, int $w, int $h, int $n, string $tri, string $lut): string {
+        return self::texPlano($inv, [0.0, 0.0, (float)$x0, (float)$y0, 0.0, 0.0], [$w, $h, -2, -1, $n, 0, $lut !== '' ? 1 : 0, 0, 0, 0, 0, 0]) . $tri . $lut;
+    }
+    /** Le pone a un degradado o a una malla su /BBox y su /Background. */
+    public static function limita(string $tex, ?array $bb, ?array $fondo): string {
+        if ((strlen($tex) - 192) % 8) $tex .= "\0\0\0\0";
+        $n = intdiv(strlen($tex) - 192, 4);
+        return substr_replace($tex, pack('q', $n), 96 + 64, 8) . pack('d8', ...($bb ?? [0.0, 0.0, 0.0, 0.0]), ...[($bb !== null ? 1 : 0) | ($fondo !== null ? 2 : 0)], ...($fondo ?? [0.0, 0.0, 0.0]));
+    }
+    /** La textura con la que el núcleo puede pintar por su cuenta lo que pinta $p en $n píxeles; null si no la hay. */
+    public static function textura(mixed $p, int $n): ?string {
+        return $p instanceof PintorTextura || $p instanceof PintorMalla || (($p instanceof PintorGradiente || $p instanceof PintorLimitado) && $n > 4000) ? $p->textura() : null;
+    }
+    /** Rellena con una de esas texturas. */
+    public function ponTextura(array $e, bool $eo, string $tex, float $alpha, Recorte $rc, array $caja): void {
+        $nodo = $this->nodo($rc);
+        $this->pide(8, count($e), $eo ? 1 : 0, $nodo, 2, intdiv(strlen($tex) - 192, 4), datos: pack('d8', 0.0, 0.0, 0.0, $alpha, ...$caja));
+        $this->manda(self::dobles($e)); $this->manda($tex);
+    }
+    /** Los píxeles de una de esas texturas en una caja. */
+    public function sacaTextura(string $tex, array $caja): string {
+        [$x0, $y0, $x1, $y1] = $caja;
+        $this->pide(24, 0, $x0, $y0, $x1, $y1, intdiv(strlen($tex) - 192, 4), 0, $tex);
+        return $this->lee(($x1 - $x0) * ($y1 - $y0) * 16);
+    }
+
+    // ------------------------------------------------------------------ imágenes
+    /** Una imagen que ya tiene el núcleo, de una vez anterior, o null. */
+    public function guardada(Stm $s): ?Imagen { return ($this->imgs[spl_object_id($s)] ?? null)?->i; }
+    public function guarda(Stm $s, Imagen $i): void { if ($i->nRgb >= 0 || $i->nAlfa >= 0) $this->imgs[spl_object_id($s)] = (object)['s' => $s, 'i' => $i]; }
+    /** ¿Caben $n bytes más? Las imágenes se quedan hasta que se pinta la página. */
+    public function cabe(int $n): bool { return $this->nIm + $n <= self::TOPE_IM; }
+
+    public function sube(string $s): int {
+        $o = $this->nIm;
+        $this->pide(23, strlen($s), $o);
+        $this->manda($s);
+        $this->nIm += strlen($s) + 63 & ~63;
+        return $o;
+    }
+    /** Le pasa las muestras de una imagen; aquí ya no hacen falta. */
+    public function toma(Imagen $i): void {
+        if ($i->rgb !== null) { $i->nRgb = $this->sube($i->rgb); $i->nNc = 3; $i->rgb = null; }
+        if ($i->alfa !== null) { $i->nAlfa = $this->sube($i->alfa); $i->alfa = null; }
+    }
+    /** Al revés: no cabe entera, así que se pinta en PHP. */
+    public function suelta(Imagen $i): void {
+        if ($i->nRgb >= 0) {
+            $i->rgb = $this->trae($i->nRgb, $i->W * $i->H * $i->nNc);
+            if ($i->nNc === 1) { $t = []; for ($k = 0; $k < 256; $k++) $t[chr($k)] = str_repeat(chr($k), 3); $i->rgb = strtr($i->rgb, $t); }
+        }
+        if ($i->nAlfa >= 0) $i->alfa = $this->trae($i->nAlfa, $i->AW * $i->AH);
+        $i->nRgb = $i->nAlfa = -1;
+    }
+    private function tex(Imagen $i, array $inv, ?array $col, int $sm, array $caja, float $fuera): string {
+        return pack('d12', ...$inv, ...[$i->fw, $i->fh], ...($col ?? [1.0, 1.0, 1.0]), ...[$fuera])
+            . pack('q12', $i->W, $i->H, $i->nNc, $i->nRgb, $i->AW, $i->AH, $i->nAlfa, $sm, ...$caja);
+    }
+    /** Los barridos y el color de un JPEG: ver Jpeg::nativo. */
+    public function jpegAbre(string $s, array $comp, bool $prog, bool $octavo, int $w, int $h): void {
+        $c = ''; foreach ($comp as $x) $c .= pack('q6', $x['h'], $x['v'], $x['bw'], $x['bh'], $x['rw'], $x['rh']);
+        $this->pide(25, strlen($s), count($comp), $prog ? 1 : 0, $octavo ? 1 : 0, $w, $h, 0, $c);
+        $this->manda($s);
+    }
+    public function jpegBarrido(int $p, int $n, int $ss, int $se, int $ah, int $al, int $dri, string $tablas): int {
+        $this->pide(26, $p, $n, $ss, $se, $ah << 8 | $al, $dri, 0, $tablas);
+        return unpack('q', $this->lee(8))[1];
+    }
+    public function jpegSalida(int $n, bool $ycc, int $hm, int $vm): int {
+        $o = $this->nIm;
+        $this->pide(27, 0, $o, $ycc ? 1 : 0, $hm, $vm);
+        if (unpack('q', $this->lee(8))[1] !== 1) return -1;
+        $this->nIm += $n + 127 & ~63;
+        return $o;
+    }
+    /** Quita el filtro PNG de $h filas de $n bytes, con $k por píxel; dice dónde quedan. */
+    public function sinFiltro(string $s, int $n, int $k, int $h): int {
+        $o = $this->nIm;
+        $this->pide(30, 0, $o, $n, $k, $h);
+        $this->manda(substr($s, 0, $h * ($n + 1)));
+        $this->nIm += $n * ($h + 1) + 127 & ~63;
+        return $o + $n;
+    }
+    /** Pasa a RGB $n píxeles de 8 bits en RGB o CMYK, con su /Decode. */
+    public function convierte(int $o, int $n, int $nc, array $dec): int {
+        $t = []; for ($j = 0; $j < $nc; $j++) for ($i = 0; $i < 256; $i++) $t[] = $dec[2 * $j] + $i / 255.0 * ($dec[2 * $j + 1] - $dec[2 * $j]);
+        $d = $this->nIm;
+        $this->pide(29, 0, $o, $d, $n, $nc, 0, 0, pack('d*', ...$t));
+        $this->nIm += 3 * $n + 127 & ~63;
+        return $d;
+    }
+    /** Lab o CalRGB de 8 bits a RGB (ver EspacioColor::tablas). */
+    public function calibra(int $o, int $n, bool $lab, array $t): int { return $this->muestras($lab ? 1 : 0, $o, $n, 3 * $n, 3, $t); }
+    /** De 16 bits por muestra a 8. */
+    public function aOcho(string $s, int $n): int { return $this->muestras(2, $this->sube($s), $n, $n); }
+    /** La máscara de una clave de color: rangos [mínimo, máximo] por componente. */
+    public function porColor(int $o, int $n, int $nc, array $r): int { return $this->muestras(3, $o, $n, $n, $nc, $r); }
+    /** Deshace el /Matte, en el sitio; $a: la máscara suave. */
+    public function sinMate(int $o, int $n, int $nc, int $a, array $m): void { $this->pide(36, count($m), 4, $o, $a, $n, $nc, 0, pack('d*', ...$m)); }
+    private function muestras(int $que, int $o, int $n, int $sale, int $nc = 1, array $t = []): int {
+        $d = $this->nIm;
+        $this->pide(36, count($t), $que, $o, $d, $n, $nc, 0, $t ? pack('d*', ...array_map('floatval', $t)) : '');
+        $this->nIm += $sale + 127 & ~63;
+        return $d;
+    }
+    /** Las muestras de una imagen que está en el núcleo, cuando hay que tocarlas en PHP. */
+    public function trae(int $o, int $n): string { $this->pide(28, 0, $o, $n); return $this->lee($n); }
+
+    /** Pinta una imagen: cada franja saca de ella los píxeles que le tocan. */
+    public function ponImagen(array $e, Imagen $i, array $inv, ?array $col, float $alpha, Recorte $rc, ?array $sm, array $caja, ?string $tinta = null): void {
+        $nodo = $this->nodo($rc);
+        if ($tinta !== null) {
+            // una plantilla teñida con un patrón o un degradado (el de los colores, detrás de la textura, va con su sitio)
+            $o = $this->deja($tinta);
+            $this->ponTextura($e, false, substr_replace($this->tex($i, $inv, null, 0, [0, 0, -1, $o], 0.0), pack('q', 0), 96 + 56, 8), $alpha, $rc, $caja);
+            return;
+        }
+        $this->pide(8, count($e), 0, $nodo, 2, $sm !== null ? $sm[2] * $sm[3] : 0, datos: pack('d8', 0.0, 0.0, 0.0, $alpha, ...$caja));
+        $this->manda(self::dobles($e));
+        $this->manda($this->tex($i, $inv, $col, 0, $sm !== null ? [$sm[0], $sm[1], $sm[2], $sm[3]] : [0, 0, 0, 0], $sm[5] ?? 0.0));
+        if ($sm !== null) $this->manda($this->enFloats($sm));
+    }
+    private function enFloats(array $sm): string { if (($this->suave[0] ?? null) !== $sm) $this->suave = [$sm, self::floats($sm[4])]; return $this->suave[1]; }
+    /** Los píxeles de una imagen en una caja: R, G, B (premultiplicados) y A, seguidos, en f32. */
+    public function saca(Imagen $i, array $inv, ?array $col, array $caja): string {
+        [$x0, $y0, $x1, $y1] = $caja; $w = $x1 - $x0; $h = $y1 - $y0;
+        if ($x0 < 0) {
+            // el núcleo cuenta desde 0: se mueve el origen
+            $inv[4] += $inv[0] * $x0; $inv[5] += $inv[1] * $x0; $x1 = $w; $x0 = 0;
+        }
+        $this->pide(24, 0, $x0, $y0, $x1, $y1, 0, 0, $this->tex($i, $inv, $col, 0, [0, 0, 0, 0], 0.0));
+        return $this->lee($w * $h * 16);
+    }
+
     // ------------------------------------------------------------------ imágenes enormes
     /**
      * Una imagen de 8 bits de $W x $H y $nc componentes, reducida a $w x $h: la columna x sale de $q[1] columnas a partir
      * de $q[0] + x * $q[1], y las filas, igual con $q[2] y $q[3]. Devuelve los $w * $h * 3 valores, o null si no puede.
      */
-    public function reducida(iterable $trozos, int $W, int $H, int $nc, int $w, int $h, array $q): ?array {
-        $rb = $W * $nc; $mitad = self::MAPA >> 1;
+    public function reducida(iterable $trozos, int $W, int $H, int $nc, int $w, int $h, array $q, bool $png = false): ?array {
+        $rb = $W * $nc + ($png ? 1 : 0); $mitad = self::MAPA >> 1;
         if ($this->mapa === null || $rb > $mitad - 8) return null;
         $this->pide(20, 0, $W, $H, $nc, $w, $h, datos: pack('d4', ...$q));
         // dos mitades del fichero compartido: mientras el núcleo suma una, aquí se descomprime la otra
         $cabe = intdiv($mitad - 8, $rb);          // las lecturas son de ocho en ocho bytes
          $buf = ''; $fila = 0; $cual = 0; $debe = 0;
-        $echa = function (string $s, int $n) use (&$fila, &$cual, &$debe, $mitad): void {
+        $echa = function (string $s, int $n) use (&$fila, &$cual, &$debe, $mitad, $png): void {
             if ($debe === 2) { $this->lee(8); $debe--; }
             fseek($this->mapa, $cual * $mitad); fwrite($this->mapa, $s);
-            $this->pide(21, 0, $cual * $mitad, $n, $fila);
+            $this->pide(21, 0, $cual * $mitad, $n, $fila, $png ? 1 : 0);
             $fila += $n; $cual ^= 1; $debe++;
         };
         foreach ($trozos as $t) {
@@ -168,7 +382,7 @@ final class Bloste {
         return pack('d32', ...$s->ctm, ...$f, ...$g, ...[$s->ca, $s->CA, $s->lw, $s->miter, $s->tc, $s->tw, $s->sube, $s->tz, $s->leading, $s->fs, $s->dash[1]], ...$d)
             . pack('q21', $s->cap, $s->join, $s->tr, $this->fuente($s->fuente), $this->nodo($c), $c->x0, $c->y0, $c->x1, $c->y1, $fc, $sc, $raro, $nd, $res,
                 $raro & 1 ? $this->id($s->fill) : 0, $raro & 2 ? $this->id($s->stroke) : 0, $fc ? 0 : $this->id($s->fcs), $sc ? 0 : $this->id($s->scs),
-                $s->sm === null ? 0 : $this->idArr($s->sm), (int)array_search($s->bm, self::FUSION, true), $idd)
+                $s->sm === null ? 0 : $this->idArr($s->sm) | ($s->sm[6] ?? 0) << 32, (int)array_search($s->bm, self::FUSION, true), $idd)
             . pack('d12q', ...$tm, ...$tlm, ...[0]);
     }
 
@@ -188,7 +402,7 @@ final class Bloste {
         $dev = [1 => 'Gray', 3 => 'RGB', 4 => 'CMYK'];
         $s->fcs = $e['b10'] ? EspacioColor::dev($dev[$e['b10']]) : $this->reg[$e['b17'] - 1];
         $s->scs = $e['b11'] ? EspacioColor::dev($dev[$e['b11']]) : $this->reg[$e['b18'] - 1];
-        $s->sm = $e['b19'] ? $this->reg[$e['b19'] - 1] : null;
+        $s->sm = $e['b19'] ? $this->reg[($e['b19'] & 0xffffffff) - 1] : null;
         $s->bm = self::FUSION[$e['b20']];
         return $s;
     }
@@ -288,6 +502,11 @@ final class Bloste {
     public function rellenar(array $e, bool $eo, mixed $p, float $alpha, Recorte $rc, ?array $sm, array $caja): void {
         $nodo = $this->nodo($rc);
         if (is_array($p) && $sm === null) { $this->mandaRelleno($e, $eo, $p, $alpha, $nodo, [$rc->x0, $rc->y0, $rc->x1, $rc->y1], null); return; }
+        if ($sm === null && ($p instanceof PintorCache || $p instanceof PintorMuestras) && ($c = $p->crudo($caja)) !== null) {
+            $this->pide(8, count($e), $eo ? 1 : 0, $nodo, 3, $c[4], datos: pack('d8', 0.0, 0.0, 0.0, $alpha, ...$caja));
+            $this->manda(self::dobles($e)); $this->manda(pack('d4', $c[0], $c[1], $c[2], $c[3])); foreach ($c[5] as $s) $this->manda($s);
+            return;
+        }
         [$x0, $y0, $x1, $y1] = $caja; $w = $x1 - $x0; $h = $y1 - $y0;
         $R = $G = $B = $A = '';
         for ($y = $y0; $y < $y1; $y++) {

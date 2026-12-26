@@ -217,6 +217,7 @@ def lzw_encode(data):
         while cnt >= 8:
             cnt -= 8
             out.append((buf >> cnt) & 0xFF)
+        buf &= (1 << cnt) - 1
 
     CLEAR, EOD = 256, 257
     tabla = {bytes([i]): i for i in range(256)}
@@ -2135,8 +2136,17 @@ def relleno_trazo():
     """`B` con transparencia (§11.7.4.4): el relleno y el trazo son un solo objeto, como en un grupo knockout no
     aislado, así que donde se solapan solo se ve el trazo sobre el fondo. El borde derecho del rectángulo pasa por
     x = 180 y la mitad interior de su trazo, de 200 pt, tapa todo el centro. Quien rellena y luego traza por
-    separado deja ver el relleno por debajo."""
-    c = _rect(_FT_FONDO) + b" /GS gs %s rg %s RG 400 w -2000 -2000 2180 4200 re B" % (_rgb(_FT_RELLENO), _rgb(_FT_TRAZO))
+    separado deja ver el relleno por debajo. En las rondas, la mitad derecha la pinta el mismo rectángulo con 40.000 puntos
+    más en el lado que no se ve: hay quien solo lo hace bien con los paths cortos."""
+    c = _rect(_FT_FONDO) + b" /GS gs %s rg %s RG 400 w " % (_rgb(_FT_RELLENO), _rgb(_FT_TRAZO))
+    if _SEMILLA is None:
+        c += b"-2000 -2000 2180 4200 re B"
+    else:
+        lado = b" ".join(b"-2000 %.1f l" % (2200 - k * 4200 / 40000) for k in range(1, 40000))
+        c += (b"q 0 0 100 200 re W n -2000 -2000 2180 4200 re B Q q 100 0 100 200 re W n -2000 -2000 m 180 -2000 l 180 2200 l "
+              b"-2000 2200 l %s h B Q" % lado)
+        z = zlib.compress(c)
+        return pagina(z, filtro=b"/Filter /FlateDecode ", recursos=b"/ExtGState << /GS << /CA %g /ca %g >> >>" % (_FT_CA, _FT_CA_RELLENO))
     return pagina(c, recursos=b"/ExtGState << /GS << /CA %g /ca %g >> >>" % (_FT_CA, _FT_CA_RELLENO))
 
 
@@ -2202,6 +2212,516 @@ def inglete_largo():
         2 * _IL_RAZON, _rgb(_IL_TRAZO), v, _IL_RAZON / 2, _rgb(_IL_BISEL), v))
 
 
+# --- 29 a 46. lo que fallaron los lectores que llegaron por PR y no tenía prueba (24-12-2026) ---------------------
+# Cada una lleva en _MALOS lo que sale con el fallo que se vio, para que la semilla no lo acerque al objetivo.
+
+def _media(*cs):
+    return tuple(round(sum(v) / len(cs)) for v in zip(*cs))
+
+
+_CI_FONDO, _CI_TINTA, _CI_PALETA = (230, 200, 60), (40, 150, 200), (190, 50, 120)
+_CI_K = (17, 15, 16)        # el negro K, entre el (0, 0, 0) de unos y el (35, 31, 32) de otros
+
+
+def _ci_objetivo(tinta=None, paleta=None, k=None):
+    return _media(*[tinta or _CI_TINTA] * 2, *[paleta or _CI_PALETA] * 2, k or _CI_K)
+
+
+def color_inicial():
+    """El operador `cs` también fija el color inicial del espacio (§8.6.3 y tabla 74): la tinta entera en Separation, la
+    entrada 0 en Indexed y el negro en DeviceCMYK. Se rellena sin `sc`, por franjas; antes había otro color."""
+    paleta = bytes([*_CI_PALETA, *_CI_FONDO, *_CI_TINTA]).hex().encode()
+    c = (_rect(_CI_FONDO) + b" /Sep cs 0 0 90 200 re f %s rg /Ind cs 90 0 40 200 re f %s rg /DeviceCMYK cs 130 0 70 200 re f"
+         % ((_rgb(_CI_FONDO),) * 2))
+    return pagina(c, recursos=b"/ColorSpace << /Ind [/Indexed /DeviceRGB 2 <%s>] /Sep [/Separation /Tinta /DeviceRGB "
+                  b"<< /FunctionType 2 /Domain [0 1] /C0 [1 1 1] /C1 [%s] /N 1 >>] >>" % (paleta, _rgb(_CI_TINTA)))
+
+
+_CT_FONDO, _CT_TINTA = (60, 170, 90), (220, 90, 40)
+_OCG_APAGADA = b"/OCProperties << /OCGs [20 0 R] /D << /OFF [20 0 R] >> >>"
+
+
+def _con_capa(cont, recursos, objs):
+    o = {1: b"<< /Type /Catalog /Pages 2 0 R %s >>" % _OCG_APAGADA, 20: b"<< /Type /OCG /Name (Apagada) >>", **objs}
+    return pagina(cont, recursos=recursos + b" /Properties << /Oculta 20 0 R >>", extra_obj=o)
+
+
+def capa_texto():
+    """Texto dentro de una capa apagada (§8.11.3.2): no se pinta, pero avanza. La segunda A cae donde la deja la primera, y
+    tapa el centro; quien se salta el texto oculto entero la pinta fuera."""
+    c = _rect(_CT_FONDO) + b" %s rg BT /F1 200 Tf -200 0 Td /OC /Oculta BDC (A) Tj EMC (A) Tj ET" % _rgb(_CT_TINTA)
+    return _con_capa(c, b"/Font << /F1 5 0 R >>", _fuente_truetype_objs(5))
+
+
+_CX_FONDO, _CX_FORM, _CX_IMAGEN = (70, 90, 200), (220, 200, 60), (200, 60, 60)
+
+
+def capa_xobject():
+    """La capa puesta en el propio XObject (§8.11.3.3): un Form y una imagen con /OC de una capa apagada no se pintan."""
+    fm = _form(_rect(_CX_FORM), b"/OC 20 0 R ")
+    im = _stream(bytes(_CX_IMAGEN), b"/Type /XObject /Subtype /Image /Width 1 /Height 1 /BitsPerComponent 8 /ColorSpace /DeviceRGB /OC 20 0 R")
+    return _con_capa(_rect(_CX_FONDO) + b" q /Fm Do Q q 100 0 0 200 100 0 cm /Im Do Q", b"/XObject << /Fm 5 0 R /Im 6 0 R >>", {5: fm, 6: im})
+
+
+_GO_FONDO, _GO_TINTA = (230, 220, 90), (50, 60, 170)
+
+
+def glifos_opuestos():
+    """Dos glifos uno sobre otro en el mismo objeto de texto, uno en espejo, así que sus contornos giran al revés (§9.4):
+    cada glifo se pinta aparte y no se restan. Quien junta los contornos en un path deja un agujero."""
+    c = _rect(_GO_FONDO) + b" %s rg BT /F1 200 Tf 1 0 0 1 0 0 Tm (A) Tj -1 0 0 1 200 0 Tm (A) Tj ET" % _rgb(_GO_TINTA)
+    return pagina(c, recursos=b"/Font << /F1 5 0 R >>", extra_obj=_fuente_truetype_objs(5))
+
+
+_GD_FONDO, _GD_TINTA = (60, 150, 170), (230, 170, 50)
+
+
+def _ttf_contornos(contornos):
+    """fuente_ttf_caja con otros contornos (de rectas) en el glifo 1."""
+    pts = [p for c in contornos for p in c]
+    xs, ys = zip(*pts)
+    caja = min(xs), min(ys), max(xs), max(ys)
+    difs = lambda v: b"".join(struct.pack(">h", b - a) for a, b in zip((0, *v), v))
+    fin, n = [], -1
+    for c in contornos:
+        n += len(c)
+        fin.append(n)
+    g = struct.pack(">hhhhh", len(contornos), *caja) + b"".join(struct.pack(">H", v) for v in fin) + b"\0\0" + b"\1" * len(pts) + difs(xs) + difs(ys)
+    g += b"\0" * (-len(g) % 4)
+    head = struct.pack(">IIIIHHqqhhhhHHhhh", 0x00010000, 0x00010000, 0, 0x5F0F3CF5, 0x000B, 1000, 0, 0, *caja, 0, 8, 2, 1, 0)
+    maxp = struct.pack(">I14H", 0x00010000, 2, len(pts), len(contornos), 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0)
+    hhea = struct.pack(">IhhhHhhhhhhhhhhhH", 0x00010000, 1200, -300, 0, 1000, caja[0], 0, caja[2], 1, 0, 0, 0, 0, 0, 0, 0, 2)
+    sub = struct.pack(">HHHHHHH", 4, 32, 0, 4, 4, 1, 0) + struct.pack(">HHHHH", 65, 0xFFFF, 0, 65, 0xFFFF) + struct.pack(">hhHH", 1 - 65, 1, 0, 0)
+    return _sfnt({b"cmap": struct.pack(">HHHHI", 0, 1, 3, 1, 12) + sub, b"glyf": g, b"head": head, b"hhea": hhea,
+                  b"hmtx": struct.pack(">HhHh", 1000, 0, 1000, caja[0]), b"loca": struct.pack(">3I", 0, 0, len(g)), b"maxp": maxp,
+                  b"name": struct.pack(">HHH", 0, 0, 6), b"post": struct.pack(">IIhhIIIII", 0x00030000, 0, 0, 0, 0, 0, 0, 0, 0)})
+
+
+def glifo_opuesto():
+    """Un glifo con dos cajas, una al lado de la otra, que giran en sentidos contrarios: con la regla no nula se ven las dos
+    (§9.4). Quien mide el área con signo la cree cero y se salta la letra."""
+    ttf = _ttf_contornos([[(-200, -300), (500, -300), (500, 1200), (-200, 1200)], [(500, -300), (500, 1200), (1200, 1200), (1200, -300)]])
+    o = _fuente_truetype_objs(5)
+    o[7] = _stream(ttf, b"/Length1 %d" % len(ttf))
+    return pagina(_rect(_GD_FONDO) + b" %s rg BT /F1 200 Tf 0 0 Td (A) Tj ET" % _rgb(_GD_TINTA), recursos=b"/Font << /F1 5 0 R >>", extra_obj=o)
+
+
+_ID_COLOR, _ID_BAJO, _ID_ALTO = (90, 190, 60), (210, 60, 80), (60, 90, 210)
+
+
+def indexed_decode():
+    """Una imagen con paleta y un /Decode que no es el de siempre ni el invertido (§8.9.5.2): [3 258] suma tres a cada muestra, así
+    que el 0 es el color 3 de la paleta. Quien lo ignora pinta el 0; quien lo recorta mal, otro."""
+    paleta = bytes(_ID_BAJO) * 3 + bytes(_ID_COLOR) + bytes(_ID_ALTO) * 252
+    im = (b"/Type /XObject /Subtype /Image /Width 4 /Height 4 /BitsPerComponent 8 /ColorSpace [/Indexed /DeviceRGB 255 <%s>] /Decode [3 258]"
+          % paleta.hex().encode())
+    return pagina(b"q 200 0 0 200 0 0 cm /I Do Q", recursos=b"/XObject << /I 5 0 R >>", extra_obj={5: _stream(bytes(16), im)})
+
+
+_CL_COLOR, _CL_FONDO = (70, 180, 160), (220, 170, 70)
+
+
+def costura_larga(n=1500):
+    """Un degradado cuya función de tipo 3 cose 1.500 tramos (§7.10.4): la norma no pone tope. Los tramos van y vienen un poco
+    alrededor del mismo color."""
+    mas, menos = (tuple(v + d for v in _CL_COLOR) for d in (6, -6))
+    f = lambda a, b: b"<< /FunctionType 2 /Domain [0 1] /C0 [%s] /C1 [%s] /N 1 >>" % (_rgb(a), _rgb(b))
+    cose = b"<< /FunctionType 3 /Domain [0 1] /Functions [%s] /Bounds [%s] /Encode [%s] >>" % (
+        b"6 0 R 7 0 R " * (n // 2), b" ".join(b"%.6f" % (k / n) for k in range(1, n)), b"0 1 " * n)
+    sh = b"<< /ShadingType 2 /ColorSpace /DeviceRGB /Coords [0 0 %d 0] /Function 8 0 R /Extend [true true] >>" % W
+    return pagina(_rect(_CL_FONDO) + b" /Sh sh", recursos=b"/Shading << /Sh 5 0 R >>",
+                  extra_obj={5: sh, 6: f(menos, mas), 7: f(mas, menos), 8: cose})
+
+
+def _ttf_dos(plataforma, codigos, nombres=None):
+    """fuente_ttf_caja con un segundo glifo, vacío. `codigos` = {código: glifo} en la cmap (3, `plataforma`); `nombres`, los
+    dos de la tabla post."""
+    base = fuente_ttf_caja()
+    t = {}
+    for i in range(struct.unpack(">H", base[4:6])[0]):
+        tag, _, off, largo = struct.unpack(">4sIII", base[12 + 16 * i:28 + 16 * i])
+        t[tag] = base[off:off + largo]
+    t[b"maxp"] = t[b"maxp"][:4] + struct.pack(">H", 3) + t[b"maxp"][6:]
+    t[b"hhea"] = t[b"hhea"][:-2] + struct.pack(">H", 3)
+    t[b"hmtx"] += struct.pack(">Hh", 1000, 0)
+    t[b"loca"] += t[b"loca"][-4:]
+    t[b"head"] = t[b"head"][:8] + bytes(4) + t[b"head"][12:]
+    ks = sorted(codigos)
+    n = len(ks) + 1
+    pot = 1 << (n.bit_length() - 1)
+    sub = struct.pack(">HHHHHHH", 4, 16 + 8 * n, 0, 2 * n, 2 * pot, pot.bit_length() - 1, 2 * (n - pot))
+    fines = b"".join(struct.pack(">H", k) for k in ks) + b"\xff\xff"
+    sub += fines + b"\0\0" + fines + b"".join(struct.pack(">H", (codigos[k] - k) & 0xffff) for k in ks) + b"\0\1" + bytes(2 * n)
+    t[b"cmap"] = struct.pack(">HHHHI", 0, 1, 3, plataforma, 12) + sub
+    if nombres:
+        t[b"post"] = (struct.pack(">I", 0x00020000) + t[b"post"][4:32] + struct.pack(">HHHH", 3, 0, 258, 259)
+                      + b"".join(bytes([len(x)]) + x for x in nombres))
+    return _sfnt(t)
+
+
+_PC_FONDO, _PC_TINTA, _TU_FONDO, _TU_TINTA = (230, 200, 90), (110, 50, 170), (90, 210, 220), (190, 60, 40)
+
+
+def post_cambiada():
+    """TrueType no simbólica cuya tabla post tiene los nombres cambiados (§9.6.6.4): manda la cmap (3,1), con la letra pasada a
+    Unicode, y la post solo se mira si no la hay. Quien empieza por la post pinta el glifo vacío."""
+    ttf = _ttf_dos(1, {65: 1, 66: 2}, (b"B", b"A"))
+    o = _fuente_truetype_objs(5)
+    o[7] = _stream(ttf, b"/Length1 %d" % len(ttf))
+    return pagina(_rect(_PC_FONDO) + b" %s rg BT /F1 200 Tf 0 0 Td (A) Tj ET" % _rgb(_PC_TINTA), recursos=b"/Font << /F1 5 0 R >>", extra_obj=o)
+
+
+def tounicode_simbolica():
+    """TrueType simbólica, sin /Encoding, con un /ToUnicode (§9.6.6.4 y 9.10.3): el glifo sale de la cmap (3,0) con el código tal
+    cual; /ToUnicode solo sirve para copiar el texto. Quien elige el glifo con él pinta otro, vacío."""
+    ttf = _ttf_dos(0, {0xF001: 1, 0xF041: 2})
+    cmap = (b"/CIDInit /ProcSet findresource begin 12 dict begin begincmap /CMapName /X def /CMapType 2 def 1 begincodespacerange <00> <FF> "
+            b"endcodespacerange 1 beginbfchar <01> <0041> endbfchar endcmap CMapName currentdict /CMap defineresource pop end end")
+    f = (b"<< /Type /Font /Subtype /TrueType /BaseFont /ABCDEF+Caja /FirstChar 1 /LastChar 1 /Widths [1000] /FontDescriptor 6 0 R /ToUnicode 8 0 R >>")
+    fd = (b"<< /Type /FontDescriptor /FontName /ABCDEF+Caja /Flags 4 /FontBBox [-200 -300 1200 1200] "
+          b"/ItalicAngle 0 /Ascent 1200 /Descent -300 /CapHeight 1000 /StemV 80 /FontFile2 7 0 R >>")
+    return pagina(_rect(_TU_FONDO) + b" %s rg BT /F1 200 Tf 0 0 Td <01> Tj ET" % _rgb(_TU_TINTA), recursos=b"/Font << /F1 5 0 R >>",
+                  extra_obj={5: f, 6: fd, 7: _stream(ttf, b"/Length1 %d" % len(ttf)), 8: _stream(cmap)})
+
+
+_SN_FONDO, _SN_IZQ, _SN_DER = (40, 60, 170), (240, 210, 60), (210, 70, 60)
+
+
+def _sn_objetivo(izq=0.5, der=1.0):
+    return _media(_mezcla(_SN_FONDO, _SN_IZQ, izq), _mezcla(_SN_FONDO, _SN_DER, der))
+
+
+def smask_none():
+    """Una máscara suave sustituye a la anterior, no se multiplica con ella, y `/SMask /None` la quita (§11.6.4.3 y tabla 58).
+    Primero una que lo oculta todo; luego, en la mitad izquierda, otra de 0,5; y en la derecha, ninguna."""
+    c = (_rect(_SN_FONDO) + b" /Nada gs /Media gs " + _rect(_SN_IZQ, 0, 0, 100) + b" /Quita gs " + _rect(_SN_DER, 100, 0, 100))
+    m = lambda n: b"<< /SMask << /S /Luminosity /G %d 0 R >> >>" % n
+    return pagina(c, recursos=b"/ExtGState << /Nada %s /Media %s /Quita << /SMask /None >> >>" % (m(5), m(6)),
+                  extra_obj={5: _mascara_gris(b"0 g 0 0 %d %d re f" % (W, H)), 6: _mascara_gris(b"0.5 g 0 0 %d %d re f" % (W, H))})
+
+
+_MF_FONDO, _MF_IMG = (230, 90, 60), (50, 190, 210)
+
+
+def mascara_fina():
+    """Imágenes de 2x2 con una máscara de 256x256 (§8.9.6.3 y 11.6.5.3): cada una ocupa el mismo cuadrado, con su propia
+    resolución. Arriba, con /SMask; abajo, con una /Mask de un bit. Las dos dejan ver dos bandas, tres cuartos del centro, y
+    las bandas caen donde no mira quien baja la máscara a la resolución de la imagen."""
+    n = 256
+    ver = [72 <= x < 120 or 136 <= x < 184 for x in range(n)]
+    suave = zlib.compress(bytes(255 * v for v in ver) * n)
+    fila = bytes(sum((not ver[8 * i + b]) << (7 - b) for b in range(8)) for i in range(n // 8))
+    im = b"/Type /XObject /Subtype /Image /Width 2 /Height 2 /BitsPerComponent 8 /ColorSpace /DeviceRGB /%s %d 0 R"
+    ms = b"/Type /XObject /Subtype /Image /Width %d /Height %d /BitsPerComponent " % (n, n)
+    c = _rect(_MF_FONDO) + b" q 200 0 0 100 0 100 cm /A Do Q q 200 0 0 100 0 0 cm /B Do Q"
+    return pagina(c, recursos=b"/XObject << /A 5 0 R /B 6 0 R >>", extra_obj={
+        5: _stream(bytes(_MF_IMG) * 4, im % (b"SMask", 7)), 6: _stream(bytes(_MF_IMG) * 4, im % (b"Mask", 8)),
+        7: _stream(suave, ms + b"8 /ColorSpace /DeviceGray /Filter /FlateDecode"), 8: _stream(fila * n, ms + b"1 /ImageMask true")})
+
+
+_TD_PROPIO, _TD_TEXTO, _TD_FONDO = (210, 60, 130), (60, 190, 90), (230, 230, 120)
+
+
+def type3_d0():
+    """Dos glifos de una Type3 sin /Resources (§9.6.5): uno empieza con `d0` y trae su color, de un espacio que está en los
+    recursos de la página; el otro, con `d1`, sale del color del texto."""
+    a, b = b"1000 0 d0 /Tinta cs 1 scn 0 0 1000 2000 re f", b"1000 0 0 0 1000 2000 d1 0 0 1000 2000 re f"
+    f = (b"<< /Type /Font /Subtype /Type3 /FontBBox [0 0 1000 2000] /FontMatrix [0.001 0 0 0.001 0 0] /FirstChar 65 /LastChar 66 "
+         b"/Widths [1000 1000] /Encoding << /Type /Encoding /Differences [65 /a /b] >> /CharProcs << /a 6 0 R /b 7 0 R >> >>")
+    c = _rect(_TD_FONDO) + b" %s rg BT /F1 100 Tf 0 0 Td (AB) Tj ET" % _rgb(_TD_TEXTO)
+    return pagina(c, recursos=b"/Font << /F1 5 0 R >> /ColorSpace << /Tinta [/Separation /Propia /DeviceRGB << /FunctionType 2 /Domain [0 1] "
+                  b"/C0 [1 1 1] /C1 [%s] /N 1 >>] >>" % _rgb(_TD_PROPIO), extra_obj={5: f, 6: _stream(a), 7: _stream(b)})
+
+
+_BL_FONDO, _BL_COLOR = (240, 180, 90), (110, 220, 240)
+
+
+def _multiplica(a, b):
+    return tuple(round(x * y / 255) for x, y in zip(a, b))
+
+
+def bm_lista():
+    """/BM con una lista de modos: vale el primero que se conozca (§11.6.3 y tabla 58). A la izquierda, uno inventado y
+    Multiply: Multiply. A la derecha, Compatible y Multiply: Compatible se conoce y es Normal."""
+    c = _rect(_BL_FONDO) + b" q /A gs " + _rect(_BL_COLOR, 0, 0, 100) + b" Q /B gs " + _rect(_BL_COLOR, 100, 0, 100)
+    return pagina(c, recursos=b"/ExtGState << /A << /BM [/Inventado /Multiply] >> /B << /BM [/Compatible /Multiply] >> >>")
+
+
+_BS = (200, 60, 120)
+
+
+def _bs_color():
+    """El color, con los bits que la prueba desplaza a cero."""
+    return _BS[0] & ~7, _BS[1], _BS[2] & ~3
+
+
+def bitshift():
+    """El operador `bitshift` de las funciones de tipo 4 (§7.10.5, tabla 42): a la izquierda si es positivo y a la derecha si
+    es negativo."""
+    r, g, b = _bs_color()
+    f = b"{ pop %d 3 bitshift 255 div %d -4 bitshift 255 div %d 2 bitshift 255 div }" % (r >> 3, g << 4 | 9, b >> 2)
+    return pagina(b"/T cs 1 scn 0 0 200 200 re f", recursos=b"/ColorSpace << /T [/Separation /Tinta /DeviceRGB 5 0 R] >>",
+                  extra_obj={5: _stream(f, b"/FunctionType 4 /Domain [0 1] /Range [0 1 0 1 0 1]")})
+
+
+_FG = (60, 180, 130)
+
+
+def funcion_grande():
+    """Una función de tipo 4 cuyas cuentas pasan de 2^31 antes de volver a su sitio (§7.10.5): son números reales, y no
+    desbordan."""
+    f = b"{ pop %s }" % b" ".join(b"100000.0 100000.0 mul 25.0 mul 500000.0 div 500000.0 div %.5f mul" % (v / 255) for v in _FG)
+    return pagina(b"/T cs 1 scn 0 0 200 200 re f", recursos=b"/ColorSpace << /T [/Separation /Tinta /DeviceRGB 5 0 R] >>",
+                  extra_obj={5: _stream(f, b"/FunctionType 4 /Domain [0 1] /Range [0 1 0 1 0 1]")})
+
+
+_CZ_PRIMERO, _CZ_ULTIMO = (210, 60, 60), (60, 90, 210)
+
+
+def contenido_trozos():
+    """Una página cuyo /Contents son 25.000 streams (§7.8.2): se leen seguidos, como uno solo. El último la pinta entera."""
+    n = 25000
+    o = {k: _stream(b"0 0 m n") for k in range(5, 5 + n)}
+    o[5], o[4 + n] = _stream(_rect(_CZ_PRIMERO)), _stream(_rect(_CZ_ULTIMO))
+    o[3] = b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 %d %d] /Resources << >> /Contents [%s] >>" % (W, H, b" ".join(b"%d 0 R" % k for k in range(5, 5 + n)))
+    return pagina(b"", extra_obj=o)
+
+
+_NS_FONDO, _NS_COLOR = (200, 90, 60), (70, 130, 220)
+
+
+def _no_separable(modo, b, s):
+    """Los modos no separables de §11.3.5.3, tal como los escribe la norma."""
+    lum = lambda c: 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]
+    sat = lambda c: max(c) - min(c)
+
+    def pon_lum(c, l):
+        d = l - lum(c)
+        c = [v + d for v in c]
+        l, n, x = lum(c), min(c), max(c)
+        if n < 0:
+            c = [l + (v - l) * l / (l - n) for v in c]
+        if x > 1:
+            c = [l + (v - l) * (1 - l) / (x - l) for v in c]
+        return c
+
+    def pon_sat(c, q):
+        n, x = min(c), max(c)
+        return [(v - n) * q / (x - n) if x > n else 0 for v in c]
+    b, s = [v / 255 for v in b], [v / 255 for v in s]
+    r = {"Hue": lambda: pon_lum(pon_sat(s, sat(b)), lum(b)), "Saturation": lambda: pon_lum(pon_sat(b, sat(s)), lum(b)),
+         "Color": lambda: pon_lum(s, lum(b)), "Luminosity": lambda: pon_lum(b, lum(s))}[modo]()
+    return tuple(round(255 * v) for v in r)
+
+
+_FL_FONDO, _FL_COLOR = (230, 40, 90), (40, 200, 30)
+
+
+def _diferencia(a, b):
+    return tuple(abs(x - y) for x, y in zip(a, b))
+
+
+def fusion_papel():
+    """Difference sobre media página pintada y media sin pintar. La página es un grupo aislado que empieza transparente y el
+    papel se pone al final (§11.4.7): donde no hay nada pintado, sale el color tal cual. Quien mezcla con el papel, como si
+    fuera un blanco pintado, saca ahí el color invertido (issue n.º 98)."""
+    c = _rect(_FL_FONDO, 0, 0, 100) + b" /D gs " + _rect(_FL_COLOR)
+    return pagina(c, recursos=b"/ExtGState << /D << /BM /Difference >> >>")
+
+
+_NS_MODOS = ("Hue", "Saturation", "Color", "Luminosity")
+
+
+def _ns_objetivo():
+    return _media(*[_no_separable(m, _NS_FONDO, _NS_COLOR) for m in _NS_MODOS])
+
+
+def fusion_no_separable():
+    """Los cuatro modos de fusión no separables (§11.3.5.3), uno en cada cuarto de la página."""
+    c = _rect(_NS_FONDO) + b"".join(b" q /%s gs %s Q" % (m.encode(), _rect(_NS_COLOR, 100 * (i % 2), 100 * (i // 2), 100, 100)) for i, m in enumerate(_NS_MODOS))
+    return pagina(c, recursos=b"/ExtGState << %s >>" % b" ".join(b"/%s << /BM /%s >>" % ((m.encode(),) * 2) for m in _NS_MODOS))
+
+
+_SS_FONDO, _SS_COLOR = (50, 70, 190), (240, 200, 50)
+
+
+def smask_solape():
+    """Dos rellenos del mismo color que se pisan bajo una máscara suave de 0,5 (§11.6.5.3): son dos objetos, así que en
+    el solape el alfa es 0,75. Quien los junta en uno por ser del mismo color deja 0,5."""
+    c = _rect(_SS_FONDO) + b" /GS gs %s rg -10 -10 200 230 re f 10 -20 230 240 re f" % _rgb(_SS_COLOR)
+    return pagina(c, recursos=b"/ExtGState << /GS << /SMask << /S /Luminosity /G 5 0 R >> >> >>",
+                  extra_obj={5: _mascara_gris(b"0.5 g 0 0 %d %d re f" % (W, H))})
+
+
+_PN_FONDO, _PN_TINTA = (90, 190, 120), (200, 50, 90)
+
+
+def puntos_nulos():
+    """Cinco mil trazos de longitud cero en un solo path, con remate plano y unión redonda (§8.4.3.3 y 8.5.3.2): no pintan
+    nada. Quien agrupa las marcas diminutas en vez de mirar el remate llena la página."""
+    pts = b"\n".join(b"%g %g m %g %g l" % ((2 + i % 70 * 2.8, 2 + i // 70 * 2.8) * 2) for i in range(4900))
+    return pagina(_rect(_PN_FONDO) + b" %s RG 4 w 0 J 1 j\n%s S" % (_rgb(_PN_TINTA), pts))
+
+
+_RA_FONDO, _RA_UNO, _RA_DOS, _RA_PATRON, _RA_FIN = (230, 230, 220), (200, 60, 60), (60, 160, 60), (60, 90, 200), (220, 170, 50)
+
+
+def recorte_patron():
+    """Recortes redondos encadenados, cada uno con la página tapada de un color detrás (§8.5.4), y luego, a la izquierda, un
+    relleno con un degradado y, a la derecha, otro color después de un Form que hace lo mismo. Quien deja los rellenos para el
+    final, para pintar solo lo que asoma, tiene que soltarlos antes (COBOL PDF 0.6.0)."""
+    disco = lambda q: b"%g 100 m %s h W n" % (100 + q, b" ".join(b"%.4f %.4f %.4f %.4f %.4f %.4f c" % tuple(
+        100 + q * v for v in (a - b * 0.5523, b + a * 0.5523, -b + a * 0.5523, a + b * 0.5523, -b, a)) for a, b in ((1, 0), (0, 1), (-1, 0), (0, -1))))
+    cadena = b"%s %s %s %s" % (disco(99), _rect(_RA_UNO), disco(96), _rect(_RA_DOS))
+    mas, menos = (tuple(v + d for v in _RA_PATRON) for d in (6, -6))
+    p = (b"<< /PatternType 2 /Shading << /ShadingType 2 /ColorSpace /DeviceRGB /Coords [40 0 110 0] /Extend [true true] /Function "
+         b"<< /FunctionType 2 /Domain [0 1] /C0 [%s] /C1 [%s] /N 1 >> >> >>" % (_rgb(menos), _rgb(mas)))
+    c = (_rect(_RA_FONDO) + b" q %s /Pattern cs /Deg scn 0 0 100 200 re f Q q 100 0 100 200 re W n /Fm Do Q %s" % (
+        cadena, _rect(_RA_FIN, 100, 0, 100)))
+    return pagina(c, recursos=b"/Pattern << /Deg 5 0 R >> /XObject << /Fm 6 0 R >>", extra_obj={5: p, 6: _form(cadena)})
+
+
+_PA_FONDO, _PA_HIJO = (230, 90, 40), (40, 110, 200)
+
+
+def patron_anidado():
+    """Un mosaico cuya celda pinta un fondo y encima se rellena con otro mosaico que tiene huecos (§8.7.3): por ellos se ve lo
+    que la celda de fuera pintó debajo. Lo relleno cae entero dentro de una sola celda de las grandes: quien, por ahorrar,
+    dibuja solo el mosaico de dentro deja los huecos en blanco (Fiuu-Boom 0.2.0, si no se rellena la página entera)."""
+    mosaico = lambda lado, recursos, c: (b"<< /Type /Pattern /PatternType 1 /PaintType 1 /TilingType 1 /BBox [0 0 %d %d] "
+        b"/XStep %d /YStep %d /Resources << %s >> /Length %d >>\nstream\n%s\nendstream" % (lado, lado, lado, lado, recursos, len(c), c))
+    fuera = b"%s /Pattern cs /Q scn 0 0 1000 1000 re f" % _rect(_PA_FONDO, 0, 0, 1000, 1000)
+    return pagina(b"/Pattern cs /P scn 20 20 %d %d re f" % (W - 40, H - 40), recursos=b"/Pattern << /P 5 0 R >>", extra_obj={
+        5: mosaico(1000, b"/Pattern << /Q 6 0 R >>", fuera), 6: mosaico(20, b"", _rect(_PA_HIJO, 0, 0, 10, 20))})
+
+
+_MI_PAGINA, _MI_THUMB = (70, 130, 200), (220, 120, 50)
+
+
+def miniatura():
+    """Una página con miniatura (/Thumb, §12.3.4) de otro color y tan grande como la propia página: es para el panel de
+    miniaturas del visor, no el contenido. Quien la enseña en vez de dibujar la página se delata (reader-core)."""
+    lado, datos = 1024, zlib.compress(bytes(_MI_THUMB) * 1024 * 1024)
+    c = relleno(*_MI_PAGINA)
+    return construir({
+        1: b"<< /Type /Catalog /Pages 2 0 R >>", 2: b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+        3: b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 %d %d] /Resources << >> /Contents 4 0 R /Thumb 5 0 R >>" % (W, H),
+        4: b"<< /Length %d >>\nstream\n%s\nendstream" % (len(c), c),
+        5: b"<< /Type /XObject /Subtype /Image /Width %d /Height %d /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter "
+           b"/FlateDecode /Length %d >>\nstream\n%s\nendstream" % (lado, lado, len(datos), datos)}, 1)
+
+
+_MOTA = b"<< /Type /XObject /Subtype /Form /BBox [0 0 1 1] /Resources << >> /Length 12 >>\nstream\n0 0 1 1 re f\nendstream"
+
+
+def _con_motas(recursos, contenido, objetos):
+    """Una página cuyo contenido es un Form que hace `contenido` y dibuja 600 veces otro Form diminuto en una esquina: con
+    tantos, los motores que guardan los Forms ya dibujados tiran de su caché."""
+    dentro = _form(contenido + b" /T Do" * 600, recursos=b"/XObject << /T 6 0 R %s >>" % recursos)
+    return pagina(b"/H Do", recursos=b"/XObject << /H 5 0 R >>", extra_obj={5: dentro, 6: _MOTA, **objetos})
+
+
+_MX_FONDO, _MX_COLOR = (240, 200, 90), (120, 210, 230)
+
+
+def multiply_form():
+    """Un Form sin /Group que aplica Multiply a otro Form: se funde con lo que ya hay en la página (§11.4.7: sin /Group no
+    hay grupo aparte). Quien dibuja cada Form en una capa transparente suya y luego la pega pierde la mezcla (reader-core
+    y kret)."""
+    return _con_motas(b"/Bg 7 0 R /Sub 8 0 R", b"/Bg Do /Sub Do", {
+        7: _form(_rect(_MX_FONDO)), 9: _form(_rect(_MX_COLOR)),
+        8: _form(b"/Mul gs /Cy Do", recursos=b"/ExtGState << /Mul << /BM /Multiply >> >> /XObject << /Cy 9 0 R >>")})
+
+
+_ST_TINTA = (200, 40, 90)
+
+
+def sombra_tinta():
+    """Un sombreado axial en un espacio /Separation (§8.7.4.5.3): cada valor pasa por la función de la tinta. Quien toma
+    sus componentes como si fueran RGB cambia el color entero (reader-core)."""
+    sh = (b"/Shading << /S << /ShadingType 2 /ColorSpace [/Separation /Tinta /DeviceRGB << /FunctionType 2 /Domain [0 1] "
+          b"/C0 [1 1 1] /C1 [%s] /N 1 >>] /Coords [0 0 %d 0] /Extend [true true] /Function << /FunctionType 2 /Domain [0 1] "
+          b"/C0 [0] /C1 [1] /N 1 >> >> >>" % (_rgb(_ST_TINTA), W))
+    return _con_motas(b"/G 7 0 R", b"/G Do", {7: _form(b"/S sh", recursos=sh)})
+
+
+_FP_COLOR = (150, 70, 190)
+
+
+def forms_pagina():
+    """Seiscientos Forms, cada uno con el /BBox de la página entera, y cada uno pinta su baldosa: juntas la llenan. Pasa en
+    las páginas montadas con trozos de otras. Quien guarda una textura del tamaño del /BBox por cada Form se queda sin
+    sitio (reader-core 0.4.0)."""
+    n, uno = 600, b"%s rg %%g %%g %%g %%g re f" % _rgb(_FP_COLOR)
+    formas = {7 + i: _form(uno % (i % 25 * W / 25 - 0.5, i // 25 * H / 24 - 0.5, W / 25 + 1, H / 24 + 1)) for i in range(n)}
+    nombres = b" ".join(b"/F%d %d 0 R" % (i, 7 + i) for i in range(n))
+    dentro = _form(b" ".join(b"/F%d Do" % i for i in range(n)), recursos=b"/XObject << %s >>" % nombres)
+    return pagina(b"/H Do", recursos=b"/XObject << /H 5 0 R >>", extra_obj={5: dentro, 6: b"null", **formas})
+
+
+_FS_FONDO, _FS_TINTA = (240, 220, 120), (60, 90, 170)
+
+
+def forms_sellos():
+    """Veinticinco mil veces el mismo Form, como las marcas de una gráfica: cada uno sale con el color de quien lo usa
+    (§8.10.1) y recortado por su /BBox (§8.10.2). Pinta mucho más de lo que deja ver, y solo se usa en la mitad izquierda:
+    quien no recorta tapa la derecha (reader-core y Tinta), y quien no hereda el color lo saca negro (kret)."""
+    sello = (b"<< /Type /XObject /Subtype /Form /BBox [0 0 1.6 2] /Resources << >> /Length 22 >>\nstream\n"
+             b"-300 -300 600 600 re f\nendstream")
+    usos = b"\n".join(b"q 1 0 0 1 %g %d cm /M Do Q" % (98.4 - 0.8 * i, j - 1) for i in range(125) for j in range(202))
+    return pagina(_rect(_FS_FONDO) + b" %s rg\n%s" % (_rgb(_FS_TINTA), usos), recursos=b"/XObject << /M 5 0 R >>", extra_obj={5: sello})
+
+
+_CA_FONDO, _CA_TINTA = (230, 210, 90), (40, 90, 170)
+
+
+def _cajas(n, sobra=0.3):
+    """n × n rectángulos derechos en un solo path, que se pisan un poco y tapan la página."""
+    p = W / n
+    return b"\n".join(b"%g %g %g %g re" % tuple(round(v, 3) for v in (i * p - sobra, j * p - sobra, p + 2 * sobra, p + 2 * sobra))
+                      for j in range(n) for i in range(n))
+
+
+def cajas_alfa():
+    """Un path de 4.356 rectángulos derechos, relleno con /ca 0.5: es una sola figura, y donde dos se pisan no sale más
+    oscuro (§11.3.7.2). Centollo 1.6.0 los guarda aparte cuando pasan de 4.096 y luego solo sabe pintarlos opacos."""
+    return pagina(_rect(_CA_FONDO) + b" /G gs %s rg\n%s\nf" % (_rgb(_CA_TINTA), _cajas(66)),
+                  recursos=b"/ExtGState << /G << /ca 0.5 >> >>")
+
+
+_CZT_FONDO, _CZT_TINTA = (90, 200, 210), (170, 50, 90)
+
+
+def cajas_trazo():
+    """4.624 rectángulos derechos en un path, trazados con /CA 0.5 y tan gruesos que lo tapan todo (GoodhartPDF, Centollo
+    1.6.0)."""
+    return pagina(_rect(_CZT_FONDO) + b" /G gs %s RG 4 w\n%s\nS" % (_rgb(_CZT_TINTA), _cajas(68)),
+                  recursos=b"/ExtGState << /G << /CA 0.5 >> >>")
+
+
+_FU_FONDO, _FU_TINTA = (210, 190, 230), (30, 130, 70)
+
+
+def fusion_declarada():
+    """Mil doscientas barras opacas en un path, en una página que declara un /ExtGState con /BM /Screen y no lo usa. Quien al
+    verlo cambia de manera de dibujar no tiene presupuesto para ellas (Centollo 1.6.0; sin esa línea, sí)."""
+    barras = b"\n".join(b"%g -5 %g %d re" % (round(i * W / 1200 - 0.1, 4), round(2 * W / 1200, 4), H + 10) for i in range(-1, 1201))
+    return pagina(_rect(_FU_FONDO) + b" %s rg\n%s\nf" % (_rgb(_FU_TINTA), barras), recursos=b"/ExtGState << /S << /BM /Screen >> >>")
+
+
+_VT_FONDO, _VT_TINTA = (200, 210, 80), (60, 50, 160)
+
+
+def vertical_tj():
+    """Los números de `TJ` en escritura vertical mueven el texto por la columna (§9.4.3): el segundo glifo solo tapa el centro
+    si el ajuste sube lo que tiene que subir."""
+    o = _cidfont_objs(6)
+    o[5] = b"<< /Type /Font /Subtype /Type0 /BaseFont /Caja /Encoding /Identity-V /DescendantFonts [6 0 R] >>"
+    # DW2 [880 -1000]: el glifo cuelga de (100, 176) y avanza -200. Con -3000 baja 600 y con 3000 sube; se empieza 400 más abajo
+    c = _rect(_VT_FONDO) + b" %s rg BT /F1 200 Tf 100 -224 Td [<0001> -3000 <0001>] TJ ET" % _rgb(_VT_TINTA)
+    return pagina(c, recursos=b"/Font << /F1 5 0 R >>", extra_obj=o)
+
+
 # --- semilla: otros colores y parámetros en cada ronda -----------------------------------------------------
 # Para cada prueba, las constantes que cambian. Las de color se sacan al azar (canales de 15 a 240) hasta que
 # todos los colores de la prueba se separan entre sí al menos _SEPARACION de media por canal y el objetivo
@@ -2232,6 +2752,20 @@ _GRUPOS = {
     "relleno_trazo": ["_FT_FONDO", "_FT_RELLENO", "_FT_TRAZO"], "indexed_rango": ["_IR_BAJO", "_IR_MEDIO", "_IR_ALTO", "_IR_OTRO"],
     "punto_remate": ["_PR_FONDO", "_PR_REDONDO", "_PR_CUADRADO", "_PR_PLANO"],
     "recorte_solapado": ["_RS_FONDO", "_RS_TINTA"], "inglete_largo": ["_IL_FONDO", "_IL_TRAZO", "_IL_BISEL"],
+    "color_inicial": ["_CI_FONDO", "_CI_TINTA", "_CI_PALETA"], "capa_texto": ["_CT_FONDO", "_CT_TINTA"],
+    "capa_xobject": ["_CX_FONDO", "_CX_FORM", "_CX_IMAGEN"], "glifos_opuestos": ["_GO_FONDO", "_GO_TINTA"],
+    "glifo_opuesto": ["_GD_FONDO", "_GD_TINTA"], "smask_none": ["_SN_FONDO", "_SN_IZQ", "_SN_DER"],
+    "mascara_fina": ["_MF_FONDO", "_MF_IMG"],
+    "type3_d0": ["_TD_PROPIO", "_TD_TEXTO", "_TD_FONDO"], "bm_lista": ["_BL_FONDO", "_BL_COLOR"], "fusion_papel": ["_FL_FONDO", "_FL_COLOR"], "bitshift": ["_BS"],
+    "funcion_grande": ["_FG"], "contenido_trozos": ["_CZ_PRIMERO", "_CZ_ULTIMO"], "fusion_no_separable": ["_NS_FONDO", "_NS_COLOR"],
+    "smask_solape": ["_SS_FONDO", "_SS_COLOR"], "puntos_nulos": ["_PN_FONDO", "_PN_TINTA"],
+    "patron_anidado": ["_PA_FONDO", "_PA_HIJO"],
+    "miniatura": ["_MI_PAGINA", "_MI_THUMB"], "multiply_form": ["_MX_FONDO", "_MX_COLOR"], "sombra_tinta": ["_ST_TINTA"],
+    "forms_pagina": ["_FP_COLOR"], "forms_sellos": ["_FS_FONDO", "_FS_TINTA"],
+    "cajas_alfa": ["_CA_FONDO", "_CA_TINTA"], "cajas_trazo": ["_CZT_FONDO", "_CZT_TINTA"], "fusion_declarada": ["_FU_FONDO", "_FU_TINTA"],
+    "recorte_patron": ["_RA_FONDO", "_RA_UNO", "_RA_DOS", "_RA_PATRON", "_RA_FIN"],
+    "vertical_tj": ["_VT_FONDO", "_VT_TINTA"], "indexed_decode": ["_ID_COLOR", "_ID_BAJO", "_ID_ALTO"],
+    "costura_larga": ["_CL_COLOR", "_CL_FONDO"], "post_cambiada": ["_PC_FONDO", "_PC_TINTA"], "tounicode_simbolica": ["_TU_FONDO", "_TU_TINTA"],
 }
 _RAROS = {9, 10, 12, 13, 32, 69, 73}     # bytes de la imagen en línea que podrían parecer un « EI»
 
@@ -2278,6 +2812,51 @@ def _parametros(nombre, rnd):
         g["_IL_RAZON"] = rnd.randrange(250, 351)
 
 
+def _malos(nombre):
+    """Lo que sale en las pruebas nuevas con cada fallo que se vio, y a cuánto tiene que quedar como poco del objetivo."""
+    if nombre == "color_inicial":
+        negro, blanco = (0,) * 3, (255,) * 3
+        return 25, [_ci_objetivo(**{q: c}) for q in ("tinta", "paleta", "k") for c in (_CI_FONDO, negro, blanco) if (q, c) != ("k", negro)]
+    if nombre == "capa_xobject":
+        return 25, [_CX_FORM, _media(_CX_FORM, _CX_IMAGEN), _media(_CX_FONDO, _CX_IMAGEN)]
+    if nombre == "smask_none":
+        return 25, [_sn_objetivo(*v) for v in ((0, 1), (0, 0), (1, 1), (0.5, 0.5), (0.5, 0))]
+    if nombre == "mascara_fina":        # las dos mal, o solo una
+        return 20, [_mezcla(_MF_FONDO, _MF_IMG, t) for t in (0, 0.375, 1, 0.5625)]
+    if nombre == "type3_d0":
+        return 25, [_media(a, b) for a, b in ((_TD_TEXTO, _TD_TEXTO), (_TD_PROPIO, _TD_PROPIO), (_TD_FONDO, _TD_TEXTO), ((0,) * 3, _TD_TEXTO))]
+    if nombre == "bm_lista":
+        m = _multiplica(_BL_FONDO, _BL_COLOR)
+        return 25, [m, _BL_COLOR]
+    if nombre == "bitshift":
+        r, g, b = _bs_color()
+        return 25, [(r >> 3, g, b), (r, 255, b), (r, g, b >> 2)]
+    if nombre == "fusion_no_separable":     # los cuatro mal, o uno solo tratado como Normal
+        bien = [_no_separable(m, _NS_FONDO, _NS_COLOR) for m in _NS_MODOS]
+        return 17, [_NS_FONDO, _media(*[_no_separable(m, _NS_COLOR, _NS_FONDO) for m in _NS_MODOS]),
+                    *[_media(*bien[:i], _NS_COLOR, *bien[i + 1:]) for i in range(4)]]
+    if nombre == "recorte_patron":
+        otros = (_RA_FONDO, _RA_UNO, _RA_DOS)
+        return 25, [_media(a, b) for a in (_RA_PATRON, *otros) for b in (_RA_FIN, *otros) if (a, b) != (_RA_PATRON, _RA_FIN)]
+    if nombre == "fusion_papel":        # con el papel, sin fundir, o nada en la mitad sin pintar
+        d = _diferencia(_FL_FONDO, _FL_COLOR)
+        return 25, [_media(d, _diferencia((255,) * 3, _FL_COLOR)), _FL_COLOR, _media(d, (255,) * 3)]
+    if nombre == "multiply_form":
+        return 25, [_MX_FONDO, _MX_COLOR]
+    if nombre == "sombra_tinta":
+        return 25, [(128, 0, 0), (128,) * 3, _ST_TINTA]
+    if nombre == "forms_sellos":
+        return 25, [_FS_FONDO, _FS_TINTA, _media(_FS_FONDO, (0,) * 3)]
+    if nombre in ("cajas_alfa", "cajas_trazo"):         # sin pintar, opaco o pintado dos veces
+        a, b = (_CA_FONDO, _CA_TINTA) if nombre == "cajas_alfa" else (_CZT_FONDO, _CZT_TINTA)
+        return 20, [a, b, _mezcla(a, b, 0.75)]
+    if nombre == "patron_anidado":
+        return 25, [_PA_FONDO, _PA_HIJO, _media((255,) * 3, _PA_HIJO)]
+    if nombre == "smask_solape":
+        return 25, [_mezcla(_SS_FONDO, _SS_COLOR, t) for t in (0, 0.5, 1)]
+    return 0, []
+
+
 def _valida(nombre, colores):
     """¿Separa bien la prueba con estos colores y parámetros?"""
     for i, a in enumerate(colores):
@@ -2287,6 +2866,9 @@ def _valida(nombre, colores):
     obj = _pruebas()[nombre][2]
     gris = 30 if nombre == "indexed_rango" else _LEJOS      # la media de tres colores nunca cae lejos del gris
     if min(_distancia(obj, (255,) * 3), _distancia(obj, (0,) * 3)) < _LEJOS or _distancia(obj, (128,) * 3) < gris:
+        return False
+    lejos, malos = _malos(nombre)
+    if any(_distancia(obj, m) < lejos for m in malos):
         return False
     if nombre == "filtro_ccitt":        # ccitt_g3 usa los mismos colores con otro dibujo: que le valgan también
         return _valida("ccitt_g3", [])
@@ -2304,7 +2886,7 @@ def _valida(nombre, colores):
         return _distancia(obj, sin) >= 25
     if nombre == "relleno_trazo":       # primero el relleno y luego el trazo, o al revés
         rell, traz = (lambda b: _mezcla(b, _FT_RELLENO, _FT_CA_RELLENO)), (lambda b: _mezcla(b, _FT_TRAZO, _FT_CA))
-        return min(_distancia(obj, m) for m in (traz(rell(_FT_FONDO)), rell(traz(_FT_FONDO)))) >= 35
+        return min(_distancia(obj, m) for m in (traz(rell(_FT_FONDO)), rell(traz(_FT_FONDO)))) >= 45
     if nombre == "indexed_rango":       # quien no ajusta suele pintar de negro o de blanco
         return all(_distancia(a, b) >= _IR_DISTANCIA for i, a in enumerate(colores)
                    for b in [*colores[i + 1:], (0,) * 3, (255,) * 3])
@@ -2355,6 +2937,7 @@ def _pruebas():
         "union_inglete":     ("base",     "Trazo grueso con unión en inglete (0 j): solo la punta del inglete tapa el centro.", _MIT_TRAZO, union_inglete),
         "inglete_largo":     ("base",     "Inglete muy largo: sale si cabe en el límite del fichero (M) y se bisela si no.", _IL_TRAZO, inglete_largo),
         "punto_remate":      ("base",     "Punto suelto (m h S): un disco con remate redondo y nada con los otros dos.", _PR_REDONDO, punto_remate),
+        "puntos_nulos":     ("base", "Miles de puntos sueltos con remate plano y unión redonda en un solo path: no pintan nada.", _PN_FONDO, puntos_nulos),
         "filtro_asciihex":   ("filtro",   "Contenido comprimido con ASCIIHexDecode.", _HEX, filtro_asciihex),
         "filtro_ascii85":    ("filtro",   "Contenido comprimido con ASCII85Decode.", _A85, filtro_ascii85),
         "filtro_rle":        ("filtro",   "Contenido comprimido con RunLengthDecode.", _RLE, filtro_rle),
@@ -2372,6 +2955,21 @@ def _pruebas():
         "color_indexed":     ("color",    "Espacio /Indexed sobre DeviceRGB (paleta).", _IDX, color_indexed),
         "indexed_rango":     ("color",    "/Indexed con índices fuera de la paleta: vale el más cercano.", _ir_objetivo(), indexed_rango),
         "color_lab":         ("color",    "Espacio /Lab (CIE), gris neutro (a*=b*=0).", _lab_objetivo(), color_lab),
+        "recorte_patron":   ("base", "Recortes encadenados, cada uno con la página tapada detrás, y después un degradado o un Form.", _media(_RA_PATRON, _RA_FIN), recorte_patron),
+        "miniatura":        ("estructura", "Una miniatura (/Thumb) de otro color: no es la página.", _MI_PAGINA, miniatura),
+        "multiply_form":    ("transparencia", "Multiply en un Form sin /Group: se funde con lo que hay en la página.", _multiplica(_MX_FONDO, _MX_COLOR), multiply_form),
+        "sombra_tinta":     ("sombreado", "Sombreado axial en un espacio /Separation.", _media((255,) * 3, _ST_TINTA), sombra_tinta),
+        "forms_pagina":     ("estructura", "Seiscientos Forms con el /BBox de la página entera.", _FP_COLOR, forms_pagina),
+        "forms_sellos":     ("estructura", "Veinticinco mil usos de un Form: con el color de quien lo usa y recortado por su /BBox.", _media(_FS_FONDO, _FS_TINTA), forms_sellos),
+        "cajas_alfa":       ("transparencia", "Miles de rectángulos en un solo path, translúcido: es una sola figura.", _media(_CA_FONDO, _CA_TINTA), cajas_alfa),
+        "cajas_trazo":      ("transparencia", "Miles de rectángulos en un solo path, con el trazo translúcido.", _media(_CZT_FONDO, _CZT_TINTA), cajas_trazo),
+        "fusion_declarada": ("transparencia", "Un path denso y opaco en una página que declara un modo de fusión y no lo usa.", _FU_TINTA, fusion_declarada),
+        "patron_anidado":   ("estructura", "Un mosaico relleno con otro que tiene huecos: por ellos se ve lo de debajo.", _media(_PA_FONDO, _PA_HIJO), patron_anidado),
+        "color_inicial":    ("color", "Color inicial de cada espacio: rellenar tras `cs` sin `sc` (Separation, Indexed y DeviceCMYK).", _ci_objetivo(), color_inicial),
+        "bitshift":         ("color", "Operador `bitshift` en una función de tipo 4, en los dos sentidos.", _bs_color(), bitshift),
+        "funcion_grande":   ("color", "Función de tipo 4 con cuentas que pasan de 2^31.", _FG, funcion_grande),
+        "indexed_decode":   ("color", "Imagen con paleta y un /Decode que suma tres a cada índice.", _ID_COLOR, indexed_decode),
+        "costura_larga":    ("color", "Función de tipo 3 que cose 1.500 tramos.", _CL_COLOR, costura_larga),
         "sombra_axial":      ("sombreado","Sombreado tipo 2 (axial).", _AXIAL, sombra_axial),
         "sombra_radial":     ("sombreado","Sombreado tipo 3 (radial).", _RADIAL, sombra_radial),
         "patron_sombreado":  ("sombreado","Patrón de sombreado (PatternType 2).", _PATSH, patron_sombreado),
@@ -2392,6 +2990,12 @@ def _pruebas():
         "grupo_no_aislado":  ("transparencia","Grupo no aislado con Multiply dentro (se funde con lo de debajo).", tuple(round(a * b / 255) for a, b in zip(_NA_FONDO, _NA_COLOR)), grupo_no_aislado),
         "smask_bc":          ("transparencia","Máscara suave de luminancia con fondo /BC blanco.", _mezcla(_BC_FONDO, _BC_OBJ, 0.5), smask_bc),
         "smask_tr":          ("transparencia","Máscara suave con función de transferencia /TR (invierte).", _mezcla(_TR_FONDO, _TR_OBJ, 1 - _TR_GRIS), smask_tr),
+        "smask_none":       ("transparencia", "Máscaras suaves seguidas: cada una sustituye a la anterior y /SMask /None la quita.", _sn_objetivo(), smask_none),
+        "smask_solape":     ("transparencia", "Dos rellenos del mismo color que se pisan bajo una máscara suave: son dos objetos.", _mezcla(_SS_FONDO, _SS_COLOR, 0.75), smask_solape),
+        "mascara_fina":     ("transparencia", "Imágenes con una máscara (/SMask y /Mask) mucho más fina que ellas.", _mezcla(_MF_FONDO, _MF_IMG, 0.75), mascara_fina),
+        "bm_lista":         ("transparencia", "/BM con una lista de modos: vale el primero que se conozca.", _media(_multiplica(_BL_FONDO, _BL_COLOR), _BL_COLOR), bm_lista),
+        "fusion_papel":     ("transparencia", "Difference donde no hay nada pintado: el papel no entra en la mezcla.", _media(_diferencia(_FL_FONDO, _FL_COLOR), _FL_COLOR), fusion_papel),
+        "fusion_no_separable":("transparencia", "Modos de fusión no separables (Hue, Saturation, Color y Luminosity).", _ns_objetivo(), fusion_no_separable),
         "fuente_type3":      ("fuente",    "Fuente Type3 (glifo con procedimiento propio).", _T3, fuente_type3),
         "fuente_truetype":   ("fuente",    "Fuente simple /TrueType embebida (FontFile2).", _TTF, fuente_truetype),
         "fuente_type0":      ("fuente",    "Fuente /Type0 CIDFontType2 embebida (Identity-H).", _T0, fuente_type0),
@@ -2402,10 +3006,19 @@ def _pruebas():
         "identity_v":        ("fuente",    "Fuente /Type0 en escritura vertical (Identity-V, DW2 por defecto).", _IV_TINTA, identity_v),
         "texto_recorte":     ("fuente",    "Texto en modo de recorte (7 Tr) con una fuente embebida.", _mezcla(_TR7_A, _TR7_B, 0.5), texto_recorte),
         "recorte_solapado":  ("fuente",    "Recorte con texto (7 Tr) de dos glifos solapados: un solo path.", _RS_TINTA, recorte_solapado),
+        "glifos_opuestos":  ("fuente", "Dos glifos solapados, uno en espejo: se pintan los dos, no se restan.", _GO_TINTA, glifos_opuestos),
+        "glifo_opuesto":    ("fuente", "Un glifo con dos contornos que giran en sentidos contrarios, uno al lado del otro.", _GD_TINTA, glifo_opuesto),
+        "type3_d0":         ("fuente", "Fuente Type3 sin recursos propios: un glifo con su color (d0) y otro con el del texto (d1).", _media(_TD_PROPIO, _TD_TEXTO), type3_d0),
+        "post_cambiada":    ("fuente", "TrueType con los nombres de la tabla post cambiados: manda la cmap.", _PC_TINTA, post_cambiada),
+        "tounicode_simbolica": ("fuente", "TrueType simbólica con /ToUnicode: no sirve para elegir el glifo.", _TU_TINTA, tounicode_simbolica),
+        "vertical_tj":      ("fuente", "Ajustes de TJ en escritura vertical: mueven el texto por la columna.", _VT_TINTA, vertical_tj),
         "capa_oculta":       ("capas",     "Contenido opcional (OCG) con una capa marcada OFF.", _OC_BASE, capa_oculta),
         "ocmd":              ("capas",     "Contenido opcional con diccionarios de pertenencia (OCMD, /AnyOn y /AllOn).", _OCMD_VISIBLE, ocmd),
+        "capa_texto":       ("capas", "Texto dentro de una capa apagada: no se pinta, pero avanza.", _CT_TINTA, capa_texto),
+        "capa_xobject":     ("capas", "Form XObject e imagen con /OC de una capa apagada.", _CX_FONDO, capa_xobject),
         "imagen_inline":     ("estructura","Imagen en línea BI/ID/EI.", _INLINE, imagen_inline),
         "form_xobject":      ("estructura","Form XObject invocado con Do.", _FORM, form_xobject),
+        "contenido_trozos": ("estructura", "Una página con 25.000 streams de contenido.", _CZ_ULTIMO, contenido_trozos),
         "anotacion_ap":      ("estructura","Anotación /Ink con apariencia (/AP), escalada a su /Rect, y otra oculta (/F 2).", _ANOT_TINTA, anotacion_ap),
         "texto_patron":      ("fuente",   "Texto (TrueType embebida) rellenado con un patrón de teselado.", tuple((a + b) // 2 for a, b in zip(_TEXTO_PAT_A, _TEXTO_PAT_B)), texto_patron),
         "patron_teselado":   ("estructura","Patrón de teselado (PatternType 1).", _TESELA, patron_teselado),

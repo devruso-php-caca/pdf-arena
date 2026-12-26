@@ -4,5 +4,8 @@
   "nota": "MuPDF con dispositivo ASCII ANSI 256, hasta 80 × 40",
   "autor": "@LarryWalters_",
   "repo": "medir/adaptadores/asscii",
-  "comando": "estandar"
+  "comando": "estandar",
+  "parientes": [
+    {"de": "mupdf", "tipo": "motor", "que": "MuPDF lee la página y él la convierte en letras", "prueba": "medir/adaptadores/asscii/README.md"}
+  ]
 }

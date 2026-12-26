@@ -4,5 +4,8 @@
   "nota": "MuPDF más motores propios contra los molinos de viento",
   "autor": "DVerdeV",
   "repo": "https://github.com/DVerdeV/quijote",
-  "comando": "estandar"
+  "comando": "estandar",
+  "parientes": [
+    {"de": "mupdf", "tipo": "motor", "que": "MuPDF dibuja lo que no resuelven sus motores propios", "prueba": "https://github.com/DVerdeV/quijote/blob/v2.0.0/README.md"}
+  ]
 }

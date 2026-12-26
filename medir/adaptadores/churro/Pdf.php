@@ -24,9 +24,16 @@ final class Pdf {
     public int $aperturas = 0;
     private ?Cifrado $cif = null;
     private array $enCurso = [];      // objetos que se están cargando: una referencia a uno de ellos es un ciclo
+    private ?Bloste $nat = null;     // quien puede quedarse con lo que sale del último filtro: ver decodificar
+    public int $enNat = -1, $enLargo = 0;
     public ?array $jpeg = null;       // [ancho, alto, componentes] del último JPEG decodificado
 
+    private bool $enGlobales = false;
+    public bool $octavo = false;      // los JPEG, a un octavo de su tamaño
+    public ?array $destino = null;    // [ancho, alto] en píxeles de la imagen que se está dibujando
+
     private string $ruta = '';
+    private ?array $escaneo = null;
 
     /** Un proceso hijo (tras pcntl_fork) comparte con su padre el descriptor y su posición: necesita el suyo. */
     public function reabrir(): void {
@@ -40,17 +47,34 @@ final class Pdf {
         if (!$fp) throw new RuntimeException("no se puede abrir $path");
         $this->fp = $fp;
         $this->size = (int)filesize($path);
-        $this->leerXref();
-        $e = $this->res($this->trailer['Encrypt'] ?? null);
-        if (is_array($e)) {
-            $id = $this->res($this->trailer['ID'] ?? null);
-            $id = is_array($id) ? $this->res($id[0] ?? null) : null;
-            $this->cif = new Cifrado($this, $e, $id instanceof PStr ? $id->s : '');
-            // lo leído hasta aquí iba sin descifrar; el propio /Encrypt se queda como está
-            $q = $this->trailer['Encrypt'];
-            $this->cache = $q instanceof Ref ? [$q->n => $e] : [];
-            $this->ostm = [];
+        // si el índice no se entiende, o no lleva a las páginas, se rehace recorriendo el fichero
+        try {
+            $this->leerXref();
+            $this->ponerCifrado();
+            if ($this->llevaAPaginas()) return;
+        } catch (Exception | TypeError) {
         }
+        $this->rehacerIndice();
+    }
+
+    private function ponerCifrado(): void {
+        $e = $this->res($this->trailer['Encrypt'] ?? null);
+        if (!is_array($e)) return;
+        $id = $this->res($this->trailer['ID'] ?? null);
+        $id = is_array($id) ? $this->res($id[0] ?? null) : null;
+        $this->cif = new Cifrado($this, $e, $id instanceof PStr ? $id->s : '');
+        // lo leído hasta aquí iba sin descifrar; el propio /Encrypt se queda como está
+        $q = $this->trailer['Encrypt'];
+        $this->cache = $q instanceof Ref ? [$q->n => $e] : [];
+        $this->ostm = [];
+    }
+
+    private function llevaAPaginas(): bool {
+        $r = $this->res($this->trailer['Root'] ?? null);
+        $p = is_array($r) ? $this->res($r['Pages'] ?? null) : null;
+        if (!is_array($p)) return false;
+        $k = $this->res($p['Kids'] ?? null);
+        return is_array($k) ? !$k || is_array($this->res($k[0] ?? null)) : ($p['Type'] ?? null) === 'Page';
     }
 
     /** Descifra las cadenas de un objeto recién leído del fichero. */
@@ -100,7 +124,7 @@ final class Pdf {
                             return $d;
                         }
                         $k = $this->parse($s, $p);
-                        if (!is_string($k)) throw new RuntimeException('clave de diccionario no es un nombre');
+                        if (!is_string($k)) continue;       // no es un nombre: se pasa al siguiente
                         $d[$k] = $this->parse($s, $p);
                     }
                 }
@@ -138,11 +162,16 @@ final class Pdf {
         $p += $l;
         $c = $t[0];
         if (($c >= '0' && $c <= '9') || $c === '-' || $c === '+' || $c === '.') {
-            if (ctype_digit($t)) {
+            if ($t !== '' && strspn($t, '0123456789') === strlen($t)) {
                 // ¿referencia indirecta "n g R"?
-                if (preg_match('/\G(?:\s|%[^\r\n]*)+(\d+)(?:\s|%[^\r\n]*)+R(?![^\s\/\[\]<>()%])/', $s, $m, 0, $p)) {
-                    $p += strlen($m[0]);
-                    return new Ref((int)$t);
+                // (sin expresión regular: hasta PCRE 10.44, cada número recorría lo que queda de búfer buscando la R)
+                $q = self::blancos($s, $p);
+                if ($q > $p && $q < $n && ($k = strspn($s, '0123456789', $q)) > 0) {
+                    $r = self::blancos($s, $q + $k);
+                    if ($r > $q + $k && $r < $n && $s[$r] === 'R' && ($r + 1 >= $n || strspn($s, " \t\r\n\f\v\0/[]<>()%", $r + 1, 1))) {
+                        $p = $r + 1;
+                        return new Ref((int)$t);
+                    }
                 }
                 return (int)$t;
             }
@@ -186,6 +215,60 @@ final class Pdf {
         throw new Corto();
     }
 
+    // ------------------------------------------------------------------ un fichero con el índice roto
+    /** Dónde empieza cada "n g obj" del fichero (vale el último de cada número), los de tipo ObjStm, XRef y Catalog, y los trailers. */
+    private function escanear(): array {
+        if ($this->escaneo !== null) return $this->escaneo;
+        $obj = []; $tipos = ['ObjStm' => [], 'XRef' => [], 'Catalog' => []]; $trailers = [];
+        $paso = 1 << 22; $solape = 4096; $malos = 0;
+        for ($ini = 0; $ini < $this->size; $ini += $paso) {
+            // los $solape primeros bytes son del trozo anterior, para lo que quede a caballo
+            $base = max(0, $ini - 32);
+            $b = $this->leer($base, $paso + $ini - $base + $solape);
+            $tope = $ini + $paso - $base;
+            for ($p = $ini - $base; ($p = strpos($b, 'obj', $p)) !== false && $p < $tope; $p += 3) {
+                if ($p < 4 || !preg_match('/(\d{1,10})\s{1,8}\d{1,5}\s{1,8}$/', substr($b, max(0, $p - 32), min(32, $p)), $m)) continue;
+                $n = (int)$m[1];
+                $obj[$n] = $base + $p - strlen($m[0]);
+                $c = substr($b, $p + 3, 1500);
+                $c = substr($c, 0, min(strpos($c, 'stream') ?: 1500, strpos($c, 'endobj') ?: 1500));
+                if (preg_match('/\/Type\s*\/(ObjStm|XRef|Catalog)\b/', $c, $t)) $tipos[$t[1]][$n] = $obj[$n];
+            }
+            for ($p = $ini - $base; ($p = strpos($b, 'trailer', $p)) !== false && $p < $tope; $p += 7) {
+                if ($malos > 1000) break;                    // miles de «trailer» que no lo son: a otra cosa
+                try { $q = 0; $t = $this->parse(substr($b, $p + 7, 65536), $q); if (is_array($t)) $trailers[] = $t; else $malos++; } catch (Exception) { $malos++; }
+            }
+        }
+        return $this->escaneo = [$obj, $tipos, $trailers];
+    }
+
+    private function rehacerIndice(): void {
+        [$obj, $tipos, $trailers] = $this->escanear();
+        $this->cache = $this->ostm = []; $this->cif = null;
+        $tab = [];
+        foreach ($obj as $n => $off) $tab[$n] = [1, $off, 0];
+        $this->secs = [['t' => 'rehecho', 'tab' => $tab]];
+        foreach ($tipos['XRef'] as $n => $_) { $o = $this->obj($n); if ($o instanceof Stm) $trailers[] = $o->d; }
+        $this->trailer = [];
+        foreach ($trailers as $t) $this->trailer = array_intersect_key($t, ['Root' => 1, 'Encrypt' => 1, 'ID' => 1]) + $this->trailer;
+        $this->ponerCifrado();
+        foreach ($tipos['ObjStm'] as $sn => $off) {
+            try { $os = $this->objStm($sn); } catch (Exception) { continue; }
+            foreach ($os['nums'] as $i => $n) if (!isset($tab[$n]) || ($tab[$n][0] === 1 ? $tab[$n][1] : $obj[$tab[$n][1]]) < $off) $tab[$n] = [2, $sn, $i];
+        }
+        $this->secs = [['t' => 'rehecho', 'tab' => $tab]];
+        $this->cache = isset($this->trailer['Encrypt']) && $this->trailer['Encrypt'] instanceof Ref ? array_intersect_key($this->cache, [$this->trailer['Encrypt']->n => 1]) : [];
+        if ($this->llevaAPaginas()) return;
+        foreach (array_reverse($tab, true) as $n => $_) {       // sin un /Root que valga: el último catálogo que haya
+            try { $o = $this->obj($n); } catch (Exception) { continue; }
+            if (is_array($o) && ($o['Type'] ?? null) === 'Catalog') {
+                $this->trailer['Root'] = new Ref($n);
+                if ($this->llevaAPaginas()) return;
+            }
+        }
+        throw new RuntimeException('no hay páginas');
+    }
+
     // ------------------------------------------------------------------ xref
     private function leerXref(): void {
         $cola = $this->leer(max(0, $this->size - 2048), 2048);
@@ -219,6 +302,8 @@ final class Pdf {
             $tam *= 4;
         }
         if ($t === false) throw new RuntimeException('xref sin trailer');
+        $c = strpos($buf, '%');
+        if ($c !== false && $c < $t) { $x = preg_replace('/%[^\r\n]*/', '', substr($buf, 0, $t)); $buf = $x . substr($buf, $t); $t = strlen($x); }
         $tab = [];
         $p = strpos($buf, 'xref') + 4;
         $p = self::blancos($buf, $p);
@@ -229,6 +314,7 @@ final class Pdf {
             $cuantos = (int)$m[2];
             if ($cuantos > 0 && preg_match_all('/(\d{10})\s(\d{5})\s([nf])/', substr($buf, $p, $cuantos * 20 + 40), $e, PREG_SET_ORDER, 0)) {
                 $k = 0;
+                if ($ini === 1 && $e[0][3] === 'f' && $e[0][2] === '65535') $ini = 0;      // el objeto 0 es el primero, aunque ponga 1
                 foreach ($e as $x) {
                     if ($k >= $cuantos) break;
                     if ($x[3] === 'n') $tab[$ini + $k] = (int)$x[1];
@@ -270,6 +356,7 @@ final class Pdf {
     /** @return array{0:int,1:int,2:int}|null  [tipo, a, b]  (1: offset; 2: object stream y posición) */
     public function localizar(int $n): ?array {
         foreach ($this->secs as $s) {
+            if ($s['t'] === 'rehecho') return $s['tab'][$n] ?? null;
             if ($s['t'] === 'tab') {
                 if (isset($s['tab'][$n])) return [1, $s['tab'][$n], 0];
                 continue;
@@ -289,13 +376,14 @@ final class Pdf {
     }
 
     // ------------------------------------------------------------------ objetos
-    private function cargarEn(int $off): mixed {
+    private function cargarEn(int $off, ?int $n = null): mixed {
         $tam = 8192;
         for (;;) {
             $buf = $this->leer($off, $tam);
             try {
                 $p = 0;
                 if (!preg_match('/\G\s*(\d+)\s+(\d+)\s+obj\b/', $buf, $m)) throw new RuntimeException("no hay objeto en $off");
+                if ($n !== null && (int)$m[1] !== $n) throw new RuntimeException("en $off no está el objeto $n");
                 $p = strlen($m[0]);
                 $obj = $this->parse($buf, $p);
                 if ($this->cif !== null) $obj = $this->descifrar($obj, (int)$m[1], (int)$m[2]);
@@ -307,8 +395,10 @@ final class Pdf {
                         if (($buf[$q] ?? '') === "\r") $q += ($buf[$q + 1] ?? '') === "\n" ? 2 : 1;
                         elseif (($buf[$q] ?? '') === "\n") $q++;
                         $len = $obj['Length'] ?? null;
-                        if ($len instanceof Ref) $len = isset($this->enCurso[$len->n]) ? null : $this->obj($len->n);
-                        if (!is_int($len) || $len < 0) $len = $this->hastaEndstream($off + $q);
+                        // si a su vez se estaba buscando un /Length, un stream no lo es: da igual cuánto mida
+                        if ($len instanceof Ref && $this->midiendo) return null;
+                        if ($len instanceof Ref) { $this->midiendo = true; try { $len = isset($this->enCurso[$len->n]) ? null : $this->largo($len->n); } finally { $this->midiendo = false; } }
+                        if (!is_int($len) || $len < 0 || !preg_match('/^\s*end(stream|obj)/', $this->leer($off + $q + $len, 24))) $len = $this->hastaEndstream($off + $q);
                         return new Stm($obj, $off + $q, $len, (int)$m[1], (int)$m[2]);
                     }
                     if ($q >= strlen($buf) && strlen($buf) === $tam) throw new Corto();
@@ -319,6 +409,17 @@ final class Pdf {
                 $tam *= 8;
             }
         }
+    }
+
+    private bool $midiendo = false;
+    /** El entero de un /Length indirecto; lo que se lea por el camino no se guarda, que puede estar a medias. */
+    private function largo(int $n): mixed {
+        if (array_key_exists($n, $this->cache)) return $this->cache[$n];
+        $loc = $this->localizar($n);
+        if ($loc !== null && $loc[0] === 2 && !isset($this->ostm[$loc[1]])) { $this->midiendo = false; return $this->obj($n); }
+        $o = $this->obj($n);
+        if (!is_int($o)) unset($this->cache[$n]);
+        return $o;
     }
 
     /** Longitud de un stream cuyo /Length no sirve: hasta el siguiente "endstream". */
@@ -349,7 +450,15 @@ final class Pdf {
     }
 
     private function cargar(int $n, array $loc): mixed {
-        if ($loc[0] === 1) return $this->cargarEn($loc[1]);
+        if ($loc[0] === 1) {
+            try {
+                return $this->cargarEn($loc[1], $n);
+            } catch (Exception) {        // ahí no está: donde diga el propio fichero
+                $off = $this->escanear()[0][$n] ?? null;
+                if ($off === null || $off === $loc[1]) return null;
+                try { return $this->cargarEn($off, $n); } catch (Exception) { return null; }
+            }
+        }
         $os = $this->objStm($loc[1]);
         $i = $loc[2];
         if (!isset($os['off'][$i])) return null;
@@ -365,11 +474,11 @@ final class Pdf {
         $first = (int)$this->res($s->d['First'] ?? 0);
         preg_match_all('/\d+/', substr($datos, 0, $first), $m);
         $nums = $m[0];
-        $off = [];
-        for ($i = 1; $i < count($nums); $i += 2) $off[] = (int)$nums[$i];
+        $off = $quien = [];
+        for ($i = 1; $i < count($nums); $i += 2) { $quien[] = (int)$nums[$i - 1]; $off[] = (int)$nums[$i]; }
         if ($this->ostmBytes > (3 << 30)) { $this->ostm = []; $this->ostmBytes = 0; }
         $this->ostmBytes += strlen($datos);
-        return $this->ostm[$sn] = ['datos' => $datos, 'first' => $first, 'off' => $off];
+        return $this->ostm[$sn] = ['datos' => $datos, 'first' => $first, 'off' => $off, 'nums' => $quien];
     }
 
     public function res(mixed $v): mixed {
@@ -386,7 +495,7 @@ final class Pdf {
     }
 
     // ------------------------------------------------------------------ filtros
-    private function filtros(Stm $s): array {
+    public function filtros(Stm $s): array {
         $f = $this->res($s->d['Filter'] ?? ($s->mem !== null ? $s->d['F'] ?? null : null));
         $dp = $this->res($s->d['DecodeParms'] ?? $s->d['DP'] ?? null);
         if ($f === null) return [];
@@ -400,9 +509,14 @@ final class Pdf {
         return $o;
     }
 
-    public function decodificar(Stm $s): string {
+    /** Los datos sin sus filtros. Con $nat, puede quedarse él con ellos: entonces no se devuelve nada, $enNat dice dónde están y $enLargo, cuántos son. */
+    public function decodificar(Stm $s, ?Bloste $nat = null): string {
         $raw = $this->crudo($s);
-        foreach ($this->filtros($s) as [$nom, $par]) $raw = $this->filtro((string)$nom, $par, $raw);
+        $fl = $this->filtros($s); $this->enNat = -1;
+        foreach ($fl as $i => [$nom, $par]) {
+            $this->nat = $i === count($fl) - 1 ? $nat : null;
+            try { $raw = $this->filtro((string)$nom, $par, $raw, $s); } finally { $this->nat = null; }
+        }
         return $raw;
     }
 
@@ -419,7 +533,7 @@ final class Pdf {
         return $this->cifrado($s) ? $this->cif->descifrar($raw, $s->num, $s->gen, false) : $raw;
     }
 
-    private function filtro(string $nom, array $par, string $raw): string {
+    private function filtro(string $nom, array $par, string $raw, Stm $s): string {
         switch ($nom) {
             case 'FlateDecode': case 'Fl':
                 $o = @gzuncompress($raw);
@@ -436,9 +550,28 @@ final class Pdf {
                 return Filtros::ccitt($raw, array_map(fn($v) => $this->res($v), $par));
             case 'DCTDecode': case 'DCT':
                 $t = $this->res($par['ColorTransform'] ?? null);
-                [$d, $w, $h, $nc] = Jpeg::decodificar($raw, is_int($t) ? $t : null);
-                $this->jpeg = [$w, $h, $nc];
+                if ($this->nat !== null && ($j = Jpeg::nativo($this->nat, $raw, is_int($t) ? $t : null, $this->octavo)) !== null) {
+                    [$this->enNat, $w, $h, $nc, $rw, $rh] = $j;
+                    $this->jpeg = [$w, $h, $nc, $rw, $rh]; $this->enLargo = $w * $h * $nc;
+                    return '';
+                }
+                [$d, $w, $h, $nc, $rw, $rh] = Jpeg::decodificar($raw, is_int($t) ? $t : null, $this->octavo);
+                $this->jpeg = [$w, $h, $nc, $rw, $rh];
                 return $d;
+            case 'JPXDecode':
+                $c = $this->res($s->d['ColorSpace'] ?? null);
+                if (is_array($c)) $c = $this->res($c[0] ?? null);
+                $j = Jpx::decodificar($raw, $this->destino, $c === 'Indexed');
+                $this->jpeg = [$j[1], $j[2], $j[3], $j[4], $j[5], (int)$this->res($s->d['SMaskInData'] ?? 0) ? $j[6] : null, $j[7]];
+                return $j[0];
+            case 'JBIG2Decode':
+                $g = $this->res($par['JBIG2Globals'] ?? null);
+                $gl = '';
+                if ($g instanceof Stm && !$this->enGlobales) {      // los de unos globales no cuentan: podrían ser un ciclo
+                    $this->enGlobales = true;
+                    try { $gl = $this->decodificar($g); } finally { $this->enGlobales = false; }
+                }
+                return Jbig2::decodificar($raw, $gl, max(1, min(1 << 26, (int)$this->res($s->d['Width'] ?? $s->d['W'] ?? 1))), max(1, min(1 << 26, (int)$this->res($s->d['Height'] ?? $s->d['H'] ?? 1))));
             case 'Crypt': return $raw;
             case 'ASCIIHexDecode': case 'AHx':
                 $h = preg_replace('/[^0-9a-fA-F]/', '', explode('>', $raw)[0]);
@@ -463,6 +596,10 @@ final class Pdf {
         $bpp = max(1, intdiv($colores * $bits + 7, 8));
         $fila = intdiv($cols * $colores * $bits + 7, 8);
         $n = intdiv(strlen($d), $fila + 1);
+        if ($this->nat !== null && $n > 0 && $fila >= $bpp && $this->nat->cabe(2 * strlen($d) + $fila)) {
+            $this->enNat = $this->nat->sinFiltro($d, $fila, $bpp, $n); $this->enLargo = $n * $fila;
+            return '';
+        }
         $o = '';
         $prev = str_repeat("\0", $fila);
         for ($r = 0; $r < $n; $r++) {
@@ -500,10 +637,19 @@ final class Pdf {
         return $s->off + $s->len + 64 <= $this->size && strlen($this->ruta) < 32000 ? [$this->ruta, $s->off, $s->len] : null;
     }
 
-    /** Datos decodificados en trozos: no guarda en memoria streams de varios GB. */
-    public function trozos(Stm $s, int $paso = 1 << 18): Generator {
+    /** ¿Es una imagen de $W x $nc bytes por fila, solo con Flate y con un filtro PNG en cada fila? */
+    public function filtroPng(Stm $s, int $W, int $nc): bool {
+        if ($s->mem !== null || $this->cifrado($s)) return false;
         $fl = $this->filtros($s);
-        if ($s->mem === null && !$this->cifrado($s) && count($fl) === 1 && ($fl[0][0] === 'FlateDecode' || $fl[0][0] === 'Fl') && (int)$this->res($fl[0][1]['Predictor'] ?? 1) < 2) {
+        if (count($fl) !== 1 || !in_array($fl[0][0], ['FlateDecode', 'Fl'], true)) return false;
+        $p = array_map(fn($v) => $this->res($v), $fl[0][1]);
+        return (int)($p['Predictor'] ?? 1) >= 10 && (int)($p['Columns'] ?? 1) === $W && (int)($p['Colors'] ?? 1) === $nc && (int)($p['BitsPerComponent'] ?? 8) === 8;
+    }
+
+    /** Datos decodificados en trozos: no guarda en memoria streams de varios GB. Con $png, sin quitar el filtro de las filas. */
+    public function trozos(Stm $s, int $paso = 1 << 18, bool $png = false): Generator {
+        $fl = $this->filtros($s);
+        if ($s->mem === null && !$this->cifrado($s) && count($fl) === 1 && ($fl[0][0] === 'FlateDecode' || $fl[0][0] === 'Fl') && ($png || (int)$this->res($fl[0][1]['Predictor'] ?? 1) < 2)) {
             $ctx = inflate_init(ZLIB_ENCODING_DEFLATE);
             $falta = $s->len;
             $off = $s->off;
@@ -530,11 +676,34 @@ final class Pdf {
 
     public function numPaginas(): int {
         $p = $this->res($this->raiz()['Pages'] ?? null);
-        return (int)$this->res($p['Count'] ?? 0);
+        $n = $this->res($p['Count'] ?? null);
+        return is_int($n) && $n > 0 && isset($p['Kids']) ? $n : iterator_count($this->hojas());
+    }
+
+    /** Las páginas en orden y con lo que heredan, sin fiarse de ningún /Count (para árboles mal hechos). */
+    private function hojas(): Generator {
+        $pila = [[$this->raiz()['Pages'] ?? null, []]];
+        $vistos = [];
+        while ($pila) {
+            [$r, $her] = array_pop($pila);
+            if ($r instanceof Ref) { if (isset($vistos[$r->n])) continue; $vistos[$r->n] = 1; }
+            $k = $this->res($r);
+            if (!is_array($k)) continue;
+            foreach (['MediaBox', 'CropBox', 'Rotate', 'Resources'] as $q) if (isset($k[$q])) $her[$q] = $k[$q];
+            $kids = $this->res($k['Kids'] ?? null);
+            if (is_array($kids)) foreach (array_reverse($kids) as $x) $pila[] = [$x, $her];
+            else yield [$k, $her];
+        }
+    }
+
+    public function pagina(int $n): array {
+        try { return $this->porCuentas($n); } catch (RuntimeException) {}
+        foreach ($this->hojas() as $i => $h) if ($i === $n - 1) return $h;
+        throw new RuntimeException('la página no existe');
     }
 
     /** Página n (desde 1) y los atributos heredados. Recorrido iterativo: el árbol puede tener millones de niveles. */
-    public function pagina(int $n): array {
+    private function porCuentas(int $n): array {
         $nodo = $this->res($this->raiz()['Pages']);
         $her = [];
         $vistos = [];     // nodos ya bajados: volver a uno es un ciclo

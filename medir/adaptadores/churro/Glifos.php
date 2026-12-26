@@ -31,7 +31,29 @@ final class Nombres {
         . 'notequal 2260 infinity 221E lessequal 2264 greaterequal 2265 partialdiff 2202 summation 2211 product 220F pi 3C0 integral 222B Omega 2126 radical 221A '
         . 'approxequal 2248 Delta 2206 lozenge 25CA apple F8FF alpha 3B1 beta 3B2 gamma 3B3 delta 3B4 epsilon 3B5 zeta 3B6 eta 3B7 theta 3B8 iota 3B9 kappa 3BA '
         . 'lambda 3BB nu 3BD xi 3BE omicron 3BF rho 3C1 sigma 3C3 tau 3C4 upsilon 3C5 phi 3C6 chi 3C7 psi 3C8 omega 3C9 Gamma 393 Theta 398 Lambda 39B Xi 39E Pi 3A0 '
-        . 'Sigma 3A3 Phi 3A6 Psi 3A8 ff FB00 ffi FB03 ffl FB04';
+        . 'Sigma 3A3 Phi 3A6 Psi 3A8 ff FB00 ffi FB03 ffl FB04 '
+        . 'Amacron 100 amacron 101 Abreve 102 abreve 103 Aogonek 104 aogonek 105 Cacute 106 cacute 107 Ccaron 10C ccaron 10D Dcaron 10E dcaron 10F Dcroat 110 dcroat 111 '
+        . 'Emacron 112 emacron 113 Edotaccent 116 edotaccent 117 Eogonek 118 eogonek 119 Ecaron 11A ecaron 11B Gbreve 11E gbreve 11F Imacron 12A imacron 12B Iogonek 12E '
+        . 'iogonek 12F Idotaccent 130 Lacute 139 lacute 13A Lcaron 13D lcaron 13E Nacute 143 nacute 144 Ncaron 147 ncaron 148 Omacron 14C omacron 14D Ohungarumlaut 150 '
+        . 'ohungarumlaut 151 Racute 154 racute 155 Rcaron 158 rcaron 159 Sacute 15A sacute 15B Scedilla 15E scedilla 15F Tcommaaccent 162 tcommaaccent 163 Tcaron 164 tcaron 165 '
+        . 'Umacron 16A umacron 16B Uring 16E uring 16F Uhungarumlaut 170 uhungarumlaut 171 Uogonek 172 uogonek 173 Zacute 179 zacute 17A Zdotaccent 17B zdotaccent 17C '
+        . 'theta1 3D1 phi1 3D5 omega1 3D6 sigma1 3C2 Upsilon1 3D2 universal 2200 existential 2203 suchthat 220B asteriskmath 2217 minute 2032 second 2033 therefore 2234 '
+        . 'perpendicular 22A5 similar 223C congruent 2245 element 2208 notelement 2209 emptyset 2205 intersection 2229 union 222A arrowleft 2190 arrowup 2191 arrowright 2192 '
+        . 'arrowdown 2193 arrowboth 2194 proportional 221D equivalence 2261 gradient 2207 angle 2220 club 2663 diamond 2666 heart 2665 spade 2660';
+    // Orden de los glifos de Mac en la tabla post de TrueType: tras los de MacRoman
+    private const MAC_POST = 'Lslash lslash Scaron scaron Zcaron zcaron brokenbar Eth eth Yacute yacute Thorn thorn minus multiply onesuperior twosuperior threesuperior '
+        . 'onehalf onequarter threequarters franc Gbreve gbreve Idotaccent Scedilla scedilla Cacute cacute Ccaron ccaron dcroat';
+    // Symbol, de 0x20 a 0x7E y de 0xA0 a 0xFE, en unicode
+    private const SIMBOLO = '20 21 2200 23 2203 25 26 220B 28 29 2217 2B 2C 2212 2E 2F 30 31 32 33 34 35 36 37 38 39 3A 3B 3C 3D 3E 3F 2245 391 392 3A7 2206 395 3A6 393 397 399 3D1 39A '
+        . '39B 39C 39D 39F 3A0 398 3A1 3A3 3A4 3A5 3C2 2126 39E 3A8 396 5B 2234 5D 22A5 5F F8E5 3B1 3B2 3C7 3B4 3B5 3C6 3B3 3B7 3B9 3D5 3BA 3BB 3BC 3BD 3BF 3C0 3B8 3C1 3C3 3C4 3C5 3D6 '
+        . '3C9 3BE 3C8 3B6 7B 7C 7D 223C 20AC 3D2 2032 2264 2044 221E 192 2663 2666 2665 2660 2194 2190 2191 2192 2193 B0 B1 2033 2265 D7 221D 2202 2022 F7 2260 2261 2248 2026 F8E6 '
+        . 'F8E7 21B5 2135 2111 211C 2118 2297 2295 2205 2229 222A 2283 2287 2284 2282 2286 2208 2209 2220 2207 AE A9 2122 220F 221A 22C5 AC 2227 2228 21D4 21D0 21D1 21D2 21D3 25CA '
+        . '2329 AE A9 2122 2211 F8EB F8EC F8ED F8EE F8EF F8F0 F8F1 F8F2 F8F3 F8F4 0 232A 222B 2320 F8F5 2321 F8F6 F8F7 F8F8 F8F9 F8FA F8FB F8FC F8FD F8FE';
+    // Zapf Dingbats: los números de los nombres a1, a2... en orden de código (33 a 126, 161 a 239 y 241 a 254)
+    private const DINGBATS = '1 2 202 3 4 5 119 118 117 11 12 13 14 15 16 105 17 18 19 20 21 22 23 24 25 26 27 28 6 7 8 9 10 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 '
+        . '51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 70 71 72 73 74 203 75 204 76 77 78 79 81 82 83 84 97 98 99 100 101 102 103 104 106 107 108 112 111 110 109 '
+        . '120 121 122 123 124 125 126 127 128 129 130 131 132 133 134 135 136 137 138 139 140 141 142 143 144 145 146 147 148 149 150 151 152 153 154 155 156 157 158 159 '
+        . '160 161 163 164 196 165 192 166 167 168 169 170 171 172 173 162 174 175 176 177 178 179 193 180 199 181 200 182 201 183 184 197 185 194 198 186 195 187 188 189 190 191';
     // MacRoman, 0x80 a 0xFF, en unicode
     private const MAC = 'C4 C5 C7 C9 D1 D6 DC E1 E0 E2 E4 E3 E5 E7 E9 E8 EA EB ED EC EE EF F1 F3 F2 F4 F6 F5 FA F9 FB FC 2020 B0 A2 A3 A7 2022 B6 DF AE A9 2122 B4 A8 2260 C6 D8 '
         . '221E B1 2264 2265 A5 B5 2202 2211 220F 3C0 222B AA BA 2126 E6 F8 BF A1 AC 221A 192 2248 2206 AB BB 2026 A0 C0 C3 D5 152 153 2013 2014 201C 201D 2018 2019 F7 25CA '
@@ -51,12 +73,32 @@ final class Nombres {
         for ($i = 1; $i <= 95; $i++) $m[self::$std[$i]] = 31 + $i;
         $p = explode(' ', self::UNI);
         for ($i = 0; $i + 1 < count($p); $i += 2) $m[$p[$i]] = hexdec($p[$i + 1]);
-        self::$n2u = $m;
         $u = [];
         foreach ($m as $n => $c) $u[$c] ??= $n;
         $u[0x27] = 'quotesingle'; $u[0x60] = 'grave';
         $u[0x20] = 'space'; $u[0xb7] = 'periodcentered';
         self::$u2n = $u;
+        // cirílico: afii10017 a afii10049 y afii10065 a afii10097, con la Ё detrás de la Е
+        foreach ([[10017, 0x410, 0x401], [10065, 0x430, 0x451]] as [$a, $b, $yo]) for ($i = 0; $i < 33; $i++) $m['afii' . ($a + $i)] = $i < 6 ? $b + $i : ($i === 6 ? $yo : $b + $i - 1);
+        foreach (self::codigosDingbats() as $n => $c) $m[$n] = [0x25 => 0x260E, 0x2A => 0x261B, 0x2B => 0x261E, 0x48 => 0x2605, 0x6C => 0x25CF, 0x6E => 0x25A0, 0x73 => 0x25B2, 0x74 => 0x25BC,
+            0x75 => 0x25C6, 0x77 => 0x25D7, 0xA8 => 0x2663, 0xA9 => 0x2666, 0xAA => 0x2665, 0xAB => 0x2660, 0xD5 => 0x2192, 0xD6 => 0x2194, 0xD7 => 0x2195][$c]
+            ?? ($c < 0x80 ? 0x26E0 + $c : ($c >= 0xAC && $c <= 0xB5 ? 0x2460 + $c - 0xAC : 0x26C0 + $c));
+        self::$n2u = $m;
+    }
+
+    /** @return array<string,int> nombre => código en Zapf Dingbats */
+    private static function codigosDingbats(): array {
+        $o = [];
+        $c = [...range(33, 126), ...range(161, 239), ...range(241, 254)];
+        foreach (explode(' ', self::DINGBATS) as $i => $n) $o["a$n"] = $c[$i];
+        return $o;
+    }
+
+    /** Nombre del glifo $i (3 a 257) en el orden de Mac de la tabla post. */
+    public static function macPost(int $i): ?string {
+        self::cargar();
+        if ($i < 98) return self::$u2n[$i + 29] ?? null;
+        return $i < 226 ? self::codificacion('MacRomanEncoding')[$i + 30] ?? null : explode(' ', self::MAC_POST)[$i - 226] ?? null;
     }
 
     public static function unicode(string $n): ?int {
@@ -75,6 +117,11 @@ final class Nombres {
         if (isset($memo[$c])) return $memo[$c];
         self::cargar();
         $o = [];
+        if ($c === 'ZapfDingbats') return $memo[$c] = array_flip(self::codigosDingbats()) + [32 => 'space'];
+        if ($c === 'Symbol') {
+            foreach (explode(' ', self::SIMBOLO) as $i => $u) $o[$i < 95 ? 32 + $i : 65 + $i] = sprintf('uni%04X', hexdec($u));
+            return $memo[$c] = $o;
+        }
         if ($c === 'WinAnsiEncoding' || $c === 'MacRomanEncoding') {
             for ($i = 32; $i < 127; $i++) $o[$i] = self::$u2n[$i];
             $alto = array_map('hexdec', explode(' ', $c === 'WinAnsiEncoding' ? self::WIN : self::MAC));
@@ -170,6 +217,8 @@ final class TrueType {
         foreach (['3,10', '3,1', '0,4', '0,3', '0,6', '0,2', '0,1', '0,0'] as $k) {
             if (isset($this->cm[$k])) { [$p, $e] = explode(',', $k); $g = $this->cmap((int)$p, (int)$e, $u); if ($g) return $g; }
         }
+        $v = [0x2126 => 0x3A9, 0x3A9 => 0x2126, 0x2206 => 0x394, 0xB5 => 0x3BC, 0x3BC => 0xB5, 0x2010 => 0x2D, 0xAD => 0x2D, 0xA0 => 0x20, 0x2329 => 0x27E8, 0x232A => 0x27E9][$u] ?? null;
+        if ($v !== null) foreach (['3,1', '0,3'] as $k) if (isset($this->cm[$k]) && ($g = $this->cmap((int)$k[0], (int)$k[2], $v))) return $g;
         return 0;
     }
 
@@ -183,7 +232,7 @@ final class TrueType {
                     $k = $this->u16($o + 32);
                     $p = $o + 34 + 2 * $k; $nom = [];
                     while ($p < $o + $l && isset($this->s[$p])) { $q = ord($this->s[$p]); $nom[] = substr($this->s, $p + 1, $q); $p += 1 + $q; }
-                    for ($i = 0; $i < $k; $i++) { $x = $this->u16($o + 34 + 2 * $i); if ($x >= 258 && isset($nom[$x - 258])) $this->post[$nom[$x - 258]] ??= $i; }
+                    for ($i = 0; $i < $k; $i++) { $x = $this->u16($o + 34 + 2 * $i); if ($x >= 258 && isset($nom[$x - 258])) $this->post[$nom[$x - 258]] ??= $i; elseif ($x > 2 && $x < 258 && ($m = Nombres::macPost($x)) !== null) $this->post[$m] ??= $i; }
                 }
             }
         }
@@ -198,17 +247,34 @@ final class TrueType {
 
     public function matriz(): array { return $this->cff ? $this->cff->matriz(0) : [1 / $this->em, 0.0, 0.0, 1 / $this->em, 0.0, 0.0]; }
 
+    private array $abiertos = [];      // glifos compuestos a medio hacer
+    private int $visitas = 0;
+    private int $medidas = -1;
+
     public function contorno(int $g, int $prof = 0): array {
         if ($this->cff) return $this->cff->contorno($g);
-        if ($g < 0 || $g >= $this->n || $prof > 6) return [];
+        if ($prof === 0) { $this->abiertos = []; $this->visitas = 0; }
+        if ($g < 0 || $g >= $this->n || $prof > 6 || isset($this->abiertos[$g]) || ++$this->visitas > 2000) return [];   // ni ciclos ni explosiones
         $l = $this->tab['loca'][0];
         if ($this->larga) { $a = $this->u32($l + 4 * $g); $b = $this->u32($l + 4 * $g + 4); }
         else { $a = 2 * $this->u16($l + 2 * $g); $b = 2 * $this->u16($l + 2 * $g + 2); }
-        if ($b <= $a) return [];
+        if ($b === $a || $a >= $this->tab['glyf'][1]) return [];         // con $b < $a no van en orden, y el largo no se sabe: da igual
         $p = $this->tab['glyf'][0] + $a;
         $nc = $this->s16($p);
+        // el borde izquierdo del glifo va donde dice hmtx, que no siempre coincide con sus puntos
+        $corre = $prof === 0 && $this->nh && isset($this->tab['hmtx']) ? $this->izquierda($g) - $this->s16($p + 2) : 0;
         $p += 10;
-        if ($nc < 0) return $this->compuesto($p, $prof);
+        if ($nc < 0) {
+            $this->abiertos[$g] = true;
+            if ($prof === 0) $this->medidas = -1;
+            $o = $this->compuesto($p, $prof);
+            unset($this->abiertos[$g]);
+            if ($prof === 0 && $corre && $this->medidas >= 0) {        // USE_MY_METRICS: los bordes son los de ese componente
+                $q = $this->medidas; $a = $this->larga ? $this->u32($l + 4 * $q) : 2 * $this->u16($l + 2 * $q);
+                $corre = $this->izquierda($q) - $this->s16($this->tab['glyf'][0] + $a + 2);
+            }
+            return $corre ? self::correr($o, $corre) : $o;
+        }
         $fin = [];
         for ($i = 0; $i < $nc; $i++, $p += 2) $fin[] = $this->u16($p);
         $np = $nc ? end($fin) + 1 : 0;
@@ -238,6 +304,17 @@ final class TrueType {
             if ($k >= 2) self::cuadraticas($X, $Y, $fl, $ini, $k, $o);
             $ini = $e + 1;
         }
+        return $corre ? self::correr($o, $corre) : $o;
+    }
+
+    private function izquierda(int $g): int {
+        $h = $this->tab['hmtx'];
+        $p = $g < $this->nh ? 4 * $g + 2 : 4 * $this->nh + 2 * ($g - $this->nh);
+        return $p + 2 <= $h[1] ? $this->s16($h[0] + $p) : $this->s16($this->tab['glyf'][0] + ($this->larga ? $this->u32($this->tab['loca'][0] + 4 * $g) : 2 * $this->u16($this->tab['loca'][0] + 2 * $g)) + 2);
+    }
+
+    private static function correr(array $o, int $dx): array {
+        foreach ($o as &$s) for ($i = 1, $n = count($s); $i < $n; $i += 2) $s[$i] += $dx;
         return $o;
     }
 
@@ -277,6 +354,7 @@ final class TrueType {
             if ($f & 8) { $a = $d = $this->s16($p) / 16384; $p += 2; }
             elseif ($f & 64) { $a = $this->s16($p) / 16384; $d = $this->s16($p + 2) / 16384; $p += 4; }
             elseif ($f & 128) { $a = $this->s16($p) / 16384; $b = $this->s16($p + 2) / 16384; $c = $this->s16($p + 4) / 16384; $d = $this->s16($p + 6) / 16384; $p += 8; }
+            if ($prof === 0 && ($f & 512) && $g < $this->n) $this->medidas = $g;
             foreach ($this->contorno($g, $prof + 1) as $s) {
                 for ($i = 1; $i < count($s); $i += 2) { $x = $s[$i]; $y = $s[$i + 1]; $s[$i] = $a * $x + $c * $y + $dx; $s[$i + 1] = $b * $x + $d * $y + $dy; }
                 $o[] = $s;
@@ -312,6 +390,7 @@ final class Cff extends Charstring {
     private array $p = [];
     private int $tallos = 0;
     private ?float $ancho = null;
+    private bool $enSeac = false;
 
     public function __construct(private string $s) {
         $p = ord($s[2] ?? "\4");
@@ -323,6 +402,7 @@ final class Cff extends Charstring {
         if (!isset($d[17])) throw new RuntimeException('CFF sin CharStrings');
         $q = (int)$d[17][0];
         $this->cs = $this->indice($q);
+        if (count($this->cs) < 2) throw new RuntimeException('CFF sin glifos');
         if (isset($d[1207]) && count($d[1207]) === 6) $this->mat = $d[1207];
         $this->cid = isset($d[1230]);
         $n = count($this->cs);
@@ -469,9 +549,10 @@ final class Cff extends Charstring {
                 case 19: case 20:
                     $this->anchoSi(($k & 1) === 1, $f); $this->tallos += intdiv(count($p), 2); $p = [];
                     $i += intdiv($this->tallos + 7, 8); break;
-                case 21: $this->anchoSi($k > 2, $f); $this->mover($p[0] ?? 0, $p[1] ?? 0); $p = []; break;
-                case 22: $this->anchoSi($k > 1, $f); $this->mover($p[0] ?? 0, 0); $p = []; break;
-                case 4: $this->anchoSi($k > 1, $f); $this->mover(0, $p[0] ?? 0); $p = []; break;
+                // valen los últimos operandos: hay quien repite el ancho en cada trazo
+                case 21: $this->anchoSi($k > 2, $f); $p = array_slice($p, -2); $this->mover($p[0] ?? 0, $p[1] ?? 0); $p = []; break;
+                case 22: $this->anchoSi($k > 1, $f); $this->mover($p ? end($p) : 0, 0); $p = []; break;
+                case 4: $this->anchoSi($k > 1, $f); $this->mover(0, $p ? end($p) : 0); $p = []; break;
                 case 5: for ($j = 0; $j + 1 < $k; $j += 2) $this->linea($p[$j], $p[$j + 1]); $p = []; break;
                 case 6: case 7:
                     for ($j = 0, $h = $b === 6; $j < $k; $j++, $h = !$h) $h ? $this->linea($p[$j], 0) : $this->linea(0, $p[$j]);
@@ -514,9 +595,11 @@ final class Cff extends Charstring {
                         $e = Nombres::codificacion('StandardEncoding');
                         $gb = $this->porNombre($e[(int)$bc] ?? ''); $ga = $this->porNombre($e[(int)$ac] ?? '');
                         $w = $this->ancho; $ps = $this->pasos;
-                        if ($prof < 5 && $gb && $ga) {
+                        if ($prof < 5 && $gb && $ga && !$this->enSeac) {      // las piezas no pueden ser a su vez compuestas
+                            $this->enSeac = true;
                             $base = $this->contorno($gb);
                             $ac = $this->contorno($ga);
+                            $this->enSeac = false;
                             foreach ($ac as $q) { for ($j = 1; $j < count($q); $j += 2) { $q[$j] += $ax; $q[$j + 1] += $ay; } $base[] = $q; }
                             $this->o = $base;
                         }
@@ -576,9 +659,12 @@ final class Type1 extends Charstring {
         if ($e === false) throw new RuntimeException('Type 1 sin eexec');
         $claro = substr($s, 0, $e);
         $e += 5;
+        // detrás va un solo fin de línea, pero hay quien pone más blancos (y un cifrado que empieza por uno)
+        $e1 = $e + (substr($s, $e, 2) === "\r\n" ? 2 : (strpos(" \t\r\n", $s[$e] ?? 'x') !== false ? 1 : 0));
         while (isset($s[$e]) && strpos(" \t\r\n", $s[$e]) !== false) $e++;
-        $c = substr($s, $e);
-        if (ctype_xdigit(substr($c, 0, 4))) { $h = preg_replace('/[^0-9A-Fa-f]/', '', $c); if (strlen($h) & 1) $h .= '0'; $c = (string)hex2bin($h); }
+        $c = substr($s, $e1);
+        if ($e1 !== $e && strpos(self::descifrar(substr($c, 0, 4096), 55665), '/') === false || strspn($s, '0123456789abcdefABCDEF', $e, 4) === 4) $c = substr($s, $e);
+        if (strlen($c) >= 4 && strspn($c, '0123456789abcdefABCDEF', 0, 4) === 4) { $h = preg_replace('/[^0-9A-Fa-f]/', '', $c); if (strlen($h) & 1) $h .= '0'; $c = (string)hex2bin($h); }
         $d = substr(self::descifrar($c, 55665), 4);
         if (preg_match('/\/FontMatrix\s*\[([^\]]*)\]/', $claro, $m)) { $v = array_map('floatval', preg_split('/\s+/', trim($m[1]))); if (count($v) === 6 && $v[0] != 0.0) $this->mat = $v; }
         if (preg_match('/\/Encoding\s+StandardEncoding/', $claro)) $this->enc = Nombres::codificacion('StandardEncoding');
@@ -591,7 +677,7 @@ final class Type1 extends Charstring {
         if ($p !== false && $p < $q) {
             while (preg_match('/dup\s+(\d+)\s+(\d+)\s+(?:RD|-\||\S+) /', $d, $m, PREG_OFFSET_CAPTURE, $p) && $m[0][1] < $q) {
                 $o = $m[0][1] + strlen($m[0][0]); $l = (int)$m[2][0];
-                $this->sub[(int)$m[1][0]] = $lee(substr($d, $o, $l));
+                $this->sub[(int)$m[1][0]] ??= $lee(substr($d, $o, $l));
                 $p = $o + $l;
                 if ($p > $q) $q = strpos($d, '/CharStrings', $p) ?: strlen($d);
             }

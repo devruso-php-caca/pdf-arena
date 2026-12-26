@@ -11,7 +11,7 @@ cmake_minimum_required(VERSION 3.25)
 project(arena_parrocha CXX)
 
 set(PARROCHA_GIT https://github.com/jesus-seijas-sp/parrocha.git CACHE STRING "Repositorio de parrocha")
-set(PARROCHA_REF v0.1.12 CACHE STRING "Etiqueta o commit de parrocha")
+set(PARROCHA_REF v0.1.13 CACHE STRING "Etiqueta o commit de parrocha")
 set(PARROCHA_FUENTE "" CACHE PATH "Código local de parrocha (en lugar de descargarlo)")
 
 include(FetchContent)
@@ -37,3 +37,6 @@ set_target_properties(adaptador PROPERTIES
 )
 target_compile_options(adaptador PRIVATE -O2 -fno-exceptions -fno-rtti)
 target_link_libraries(adaptador PRIVATE parrocha::parrocha)
+# La versión que se enseña es la etiqueta compilada: la v0.1.13 sigue diciendo «0.1.12» en su CMakeLists.txt.
+string(REGEX REPLACE "^v" "" ARENA_VERSION "${PARROCHA_REF}")
+target_compile_definitions(adaptador PRIVATE ARENA_VERSION="${ARENA_VERSION}")

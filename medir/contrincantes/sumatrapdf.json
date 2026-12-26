@@ -3,5 +3,8 @@
   "orden": 4,
   "nota": "su motor, compilado en macOS",
   "repo": "https://github.com/sumatrapdfreader/sumatrapdf",
-  "comando": "estandar"
+  "comando": "estandar",
+  "parientes": [
+    {"de": "mupdf", "tipo": "motor", "que": "un MuPDF 1.27 con cambios propios", "prueba": "https://github.com/sumatrapdfreader/sumatrapdf/tree/3.6.1rel/mupdf"}
+  ]
 }

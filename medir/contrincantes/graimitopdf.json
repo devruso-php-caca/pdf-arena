@@ -1,0 +1,8 @@
+{
+  "id": "graimitopdf",
+  "orden": 99,
+  "nota": "motor propio en Rust, sin dependencias",
+  "autor": "frank-graimito",
+  "repo": "https://github.com/frank-graimito/GraimitoPDF",
+  "comando": "estandar"
+}

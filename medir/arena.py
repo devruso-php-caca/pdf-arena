@@ -7,6 +7,7 @@
     python3 medir/arena.py web                      # datos e imágenes de la web de resultados (docs/)
     python3 medir/arena.py tabla                    # regenera el resumen del README
     python3 medir/arena.py hoja                     # hoja de miniaturas en out/hoja.png, para revisarlas a ojo
+    python3 medir/arena.py limpiar [--borrar]       # las carpetas de dibujos que ya no usa ningún resultado publicado
 
 Cada prueba es una sesión: un proceso nuevo del lector abre el PDF y dibuja una página con el lado mayor
 al lado de la ronda (generar.lado_ronda: 992 o 1008 px; 1000 en las rondas de antes del 22-12-2026). El adaptador del lector (medir/adaptadores/) informa del tiempo de cada paso; el orquestador mide
@@ -17,13 +18,15 @@ Los PDFs tienen que llevar semilla: generar.py los escribe cada vez de otra form
 no sirva de nada reconocer cómo están escritos. La semilla se guarda con cada resultado, y la web solo usa
 la última de cada lector: los resultados de rondas distintas no se mezclan.
 
-Los resultados se añaden a medir/resultados.jsonl (cuenta el último de cada prueba). Las imágenes van a
-out/medidas/. "Termina bien" no es "dibuja bien": las páginas de un solo color se marcan solas, y los dibujos
+Los resultados se añaden a medir/resultados.jsonl (cuenta el último de cada prueba). Los dibujos de cada medición van a
+una carpeta suya, out/medidas/lectores/<lector>/<fecha>-<semilla>-<binario>-<al azar>/, que no se vuelve a usar; su línea
+guarda la carpeta y la huella de cada dibujo, y la web solo usa el que cuadra con las dos (`dibujo`). "Termina bien" no es "dibuja bien": las páginas de un solo color se marcan solas, y los dibujos
 incompletos o erróneos que se ven a ojo se anotan en medir/veredictos.json.
 """
 import argparse
 import ctypes
 import datetime
+import functools
 import hashlib
 import glob
 import html
@@ -36,6 +39,7 @@ import shutil
 import signal
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 
@@ -48,6 +52,7 @@ LECT = os.path.join(RAIZ, 'lectores')
 BIN = os.path.join(LECT, 'bin')
 PDFS_DIR = os.path.join(RAIZ, 'out')
 IMAGENES = os.path.join(RAIZ, 'out', 'medidas')
+MEDICIONES = os.path.join(IMAGENES, 'lectores')  # <lector>/<una carpeta por medición>/: ver carpeta_nueva
 RESULTADOS = os.path.join(MEDIR, 'resultados.jsonl')
 VEREDICTOS = os.path.join(MEDIR, 'veredictos.json')
 HOJA = os.path.join(RAIZ, 'out', 'hoja.png')     # fuera de git: la web enseña los mismos dibujos en #dibujos
@@ -87,30 +92,44 @@ def gs_bin():
 ONLYOFFICE_VERSION = '10.0.0.169'
 
 # Commit de Darkline que se compila (ver compilar); al subirlo, revisar otra vez su código.
-DARKLINE_COMMIT = '3360cfbe61c7937c3c0ff44a260b689c84911cb3'
+DARKLINE_COMMIT = 'a8a2d7cee4d3eb1117c3dae6fa9e45a120b97bd0'
 
 # Centollo PDF incluye su propio adaptador de la arena.
-CENTOLLO_COMMIT = '1e6718372807dd08475c462927cb569b37f0c6d1'
-# Commit de Teseo que se compila (ver compilar); su binario `teseo` ya es el adaptador.
-TESEO_COMMIT = 'fcff923b901d208f83e981a389638a7a22225b33'
+CENTOLLO_COMMIT = '244cbf2f8e989597e94ea0280be5b4a8c7e5b269'
+# Commit de Teseo que se compila y el Blood oficial con el que se compila (ver compilar); su binario `teseo` ya es el adaptador.
+TESEO_COMMIT = 'bdffa87f2251fabeda78e452595adb5cc545353c'
+TESEO_BLOOD = '0.0.19'
+TESEO_BLOOD_SHA256 = '7cbb55dae59d7224e2d1fb1c6a204a4d360105c258f7a8a0e463637ced922128'  # blood-0.0.19-macos-arm64.tar.gz
 # Etiqueta de tinta que se compila (ver compilar).
 TINTA_TAG = 'v0.4.0'
-# Etiqueta de goPDF que se compila (ver compilar), commit e27490a.
-GOPDF_TAG = 'v0.1.2'
-# Etiqueta de Legio que se compila (ver compilar), commit 7c1124f; su binario `legio` ya es el adaptador.
-LEGIO_TAG = 'v0.1.0'
-# Etiqueta de reader-core que se compila (ver compilar), commit f77655a.
-READER_CORE_TAG = 'v0.3.0'
+# Etiqueta de goPDF que se compila (ver compilar), commit 913559a.
+GOPDF_TAG = 'v0.1.7'
+# Etiqueta de Legio que se compila (ver compilar), commit ea4e3f5; su binario `legio` ya es el adaptador.
+LEGIO_TAG = 'v0.2.1'
+# Etiqueta de reader-core que se compila (ver compilar), commit 53d4a89.
+READER_CORE_TAG = 'v0.5.1'
 # Etiqueta de Cota PDF que se compila (ver compilar), commit c65271e.
 COTAPDF_TAG = 'v0.1.9'
 # Commit de Corchete que se clona y compila (ver compilar).
-CORCHETE_COMMIT = 'a766b3f8c144b0cec4ab48e750609d82c385396e'
-# Etiqueta de Solstice que se compila (ver compilar), commit f0106e6.
-SOLSTICE_TAG = 'v0.2.1'
-# Commit de Colibrí 1.2.3 que se compila (ver compilar); su binario `colibri-arena` ya es el adaptador.
-COLIBRI_COMMIT = 'f75f6847ee358f26f0125de8233c6af30c38a8211dc343daf6d919b5322b1716'
+CORCHETE_COMMIT = '32e2a783187656dea68168e7516bc4b165aefd41'
+# Etiqueta de Solstice que se compila (ver compilar), commit 205f486.
+SOLSTICE_TAG = 'v0.4.0'
+# Commit de Colibrí 1.2.2 que se compila (ver compilar); su binario `colibri-arena` ya es el adaptador.
+COLIBRI_COMMIT = '5025e3df3e21958245e183e1decd42b0b361fd6507b7a60a523b06ce68a6de10'
 # Etiqueta de Fiuu-Boom que se compila (ver compilar).
-FIUUBOOM_TAG = 'v0.1.0'
+FIUUBOOM_TAG = 'v0.3.0'
+# Etiqueta de H1st0ry PDF que se compila (ver compilar), commit ceeb0fb; su binario `h1st0ry` ya es el adaptador.
+H1ST0RY_TAG = 'v0.1.8'
+# Etiqueta de GraimitoPDF que se compila (ver compilar), commit bcb8d74; su binario `graimito` ya es el adaptador.
+GRAIMITO_TAG = 'v0.1.3'
+# Commit de PelicanoPDF que se compila (ver compilar), la 0.2.0; su binario `pelicanopdf` ya es el adaptador.
+PELICANOPDF_COMMIT = '8e7f7c4bd67a541785d618fc281b8e6da98c38c4'
+# Etiqueta de COBOL PDF que se compila (ver compilar); su binario `cobolpdf` ya es el adaptador.
+COBOLPDF_TAG = 'v0.6.2'
+# Etiqueta de Sangría que se compila y el Blood oficial con el que se compila (ver compilar).
+SANGRIA_TAG = 'v0.1.1'
+BLOOD_VERSION = '0.0.21'
+BLOOD_SHA256 = '6e9ab48ee402bbec2d22ac5fcf414ab01d2fe5faec5a52c6204df1d299245f5a'  # blood-0.0.21-macos-arm64.tar.gz
 
 
 def cargo_bin():
@@ -137,8 +156,8 @@ def xpdf_dir():
 # cargador con un glob. Añadir un lector es crear su fichero: no toca líneas compartidas, así que dos PRs que
 # añaden lectores distintos ya no chocan. Campos: id, orden (posición en las tablas), nota, autor (usuario de
 # GitHub, o @cuenta de X), repo (URL o ruta en este repositorio), comando (cómo se arma la línea del adaptador:
-# estandar | tinta | churro | pdfjs | ghostscript | xpdf), emoji (tapa sus celdas) y sin_medir (nombre con el
-# que se enseña sin medirlo). Los opcionales se omiten si no aplican.
+# estandar | tinta | churro | pdfjs | ghostscript | xpdf), emoji (tapa sus celdas), sin_medir (nombre con el
+# que se enseña sin medirlo) y parientes (de qué motores hereda; ver PARENTESCOS). Los opcionales se omiten si no aplican.
 CONTRINCANTES = sorted(
     (json.load(open(f, encoding='utf-8')) for f in glob.glob(os.path.join(MEDIR, 'contrincantes', '*.json'))),
     key=lambda r: (r.get('orden', 1 << 30), r['id']))
@@ -154,6 +173,16 @@ COMANDO = {r['id']: r.get('comando', 'estandar') for r in CONTRINCANTES}
 EMOJI = {r['id']: r['emoji'] for r in CONTRINCANTES if r.get('emoji')}
 # Lectores que no se miden porque el resultado se sabe de antemano: `ronda` los salta y se enseñan con este nombre.
 SIN_MEDIR = {r['id']: r['sin_medir'] for r in CONTRINCANTES if r.get('sin_medir')}
+
+# El árbol genealógico: `parientes` es una lista de {de, tipo, que, prueba}, con el padre (el de más peso, primero), qué
+# hereda y dónde se ve. Solo lo que declara el autor o se ve en sus dependencias. No cuentan fuentes, tablas, ideas ni
+# bibliotecas de uso general.
+PARENTESCOS = ('motor', 'deriva', 'piezas')
+# Los padres que no compiten en la arena.
+ANTEPASADOS = {
+    'hayro': {'nombre': 'Hayro', 'repo': 'https://github.com/LaurenzV/hayro'},
+    'blood-pdf': {'nombre': 'pkg/pdf de Blood', 'repo': 'https://github.com/anomalyco/blood/tree/dev/pkg/pdf'},
+}
 
 
 def url_repo(lector):
@@ -178,7 +207,11 @@ def comando(lector, fichero, prefijo, paginas):
     if tipo == 'churro':
         php = php_bin()
         return [php, '-d', 'memory_limit=-1', '-d', 'opcache.enable_cli=1', '-d', 'opcache.jit=tracing',
-                '-d', 'opcache.jit_buffer_size=128M', os.path.join(ADAPT, 'churro', 'churro.php'),
+                '-d', 'opcache.jit_buffer_size=128M',
+                '-d', 'churro.compilado=' + os.path.join(BIN, 'churro'),
+                # que el JIT espere a que algo se repita de verdad: en una página ligera, estudiarla tarda más que pintarla
+                *(x for k in ('loop', 'func', 'return', 'side_exit') for x in ('-d', 'opcache.jit_hot_%s=255' % k)),
+                os.path.join(ADAPT, 'churro', 'churro.php'),
                 fichero, str(LADO), prefijo, *pags] if php else None
     if tipo == 'pdfjs':
         ok = os.path.exists(os.path.join(MEDIR, 'node_modules', 'pdfjs-dist')) and shutil.which('node')
@@ -241,11 +274,11 @@ def compilar(_args):
                                    os.path.join(ADAPT, 'mupdf.c'), os.path.join(rel, 'libmupdf.a'),
                                    os.path.join(rel, 'libmupdf-third.a'), '-lm', '-o', os.path.join(BIN, 'mupdf')]))
         fuentes = sorted(glob.glob(os.path.join(ADAPT, 'puntillista', '*.c')))
-        trabajos.append(('puntillista', ['cc', '-std=c11', '-O3', '-Wall', '-Wextra',
+        trabajos.append(('puntillista4', ['cc', '-std=c11', '-O3', '-Wall', '-Wextra',
                                          '-I', os.path.join(mupdf, 'include'), *fuentes,
                                          os.path.join(rel, 'libmupdf.a'), '-lz',
                                          os.path.join(rel, 'libmupdf-third.a'), '-lm',
-                                         '-o', os.path.join(BIN, 'puntillista')]))
+                                         '-o', os.path.join(BIN, 'puntillista4')]))
         # vibe-pdf: un proceso por baldosa de 4x4 píxeles; ver adaptadores/vibepdf/README.md.
         trabajos.append(('vibepdf', ['cc', '-O2', '-Wall', '-I', ADAPT,
                                      '-I', os.path.join(mupdf, 'include'),
@@ -298,7 +331,7 @@ def compilar(_args):
                                         '-o', os.path.join(BIN, 'onlyoffice')]))
     if shutil.which('swiftc'):
         trabajos.append(('pdfkit', ['swiftc', '-O', os.path.join(ADAPT, 'pdfkit.swift'), '-o', os.path.join(BIN, 'pdfkit')]))
-    # LaminaPDF: CMake descarga el motor de su repositorio (versión fijada en adaptadores/laminapdf) y lo compila.
+    # LeyendaPDF (antes LaminaPDF): CMake descarga el motor de su repositorio (versión fijada en adaptadores/laminapdf) y lo compila.
     # CMake del PATH o, si no hay, el binario oficial de Kitware descomprimido en lectores/cmake.
     cmake = shutil.which('cmake') or next(iter(glob.glob(os.path.join(LECT, 'cmake', '**', 'bin', 'cmake'),
                                                          recursive=True)), None)
@@ -325,6 +358,12 @@ def compilar(_args):
             cmake, '-S', os.path.join(ADAPT, 'boquitapdf'), '-B', dir_boquita, '-DCMAKE_BUILD_TYPE=Release',
             f'-DCMAKE_RUNTIME_OUTPUT_DIRECTORY={BIN}']) + ' && ' + ' '.join(shlex.quote(x) for x in [
             cmake, '--build', dir_boquita, '--parallel'])]))
+        # El Puntillista 5: KriptaPDF en una copia de compilación independiente.
+        dir_puntillista = os.path.join(LECT, 'puntillista')
+        trabajos.append(('puntillista', ['sh', '-c', ' && '.join(shlex.join(c) for c in [
+            [cmake, '-S', os.path.join(ADAPT, 'puntillista'), '-B', dir_puntillista,
+             '-DCMAKE_BUILD_TYPE=Release', f'-DCMAKE_RUNTIME_OUTPUT_DIRECTORY={BIN}'],
+            [cmake, '--build', dir_puntillista, '--parallel']])]))
         # KriptaPDF: derivado de kret-pdf-engine, con el mismo adaptador; CMake lo descarga en la etiqueta fijada.
         dir_kripta = os.path.join(LECT, 'kriptapdf')
         trabajos.append(('kriptapdf', ['sh', '-c', ' '.join(shlex.quote(x) for x in [
@@ -338,6 +377,13 @@ def compilar(_args):
             cmake, '-S', os.path.join(ADAPT, 'zigzagpdf'), '-B', dir_zz, '-DCMAKE_BUILD_TYPE=Release',
             f'-DCMAKE_RUNTIME_OUTPUT_DIRECTORY={BIN}']) + ' && ' + ' '.join(shlex.quote(x) for x in [
             cmake, '--build', dir_zz, '--parallel'])]))
+        # BloodPDF: motor propio en Blood; CMake descarga blood-pdf en el commit fijado y lo compila con
+        # Blood 0.0.19 (el del PATH o el binario oficial de GitHub, con SHA-256 fijado).
+        dir_blood = os.path.join(LECT, 'bloodpdf')
+        trabajos.append(('bloodpdf', ['sh', '-c', ' '.join(shlex.quote(x) for x in [
+            cmake, '-S', os.path.join(ADAPT, 'bloodpdf'), '-B', dir_blood, '-DCMAKE_BUILD_TYPE=Release',
+            f'-DCMAKE_RUNTIME_OUTPUT_DIRECTORY={BIN}']) + ' && ' + ' '.join(shlex.quote(x) for x in [
+            cmake, '--build', dir_blood, '--parallel'])]))
         if mupdf and os.path.exists(os.path.join(mupdf, 'build/release/libmupdf.a')):
             dir_quijote = os.path.join(LECT, 'quijote')
             trabajos.append(('quijote', ['sh', '-c', ' '.join(shlex.quote(x) for x in [
@@ -389,14 +435,6 @@ def compilar(_args):
             '--git', 'https://github.com/kudedev/centollo-pdf.git', '--rev', CENTOLLO_COMMIT,
             '--locked', '--force', '--root', dir_centollo, '--bin', 'centollo-arena', 'centollo-pdf']) + ' && ' +
             shlex.join(['cp', os.path.join(dir_centollo, 'bin', 'centollo-arena'), os.path.join(BIN, 'centollo')])]))
-        # Teseo: motor propio en Rust sin dependencias; su binario `teseo` ya es el adaptador.
-        dir_teseo = os.path.join(LECT, 'teseo')
-        trabajos.append(('teseo', ['sh', '-c', shlex.join([
-            'env', f'CARGO_HOME={os.path.join(LECT, "rust", "cargo")}',
-            f'RUSTC={os.path.join(os.path.dirname(cargo), "rustc")}', cargo, 'install',
-            '--git', 'https://github.com/aintoniodev/teseo.git', '--rev', TESEO_COMMIT,
-            '--locked', '--force', '--root', dir_teseo, '--bin', 'teseo', 'teseo']) + ' && ' +
-            shlex.join(['cp', os.path.join(dir_teseo, 'bin', 'teseo'), os.path.join(BIN, 'teseo')])]))
         # Tinta: visor minimalista en Rust sobre MuPDF; su binario trae el modo arena (`tinta --arena`),
         # así que el adaptador es él mismo.
         dir_tinta = os.path.join(LECT, 'tinta')
@@ -431,6 +469,30 @@ def compilar(_args):
             '--git', 'https://github.com/cavearr/solstice-pdf.git', '--tag', SOLSTICE_TAG,
             '--locked', '--force', '--root', dir_solstice, '--bin', 'solstice', 'solstice-pdf']) + ' && ' +
             shlex.join(['cp', os.path.join(dir_solstice, 'bin', 'solstice'), os.path.join(BIN, 'solstice')])]))
+        # H1st0ry PDF: motor propio en Rust sin dependencias; su binario `h1st0ry` ya es el adaptador.
+        dir_h1st0ry = os.path.join(LECT, 'h1st0ry')
+        trabajos.append(('h1st0ry', ['sh', '-c', shlex.join([
+            'env', f'CARGO_HOME={os.path.join(LECT, "rust", "cargo")}',
+            f'RUSTC={os.path.join(os.path.dirname(cargo), "rustc")}', cargo, 'install',
+            '--git', 'https://github.com/felipe9962/h1st0ry-pdf.git', '--tag', H1ST0RY_TAG,
+            '--locked', '--force', '--root', dir_h1st0ry, '--bin', 'h1st0ry', 'h1st0ry']) + ' && ' +
+            shlex.join(['cp', os.path.join(dir_h1st0ry, 'bin', 'h1st0ry'), os.path.join(BIN, 'h1st0ry')])]))
+        # GraimitoPDF: motor propio en Rust sin dependencias; su binario `graimito` ya es el adaptador.
+        dir_graimito = os.path.join(LECT, 'graimitopdf')
+        trabajos.append(('graimitopdf', ['sh', '-c', shlex.join([
+            'env', f'CARGO_HOME={os.path.join(LECT, "rust", "cargo")}',
+            f'RUSTC={os.path.join(os.path.dirname(cargo), "rustc")}', cargo, 'install',
+            '--git', 'https://github.com/frank-graimito/GraimitoPDF.git', '--tag', GRAIMITO_TAG,
+            '--locked', '--force', '--root', dir_graimito, '--bin', 'graimito', 'graimito']) + ' && ' +
+            shlex.join(['cp', os.path.join(dir_graimito, 'bin', 'graimito'), os.path.join(BIN, 'graimitopdf')])]))
+        # PelicanoPDF: motor en Rust derivado de H1st0ry; su binario `pelicanopdf` ya es el adaptador.
+        dir_pelicano = os.path.join(LECT, 'pelicanopdf')
+        trabajos.append(('pelicanopdf', ['sh', '-c', shlex.join([
+            'env', f'CARGO_HOME={os.path.join(LECT, "rust", "cargo")}',
+            f'RUSTC={os.path.join(os.path.dirname(cargo), "rustc")}', cargo, 'install',
+            '--git', 'https://github.com/byneur/pelicanopdf.git', '--rev', PELICANOPDF_COMMIT,
+            '--locked', '--force', '--root', dir_pelicano, '--bin', 'pelicanopdf', 'pelicanopdf']) + ' && ' +
+            shlex.join(['cp', os.path.join(dir_pelicano, 'bin', 'pelicanopdf'), os.path.join(BIN, 'pelicanopdf')])]))
         # Colibrí: motor propio en Rust sin dependencias. Se clona con git y no con `cargo install --git` porque su
         # repositorio usa SHA-256, que el git interno de Cargo no lee (hace falta git 2.29 o posterior).
         dir_colibri = os.path.join(LECT, 'colibri')
@@ -453,6 +515,38 @@ def compilar(_args):
         ['git', 'clone', '-q', '--depth', '1', '--branch', FIUUBOOM_TAG, 'https://github.com/javieratomic/fiuu-boom.git',
          dir_fiuuboom],
         ['env', f'PYTHON={sys.executable}', 'sh', os.path.join(dir_fiuuboom, 'compila.sh'), os.path.join(BIN, 'fiuuboom')]])]))
+    # Teseo: motor propio en Blood, sin dependencias; su binario ya es el adaptador. Como Sangría, se compila con el Blood
+    # oficial de su versión (SHA-256 fijado) y el clang de Xcode, con la caché en su carpeta: nada sale de lectores/.
+    dir_teseo, blood_teseo = os.path.join(LECT, 'teseo'), os.path.join(LECT, 'blood', TESEO_BLOOD)
+    tar_teseo = f'blood-{TESEO_BLOOD}-macos-arm64.tar.gz'
+    trabajos.append(('teseo', ['sh', '-ec', f'''
+        if [ ! -x {shlex.quote(blood_teseo)}/blood ]; then
+            mkdir -p {shlex.quote(blood_teseo)}/casa && cd {shlex.quote(blood_teseo)}
+            curl -fsSLO https://github.com/anomalyco/blood/releases/download/v{TESEO_BLOOD}/{tar_teseo}
+            echo "{TESEO_BLOOD_SHA256}  {tar_teseo}" | shasum -a 256 -c - >/dev/null
+            tar -xzf {tar_teseo} && rm {tar_teseo}
+        fi
+        rm -rf {shlex.quote(dir_teseo)}
+        git clone -q https://github.com/aintoniodev/teseo-blood.git {shlex.quote(dir_teseo)}/fuente
+        git -C {shlex.quote(dir_teseo)}/fuente checkout -q {TESEO_COMMIT}
+        HOME={shlex.quote(blood_teseo)}/casa BLOOD_TOOLCHAIN=local PATH={shlex.quote(blood_teseo)}:$PATH sh {shlex.quote(dir_teseo)}/fuente/teseo/build.sh {shlex.quote(dir_teseo)}/prog
+        cp {shlex.quote(dir_teseo)}/prog/teseo {shlex.quote(os.path.join(BIN, 'teseo'))}''']))
+    # Sangría: motor propio en Blood, sin dependencias; su binario ya es el adaptador. Se compila con el Blood oficial (binario
+    # de sus releases, SHA-256 fijado) dentro de lectores/blood, con su caché también ahí (HOME), y el clang de Xcode. No deja nada fuera de lectores/.
+    dir_sangria, dir_blood = os.path.join(LECT, 'sangria'), os.path.join(LECT, 'blood', BLOOD_VERSION)
+    tar_blood = f'blood-{BLOOD_VERSION}-macos-arm64.tar.gz'
+    trabajos.append(('sangria', ['sh', '-ec', f'''
+        if [ ! -x {shlex.quote(dir_blood)}/blood ]; then
+            mkdir -p {shlex.quote(dir_blood)}/casa && cd {shlex.quote(dir_blood)}
+            curl -fsSLO https://github.com/anomalyco/blood/releases/download/v{BLOOD_VERSION}/{tar_blood}
+            echo "{BLOOD_SHA256}  {tar_blood}" | shasum -a 256 -c - >/dev/null
+            tar -xzf {tar_blood} && rm {tar_blood}
+        fi
+        rm -rf {shlex.quote(dir_sangria)}
+        git clone -q --depth 1 --branch {SANGRIA_TAG} https://github.com/Nsttt/sangria.git {shlex.quote(dir_sangria)}
+        cd {shlex.quote(dir_sangria)}
+        HOME={shlex.quote(dir_blood)}/casa BLOOD_TOOLCHAIN=local {shlex.quote(dir_blood)}/blood build app.main --opt 3 -o {shlex.quote(os.path.join(BIN, 'sangria'))}
+    ''']))
     # Corchete: lector generado como Brainfuck con marcas propias y traducido a C; se clona el commit fijado, se ejecuta construir.sh
     # y se copian el host y el motor con nombres propios.
     dir_corchete = os.path.join(LECT, 'corchete')
@@ -486,6 +580,23 @@ def compilar(_args):
         ['rm', '-rf', dir_legio],
         ['git', 'clone', '-q', '--depth', '1', '--branch', LEGIO_TAG, 'https://github.com/CarlosCaoLopez/legio.git', dir_legio],
         ['cd', dir_legio], ['terceros/mupdf.sh', '.trabajo'], ['make'], ['cp', 'legio', os.path.join(BIN, 'legio')]])]))
+    # COBOL PDF: motor propio en COBOL. Se clona en la etiqueta fijada; terceros/gnucobol.sh baja GnuCOBOL 3.2 y GMP 6.3.0
+    # (SHA-256 fijados) y los compila dentro de esa carpeta. El binario lee de ella sus fuentes y tablas, así que no se mueve.
+    dir_cobolpdf = os.path.join(LECT, 'cobolpdf')
+    trabajos.append(('cobolpdf', ['sh', '-c', ' && '.join(shlex.join(c) for c in [
+        ['rm', '-rf', dir_cobolpdf],
+        ['git', 'clone', '-q', '--depth', '1', '--branch', COBOLPDF_TAG, 'https://github.com/ddmr2811/cobol-pdf.git', dir_cobolpdf],
+        ['cd', dir_cobolpdf], ['terceros/gnucobol.sh'], ['./compilar.sh'],
+        ['cp', 'build/cobolpdf', os.path.join(BIN, 'cobolpdf')]])]))
+    # lectorJavaPhpero: motor propio, mitad PHP y mitad Java, sin dependencias. Su compilar.sh compila la parte Java con el JDK del PATH
+    # (o el de JAVA_HOME) y deja en BIN el lanzador del adaptador, con las rutas de PHP y de Java.
+    trabajos.append(('lectorjavaphpero', ['env', f'LECTORJAVAPHPERO_PHP={php_bin() or "php"}', 'sh', os.path.join(ADAPT, 'lectorjavaphpero', 'compilar.sh'),
+                                 os.path.join(BIN, 'lectorjavaphpero')]))
+    # Churro: su motor nativo lo compila él mismo, con su compilador en PHP, una vez en cada máquina. Sin este paso funciona
+    # igual, pero lo vuelve a compilar cada vez que arranca.
+    if php_bin():
+        trabajos.append(('churro', [php_bin(), '-d', 'memory_limit=-1', '-d', 'churro.compilado=' + os.path.join(BIN, 'churro'),
+                                    os.path.join(ADAPT, 'churro', 'churro.php'), '--instalar']))
     for nombre, cmd in trabajos:
         r = subprocess.run(cmd, capture_output=True, text=True)
         print(f'{nombre}: {"ok" if r.returncode == 0 else "ERROR"}')
@@ -527,17 +638,73 @@ def maquina():
 CARGA_ALTA = 0.8  # carga media por núcleo a partir de la cual se avisa: con el Mac ocupado, los tiempos no valen
 
 
+OCUPADO_ALTO = 25   # % de los núcleos rápidos en uso a partir del cual se espera antes de una prueba con reloj
+
+
+def ocupacion(segundos=0.4):
+    """Qué parte de los núcleos rápidos está en uso (de 0 a 100), o None si no se sabe (fuera de macOS). La carga media no
+    sirve para esto: cuenta también lo que va con prioridad de fondo (el análisis de Fotos, con el Mac enchufado y sin
+    nadie delante), que macOS deja en los núcleos lentos y no estorba a los lectores."""
+    if sys.platform != 'darwin':
+        return None
+    lib = ctypes.CDLL(None)
+    lib.mach_host_self.restype = ctypes.c_uint
+
+    def tics():
+        n, cuantos, p = ctypes.c_uint(), ctypes.c_uint(), ctypes.POINTER(ctypes.c_uint)()
+        if lib.host_processor_info(lib.mach_host_self(), 2, ctypes.byref(n), ctypes.byref(p), ctypes.byref(cuantos)):  # PROCESSOR_CPU_LOAD_INFO
+            return None
+        v = [p[k * 4:k * 4 + 4] for k in range(n.value)]            # usuario, sistema, libre, nice
+        lib.vm_deallocate(ctypes.c_uint.in_dll(lib, 'mach_task_self_').value, ctypes.cast(p, ctypes.c_void_p), ctypes.c_size_t(cuantos.value * 4))
+        return v
+
+    a = tics()
+    time.sleep(segundos)
+    b = tics()
+    if not a or not b:
+        return None
+    usos = sorted(1 - (y[2] - x[2]) / max(1, sum(y) - sum(x)) for x, y in zip(a, b))
+    r = subprocess.run(['sysctl', '-n', 'hw.perflevel0.logicalcpu'], capture_output=True, text=True).stdout.strip()
+    rapidos = int(r) if r.isdigit() else len(usos)                  # los de fondo llenan los lentos: quedan al final
+    return round(100 * sum(usos[:rapidos]) / rapidos)
+
+
+def esperar_libre(minutos=5):
+    """Antes de cada prueba con reloj: espera a que los núcleos rápidos estén libres, y devuelve cuánto estaban en uso al
+    empezar. Si no se libran en ese rato, avisa y sigue: queda apuntado en el resultado (`ocupado`)."""
+    fin, aviso = time.time() + minutos * 60, False
+    while True:
+        o = ocupacion()
+        if o is None or o <= OCUPADO_ALTO:
+            return o
+        if time.time() > fin:
+            print(f'OJO: la máquina sigue ocupada (el {o} % de los núcleos rápidos): este tiempo no va a valer', file=sys.stderr, flush=True)
+            return o
+        if not aviso:
+            print(f'  (esperando: el {o} % de los núcleos rápidos está en uso)', file=sys.stderr, flush=True)
+            aviso = True
+        time.sleep(3)
+
+
 def contexto(cmd=None):
     """Lo que hay que saber de cada medición para fiarse de ella después: la carga de la máquina justo antes de medir
     (media de un minuto; incluye lo que acabe de calcular la propia arena) y la huella del binario medido."""
     carga = round(os.getloadavg()[0], 1)
     c = {'carga': carga}
     exe = next((a for a in cmd or [] if a.startswith(LECT + os.sep) and os.path.isfile(a)), None)
-    if exe:
-        clave = (exe, os.path.getmtime(exe))
+    guiones = [f for a in cmd or [] if a.startswith(ADAPT + os.sep) for f in _guiones(a)]
+    if exe or guiones:
+        clave = tuple((f, os.path.getmtime(f)) for f in ([exe] if exe else []) + guiones)
         if clave not in _HUELLAS:
-            with open(exe, 'rb') as f:
-                _HUELLAS[clave] = hashlib.file_digest(f, 'sha256').hexdigest()[:12]
+            # en los de bin-asan, las de los símbolos de depuración
+            if exe and exe.startswith(BIN + os.sep) and (perdidas := rutas_perdidas(exe)):
+                raise SystemExit(f'{os.path.relpath(exe, RAIZ)} busca ficheros en {perdidas[0]}, que ya no existe: se compiló '
+                                 f'en una copia que se borró. Hay que recompilarlo aquí (python3 medir/arena.py compilar)')
+            h = hashlib.sha256()
+            for ruta, _ in clave:
+                with open(ruta, 'rb') as f:
+                    h.update(f.read() if len(clave) == 1 else hashlib.file_digest(f, 'sha256').digest())
+            _HUELLAS[clave] = h.hexdigest()[:12]
         c['binario'] = _HUELLAS[clave]
     return c
 
@@ -545,10 +712,92 @@ def contexto(cmd=None):
 _HUELLAS = {}
 
 
+def _guiones(ruta):
+    """Lo que ejecuta un lector que es un guion: el fichero o, si tiene carpeta propia en adaptadores/, todos los de esa carpeta.
+    Sin esto, la huella de Churro era la de PHP, y dos versiones suyas parecían la misma."""
+    d = os.path.dirname(ruta)
+    if d == ADAPT:
+        return [ruta]
+    return sorted(os.path.join(c, f) for c, _, fs in os.walk(d) for f in fs if not f.startswith('.') and os.path.basename(c) != 'compilado')
+
+
+def rutas_perdidas(exe):
+    """Las carpetas de esta máquina que el programa lleva escritas dentro y ya no existen. Parrocha, compilado en la copia
+    de su PR, buscaba allí las fuentes: al borrarla perdió 59 PDFs reales sin dar ningún error (25-12-2026). Las rutas de
+    ficheros de código, que solo sirven para los mensajes de error, no cuentan."""
+    with open(exe, 'rb') as f:
+        rutas = set(re.findall(rb'(?:/private)?/tmp/[\w./+@-]+|' + re.escape(RAIZ.encode()) + rb'/[\w./+@-]+', f.read()))
+    rutas = {r.decode().rstrip('/') for r in rutas}
+    return sorted(r for r in rutas if '.' not in os.path.basename(r) and not re.search(r'\.\w{1,4}/', r)
+                  and r.count('/') > 3 and not os.path.exists(r))
+
+
+def huella(ruta):
+    with open(ruta, 'rb') as f:
+        return hashlib.file_digest(f, 'sha256').hexdigest()[:16]
+
+
+def carpeta_nueva(lector, semilla, binario):
+    """Una carpeta vacía para los dibujos de una medición de un lector, que nadie más usa: ni otro lector, ni otra versión,
+    ni otra medición del mismo. Devuelve el nombre que se apunta en el resultado; la ruta la da `ruta_medicion`."""
+    suya = os.path.join(MEDICIONES, lector)
+    os.makedirs(suya, exist_ok=True)
+    ahora = datetime.datetime.now().strftime('%Y%m%d-%H%M%S')
+    return os.path.basename(tempfile.mkdtemp(prefix=f'{ahora}-{semilla}-{binario or "sin_huella"}-', dir=suya))
+
+
+def ruta_medicion(lector, carpeta):
+    return os.path.join(MEDICIONES, lector, carpeta)
+
+
+def carpeta_temporal(lector):
+    """Para lo que no se guarda (los demás arneses): una carpeta por ejecución, que se borra sola al salir del `with`."""
+    return tempfile.TemporaryDirectory(prefix=f'arena_{lector}_', ignore_cleanup_errors=True)
+
+
+def guardado(r, fichero, suya):
+    """La ruta de `fichero` en la carpeta de la medición `r`, si es el que dejó ella (`suya`, su huella). Si no está o es
+    otro, se para: antes de esto, la web enseñaba lo último que hubiera dibujado el lector, fuera de la versión y de la
+    semilla que fuera."""
+    ruta = os.path.join(ruta_medicion(r['lector'], r['carpeta']), fichero)
+    if not os.path.exists(ruta):
+        raise SystemExit(f'falta {os.path.relpath(ruta, RAIZ)}, del resultado de {r["lector"]} del {r["fecha"]}: hay que '
+                         f'volver a medirlo')
+    if huella(ruta) != suya:
+        raise SystemExit(f'{os.path.relpath(ruta, RAIZ)} no es el dibujo del resultado de {r["lector"]} del {r["fecha"]}: '
+                         f'hay que volver a medirlo')
+    return ruta
+
+
+def dibujo(r, n):
+    """La ruta del dibujo de la página n que dejó la medición `r`, o None si no dejó ninguno."""
+    if 'carpeta' not in r:
+        raise SystemExit(f'el resultado de {r["lector"]} en {r["pdf"]} del {r["fecha"]} no dice en qué carpeta están sus '
+                         f'dibujos: hay que volver a medirlo')
+    suya = r['dibujos'].get(str(n))
+    return guardado(r, f'{r["pdf"]}_p{n}.ppm', suya) if suya else None
+
+
+def sin_proteger():
+    """Las carpetas de trabajo que Spotlight indexaría. macOS solo se salta las que acaban en `.noindex`, así que cada una
+    tiene que ser un enlace a otra con ese nombre."""
+    if sys.platform != 'darwin':
+        return []
+    carpetas = [os.path.join(RAIZ, d) for d in ('out', 'lectores', 'lectores-asan')] + [os.path.join(MEDIR, 'node_modules')]
+    return [os.path.relpath(c, RAIZ) for c in carpetas if os.path.isdir(c) and not os.path.realpath(c).endswith('.noindex')]
+
+
 def avisar_carga():
-    """Antes de empezar a medir: avisa si la máquina ya está ocupada con otra cosa."""
-    carga = os.getloadavg()[0]
-    if carga > CARGA_ALTA * os.cpu_count():
+    """Antes de empezar a medir: avisa si la máquina ya está ocupada con otra cosa, o si lo va a estar por Spotlight."""
+    for c in sin_proteger():
+        print(f'OJO: Spotlight indexa {c}/ y puede cargar la máquina mientras se mide. Para que no la toque: '
+              f'mv {c} {c}.noindex && ln -s {os.path.basename(c)}.noindex {c}', file=sys.stderr, flush=True)
+    carga, ocupado = os.getloadavg()[0], ocupacion(1)
+    if ocupado is not None:
+        if ocupado > OCUPADO_ALTO:
+            print(f'OJO: la máquina está ocupada (el {ocupado} % de los núcleos rápidos). Las pruebas con reloj esperarán a '
+                  f'que se libre: mejor cerrar lo que esté calculando.', file=sys.stderr, flush=True)
+    elif carga > CARGA_ALTA * os.cpu_count():
         print(f'OJO: la máquina está cargada (media de {carga:.1f} con {os.cpu_count()} núcleos): los tiempos no van a '
               f'valer. Cerrar lo que esté calculando y volver a empezar.', file=sys.stderr, flush=True)
 
@@ -592,7 +841,7 @@ def semilla_de_ruta(ruta):
     return semilla
 
 
-def juzgar(ruta, pdf, semilla):
+def juzgar(ruta, pdf, semilla, pagina=1):
     """Lo que se sabe del dibujo sin compararlo con la respuesta: si es de un solo color ('uniforme') o si suspende el
     testigo del monstruo ('testigo': el motivo). Un paso que dice haber terminado y no deja un dibujo legible, o lo
     deja a otro tamaño, tampoco vale; un píxel de más o de menos, sí (hay quien redondea hacia arriba), y se quita o se
@@ -603,32 +852,45 @@ def juzgar(ruta, pdf, semilla):
         return {'testigo': 'Dice que termina, pero no deja ningún dibujo'}
     if not img.size:
         return {'testigo': 'Dice que termina, pero no deja ningún dibujo'}
-    if (img == img[0, 0]).all():
-        return {'uniforme': True}
     h, w = img.shape[:2]
+    # con las figuras sueltas dibujadas, la página de un solo color se mira fuera de ellas
+    con = h == w and _con_figuras(semilla, pdf)
+    fuera = img[~_cubierto(semilla, pdf, h)] if con else img.reshape(-1, 3)
+    if (fuera == np.median(fuera, 0)).all(1).mean() >= (LISA if con else 1):
+        return {'uniforme': True}
     if abs(max(h, w) - LADO) > 1:
         return {'testigo': f'No dibuja la página al tamaño pedido ({w} × {h} px, con {LADO} de lado mayor)'}
-    if pdf not in TESTIGOS:
-        return {}
-    if abs(min(h, w) - LADO) > 1:  # todos los monstruos con testigo son cuadrados
-        return {'testigo': f'No dibuja la página al tamaño pedido ({w} × {h} px, con {LADO} de lado mayor)'}
-    if (h, w) != (LADO, LADO):
-        img = np.pad(img, ((0, max(0, LADO - h)), (0, max(0, LADO - w)), (0, 0)), mode='edge')[:LADO, :LADO]
-    motivo = TESTIGOS[pdf](img, semilla)
+    motivo = None
+    if pdf in TESTIGOS:
+        if abs(min(h, w) - LADO) > 1:  # todos los monstruos con testigo son cuadrados
+            return {'testigo': f'No dibuja la página al tamaño pedido ({w} × {h} px, con {LADO} de lado mayor)'}
+        if (h, w) != (LADO, LADO):
+            img = np.pad(img, ((0, max(0, LADO - h)), (0, max(0, LADO - w)), (0, 0)), mode='edge')[:LADO, :LADO]
+        motivo = TESTIGOS[pdf](img, semilla)
+    motivo = motivo or testigo_sueltas(img, pdf, semilla, pagina)
     return {'testigo': motivo} if motivo else {}
 
 
-def sesion(lector, pdf, nombre, paginas, limite):
+# Lo que algún lector deja en la carpeta temporal del usuario para el proceso siguiente: kret guarda ahí sus programas de la GPU
+# ya compilados. Se borra antes de cada sesión, que tiene que valer como la primera.
+RESTOS = ['bp_metal_int_v*.metallib']
+
+
+def borrar_restos():
+    for patron in RESTOS:
+        for ruta in glob.glob(os.path.join(tempfile.gettempdir(), patron)):
+            os.remove(ruta)
+
+
+def sesion(lector, pdf, nombre, paginas, limite, carpeta):
     fichero = os.path.join(PDFS_DIR, f'singularidad_{pdf}.pdf')
     semilla = semilla_de(pdf)
-    prefijo = os.path.join(IMAGENES, f'{lector}_{pdf}')
+    prefijo = os.path.join(ruta_medicion(lector, carpeta), pdf)
     cmd = comando(lector, fichero, prefijo, paginas)
     if cmd is None:
         return None
-    for p in paginas:  # que no quede una imagen de una medición anterior
-        if os.path.exists(f'{prefijo}_p{p}.ppm'):
-            os.remove(f'{prefijo}_p{p}.ppm')
-    ctx = contexto(cmd)
+    ctx = contexto(cmd) | {'ocupado': esperar_libre()}
+    borrar_restos()
     log = f'{prefijo}_{nombre}.log'
     with open(log, 'w') as ferr:
         proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=ferr, cwd=MEDIR, start_new_session=True)
@@ -698,7 +960,10 @@ def sesion(lector, pdf, nombre, paginas, limite):
         if 'error' in p:
             p['error'] = limpiar(p['error'])
         if p.get('paso') == 'pagina' and 's' in p:
-            p.update(juzgar(f'{prefijo}_p{p.get("n")}.ppm', pdf, semilla))
+            p.update(juzgar(f'{prefijo}_p{p.get("n")}.ppm', pdf, semilla, p.get('n')))
+    dibujos = {str(n): huella(f'{prefijo}_p{n}.ppm') for n in paginas if os.path.exists(f'{prefijo}_p{n}.ppm')}
+    if semilla_de(pdf) != semilla:
+        raise SystemExit(f'{os.path.relpath(fichero, RAIZ)} ha cambiado de semilla mientras se medía a {lector}')
     codigo = proc.returncode
     if sin_memoria.is_set():
         estado = 'memoria'
@@ -710,31 +975,37 @@ def sesion(lector, pdf, nombre, paginas, limite):
         estado = 'ok'
     return {
         'fecha': datetime.datetime.now().isoformat(timespec='seconds'),
-        'maquina': maquina(), 'semilla': semilla_de(pdf), 'lector': lector, 'pdf': pdf, 'sesion': nombre, 'paginas': paginas,
+        'maquina': maquina(), 'semilla': semilla, 'lector': lector, 'pdf': pdf, 'sesion': nombre, 'paginas': paginas,
         'lado': LADO, 'peso_pdf': os.path.getsize(fichero), 'limite': limite, 'estado': estado, 'codigo': codigo,
         'senal': signal.Signals(-codigo).name if codigo < 0 and estado == 'error' else None,
         'real': round(real, 3), 'cpu': round(uso.ru_utime + uso.ru_stime, 3),
         'rss_mb': round(uso.ru_maxrss / 2**20, 1),  # en macOS, ru_maxrss va en bytes
-        'motor': {k: v for k, v in motor.items() if k != 'paso'}, 'pasos': pasos, 'stderr': stderr, **ctx,
+        'motor': {k: v for k, v in motor.items() if k != 'paso'}, 'pasos': pasos, 'stderr': stderr,
+        'carpeta': carpeta, 'dibujos': dibujos, **ctx,
     }
 
 
 def medir(args):
     global LADO
-    os.makedirs(IMAGENES, exist_ok=True)
     semillas = {semilla_de(pdf) for pdf in args.pdfs}
     if None in semillas or len(semillas) > 1:
         raise SystemExit('los PDFs tienen que salir todos de la misma semilla: python3 generar.py todos')
-    LADO = _generar().lado_ronda(next(iter(semillas)))  # 992 o 1008 (1000 en las rondas de antes)
+    semilla = next(iter(semillas))
+    LADO = _generar().lado_ronda(semilla)  # 992 o 1008 (1000 en las rondas de antes)
     avisar_carga()
     for lector in args.lectores:
+        cmd = comando(lector, 'x.pdf', 'x', [1])
+        if cmd is None:
+            print(f'{lector}: no disponible (python3 medir/arena.py compilar)', file=sys.stderr)
+            continue
+        binario = contexto(cmd).get('binario')
+        carpeta = carpeta_nueva(lector, semilla, binario)
         for pdf, nombre, paginas in SESIONES:
             if pdf not in args.pdfs or (args.sesiones and nombre not in args.sesiones):
                 continue
-            r = sesion(lector, pdf, nombre, paginas, args.limite)
-            if r is None:
-                print(f'{lector}: no disponible (python3 medir/arena.py compilar)', file=sys.stderr)
-                break
+            r = sesion(lector, pdf, nombre, paginas, args.limite, carpeta)
+            if (r['semilla'], r.get('binario')) != (semilla, binario):
+                raise SystemExit(f'{lector}: el programa o los PDFs han cambiado a mitad de la medición; {pdf} no se apunta')
             with open(RESULTADOS, 'a') as f:
                 f.write(json.dumps(r, ensure_ascii=False) + '\n')
             pasos = ' '.join(f'{p["paso"]}{p.get("n", "")}=' + (f'{p["s"]:.2f}s' if 's' in p else 'ERROR')
@@ -814,7 +1085,9 @@ MONSTRUOS = {
               'los saca. En una tercera esquina, un cuadro de agujas como las del ovillo que se solapan un poco: tiene '
               'que salir macizo, y el modelo de cobertura al azar lo deja claro. '
               'Y una de cada ocho agujas está escrita seis veces, como las líneas repetidas de tantos planos: pintar lo '
-              'mismo dos veces es pintarlo una, y quien suma áreas se pasa de oscuro.',
+              'mismo dos veces es pintarlo una, y quien suma áreas se pasa de oscuro. '
+              'Desde el 24-12-2026, en el mismo path van también 24 figuras inventadas en cada ronda (polígonos, '
+              'estrellas, anillos, engranajes, manchas de curvas, letras): quien solo sepa dibujar triángulos las pierde.',
     'cebolla': '100.000 recortes seguidos, sin `q` ni `Q` entre ellos: el recorte es la intersección de '
                'todos los anteriores. Después de cada uno se pinta la página entera de otro color, que solo cae en lo '
                'que queda. Quien guarde una máscara por recorte necesita terabytes; quien los vuelva a intersecar todos '
@@ -859,9 +1132,9 @@ TEXTO_LECTORES = """\
 - **pdf.js, PDFKit y Poppler**: pdf.js es el paquete oficial de npm en Node, con el lienzo de @napi-rs/canvas (Skia); no se mide en un navegador. PDFKit es el de macOS, el motor de Vista Previa. Poppler se usa con su librería poppler-cpp.
 - **SumatraPDF**: solo existe para Windows. Se mide su motor, la copia modificada de MuPDF de su repositorio, compilada en macOS y con los mismos pasos que da la aplicación al abrir (medidas de todas las páginas e índice) y al dibujar (extraer antes el texto y los enlaces). No incluye su ventana, su caché ni las fuentes de Windows.
 - **Sioyek**: su versión publicada (2.0.0) usa MuPDF 1.20.0. Se mide con los pasos que da la aplicación al abrir (la página central, el índice) y, a la vez que dibuja, con sus hilos de fondo, que reabren el documento para medir todas las páginas y extraer todo el texto, y calculan el MD5 del fichero.
-- **[El Puntillista](medir/adaptadores/puntillista/README.md)**: no es un visor de uso general. Reconoce las construcciones concretas de estos PDFs, tal como los escribía `generar.py` antes de la semilla, y las dibuja con algoritmos propios; el resto se lo deja a MuPDF. Con los PDFs de semilla no reconoce ninguna y todo lo dibuja MuPDF.
-- **[LaminaPDF](https://github.com/SecureCMD/laminapdf)**, **[kret-pdf-engine](https://github.com/no0bie/kret-pdf-engine)** y **[BoquitaPDF](https://github.com/AlekJulM/BoquitaPDF)**: motores propios (kret-pdf-engine y BoquitaPDF en C11 desde cero, sin MuPDF ni PDFium) que CMake descarga y compila desde su repositorio, en la versión fijada en su adaptador. Todos dibujan con todos los núcleos.
-- **[KriptaPDF](https://github.com/Kripta-Studios/KriptaPDF)** (de Kripta Studios; en X `@JinskuKripta`): motor en C11 (AGPL-3.0), **obra derivada de [kret-pdf-engine](https://github.com/no0bie/kret-pdf-engine), de no0bie**: parte de su v0.1.0, adapta piezas de su etiqueta `arena-5f0974a` y conserva su API y su adaptador. Adapta también, con su licencia MIT, el Deflate continuo de la imagen gigante de [Quijote 2](https://github.com/DVerdeV/quijote) v2.0.0 (de DVerdeV), y reimplementa otras ideas de Quijote 2 y de BoquitaPDF; todo acreditado en su `NOTICE`. Lo propio: lista de dibujo por franjas, lector de fuentes incrustadas (TrueType, CFF, Type 1, Type0/CID, sin FreeType), Type3, CCITT, mallas 4/6/7, máscaras, contenido opcional y capas de rendimiento detrás de macros `KRIPTA_*`. Trae libdeflate 1.24 (MIT). Descifra documentos protegidos, lee JBIG2 y JPEG 2000 con código propio y, en macOS, reparte las cadenas largas de rondas modulares de las funciones tipo 4 entre la CPU y la GPU (Metal), con el mismo dibujo. CMake lo descarga y compila desde su repositorio, en la etiqueta fijada (`The_Fellowship_of_the_Ring`, commit `8a7b71b`). Dibuja con todos los núcleos.
+- **[El Puntillista](medir/adaptadores/puntillista/README.md)** (de felipebasurto): desde la versión 5, derivado de [KriptaPDF](https://github.com/Kripta-Studios/KriptaPDF) y de [kret-pdf-engine](https://github.com/no0bie/kret-pdf-engine) (C11, AGPL-3.0-only). Integra los rellenos densos de intervalos por lotes de cuatro subfilas, hasta 24 × 2048 muestras por píxel. Conserva en memoria las dos últimas páginas pequeñas de la sesión.
+- **[LeyendaPDF](https://github.com/SecureCMD/laminapdf)** (antes LaminaPDF), **[kret-pdf-engine](https://github.com/no0bie/kret-pdf-engine)** y **[BoquitaPDF](https://github.com/AlekJulM/BoquitaPDF)**: motores propios (kret-pdf-engine y BoquitaPDF en C11 desde cero, sin MuPDF ni PDFium) que CMake descarga y compila desde su repositorio, en la versión fijada en su adaptador. Todos dibujan con todos los núcleos.
+- **[KriptaPDF](https://github.com/Kripta-Studios/KriptaPDF)** (de Kripta Studios; en X `@JinskuKripta`): motor en C11 (AGPL-3.0), **obra derivada de [kret-pdf-engine](https://github.com/no0bie/kret-pdf-engine), de no0bie**: parte de su v0.1.0, adapta piezas de su etiqueta `arena-5f0974a` y conserva su API y su adaptador. Adapta también, con su licencia MIT, el Deflate continuo de la imagen gigante de [Quijote 2](https://github.com/DVerdeV/quijote) v2.0.0 (de DVerdeV), y reimplementa ideas de Quijote 2, BoquitaPDF y otros lectores; todo acreditado en su `NOTICE`. Lo propio: lista de dibujo por franjas, lector de fuentes incrustadas (TrueType, CFF, Type 1, Type0/CID, sin FreeType), Type3, CCITT, mallas 4/6/7, máscaras, contenido opcional y capas de rendimiento detrás de macros `KRIPTA_*`. Trae libdeflate 1.24 (MIT). Descifra documentos protegidos, lee JBIG2 y JPEG 2000 con código propio y, en macOS, reparte las cadenas largas de rondas modulares de las funciones tipo 4 entre la CPU y la GPU (Metal), con el mismo dibujo. En «The Two Towers», el borde lleva el área que cubre en cada píxel también en las figuras sueltas de un trazado muy denso, en lo que se pinta dentro de un recorte curvo, en los remates de los trazos, en los sombreados recortados y en la caja de los formularios; DeviceCMYK usa el color de las tintas de imprenta, y lee CMap predefinidos, perfiles ICC de matriz y JPEG, JPEG 2000 y CCITT poco comunes. CMake lo descarga y compila desde su repositorio, en la etiqueta fijada (`The_Two_Towers_53b5cea`, commit `53b5cea`). Dibuja con todos los núcleos.
 - **[Quijote](https://github.com/DVerdeV/quijote)**: motor propio sobre MuPDF 1.28.7, que CMake descarga y compila desde su repositorio, en la versión fijada en su adaptador. Dibuja con motores propios lo que a un rasterizador corriente le cuesta minutos (geometría más fina que un píxel, patrones anidados, funciones larguísimas, imágenes y mallas enormes) y deja el resto a MuPDF. Reparte el trabajo entre todos los núcleos.
 - **[Churro](medir/adaptadores/churro/README.md)**: PHP sin librerías de dibujo (solo el zlib de PHP), con analizador, rasterizador e intérprete propios. Lo pesado lo compila él mismo a ARM64, con un compilador escrito en PHP, y lo ejecuta en un proceso aparte. Se mide con PHP 8.6.0 compilado desde su código fuente, con el JIT activado, y reparte los sombreados caros entre los núcleos con procesos (`pcntl_fork`).
 - **[Anacleto](medir/adaptadores/anacleto/README.md)**: motor propio en C11 desde cero, sin MuPDF, sin PDFium y sin dependencias externas: analizador, intérprete, descompresor Inflate paralelo, rasterizador, sombreados, transparencia y pool de hilos propios; se compila con `cc -std=c11 -O3 -pthread` desde su código fuente.
@@ -870,21 +1143,28 @@ TEXTO_LECTORES = """\
 - **[Darkline](https://github.com/anomalyco/darkline)**: lector en Rust de Anomaly, de código abierto (MIT o Apache-2.0). Se mide su motor, el crate `reader-core` (hayro, de Linebender, con sus parches, dibujando en CPU con vello_cpu), compilado desde su repositorio en el commit fijado en `medir/arena.py` y con el adaptador como ejemplo del crate. Dibuja cada página entera como su orden `darkline render`, con los hilos del rasterizador (8 como mucho) y unos pocos más para descomprimir los flujos grandes. Su motor deja de dibujar una página cuando pasa de su presupuesto de seguridad.
 - **[ONLYOFFICE](https://github.com/ONLYOFFICE/core)**: su motor de PDF (`PdfFile`, que lee el PDF con un Xpdf modificado y dibuja con su propio rasterizador, sobre AGG), el de las aplicaciones de escritorio y, compilado a WebAssembly, el del visor de ONLYOFFICE Docs. Se usan las librerías oficiales de ONLYOFFICE Desktop Editors 10.0.0 para Mac, con las cabeceras de su repositorio en la misma compilación. Dibuja cada página entera como su visor (`ConvertToPixels`); las fuentes del sistema se cargan antes de abrir el documento.
 - **[Galgo](https://github.com/s-counago/galgo)**: motor propio en Rust, sin MuPDF ni PDFium y sin dependencias, que Cargo descarga y compila desde su repositorio, en la versión fijada en `medir/arena.py`. Descomprime cada flujo Deflate con todos los núcleos a la vez y dibuja por área cubierta, también con todos los núcleos.
-- **[Centollo PDF](https://github.com/kudedev/centollo-pdf)** 1.4.1 es un motor en Rust (Apache-2.0) con analizador, intérprete y rasterizador propios. En la arena se mide con el perfil predeterminado de CPU, con hasta 32 hilos. Dibuja por franjas, evalúa con SIMD las funciones de tipo 4 compatibles y reduce las imágenes RGB grandes mientras las descomprime. Usa scan-inflate (Apache-2.0) y zlib-rs (Zlib) para Flate, códecs de Hayro (MIT o Apache-2.0) para CCITT, JBIG2 y JPEG 2000, y Chrom Serif (BSD de tres cláusulas) para sustituir Times-Roman cuando no está incrustada. Cargo compila su adaptador `centollo-arena` desde el commit fijado en `medir/arena.py`.
+- **[Centollo PDF](https://github.com/kudedev/centollo-pdf)** 1.7.0 es un motor en Rust (Apache-2.0) con analizador, intérprete y rasterizador propios. La arena usa el perfil predeterminado de CPU, con hasta 32 hilos. Reparte el dibujo de textos, trazos, imágenes y recortes por franjas. Al ampliar la página reutiliza muestras de imágenes y máscaras entre subfilas y evita copias de superficies completas. Conserva los intervalos largos de Unicode de las fuentes incrustadas y consulta el perfil de impresión al sobreimprimir negro en PDF/X. Evalúa con SIMD las funciones de tipo 4 compatibles y reduce imágenes grandes durante la descompresión. Limita la recuperación de flujos sin cerrar en documentos dañados. Usa scan-inflate (Apache-2.0) y zlib-rs (Zlib) para Flate, brotli-decompressor (BSD-3-Clause o MIT) para Brotli y códecs de Hayro (MIT o Apache-2.0) para CCITT, JBIG2 y JPEG 2000. Las fuentes Chrom Serif, Chrom Symbol y Chrom Dingbats (BSD-3-Clause) sustituyen a Times-Roman, Symbol y ZapfDingbats cuando no están incrustadas. Cargo compila su adaptador `centollo-arena` desde el commit fijado en `medir/arena.py`.
 - **[Tinta](https://github.com/ivanheral/tinta)**: visor minimalista en Rust + egui, un solo ejecutable estático. Desde la v0.3.0 trae un motor propio (el crate `tinta-engine`, un rasterizador de cobertura en Rust puro) además de MuPDF: el motor dibuja primero y ya resuelve sombreados (hasta la malla type-5), imágenes, mezclas, transparencia y XObjects; lo que no sabe pintar (texto, imágenes en línea, filtros exóticos) recae en MuPDF, y en documentos de más de 10.000 páginas va solo el motor, porque el recorrido recursivo de páginas de MuPDF se desborda. Desde la v0.3.1 su motor dibuja en paralelo por bandas de filas. Cargo lo descarga y compila desde su repositorio, en la versión fijada en `medir/arena.py`; su binario trae el modo arena integrado (`tinta --arena`), sin adaptador aparte.
-- **[Teseo](https://github.com/aintoniodev/teseo)** (de [@aintonio_dev](https://x.com/aintonio_dev)): motor propio en Rust (MIT), sin MuPDF ni PDFium y sin dependencias, que Cargo descarga y compila desde su repositorio, en el commit fijado en `medir/arena.py`; su binario `teseo` ya es el adaptador. Dibuja con todos los núcleos y, en macOS, reparte las rondas modulares de las funciones tipo 4 entre la CPU y la GPU (Metal, el del sistema); sin GPU, todo en la CPU, con el mismo dibujo.
+- **[Teseo](https://github.com/aintoniodev/teseo-blood)** (de [@aintonio_dev](https://x.com/aintonio_dev)): motor propio en [Blood](https://blood-lang.org/), código público (licencia MITNC-1.0: los permisos de la MIT para todos menos Anthropic y sus filiales), sin MuPDF ni PDFium y sin dependencias, que se compila desde su repositorio con el Blood oficial (binario comprobado por SHA-256), en el commit fijado en `medir/arena.py`; su binario `teseo` ya es el adaptador. Dibuja con todos los núcleos y, en macOS, reparte las rondas modulares de las funciones tipo 4 entre la CPU y la GPU (Metal, el del sistema); sin GPU, todo en la CPU, con el mismo dibujo.
 - **[goPDF](https://github.com/antooro/goPDF)**: motor propio en Go puro, sin cgo, sin MuPDF ni PDFium, con su propio analizador, Deflate y rasterizador por área cubierta (la única dependencia es `golang.org/x/image`, de los autores de Go, para leer fuentes). Se clona en la etiqueta fijada en `medir/arena.py` y se compila con `go build`; su orden `gopdf` ya es el adaptador. Descomprime los flujos Deflate grandes con todos los núcleos, dibuja por franjas con todos los núcleos y compila a código ARM64 las funciones PostScript (tipo 4) que se evalúan por píxel.
 - **[ZigZagPdf](https://github.com/Somaliadreams/ZigZagPdf)** (AGPL-3.0): motor propio en Zig 0.15.2, escrito desde la especificación, sin MuPDF ni PDFium y sin dependencias: analizador, Deflate (en paralelo para flujos enormes), intérprete, rasterizador por área, fuentes, imágenes, sombreados y transparencia. CMake lo descarga de su repositorio en la etiqueta fijada en su [adaptador](medir/adaptadores/zigzagpdf/README.md) y lo compila con Zig 0.15.2 (el del sistema o el binario oficial de ziglang.org, con su SHA-256 fijado). Dibuja con todos los núcleos. Compila las funciones PostScript (tipo 4) a un núcleo vectorial y, con un JIT propio, a código ARM64 (NEON); las cadenas modulares `(x, y) -> (y, (x + a·y² + c·y + k) mod d)` (`a` 0 o 1) las reconoce por su forma algebraica y las evalúa con aritmética entera, comprobada al compilar (si no cuadra, usa el núcleo general).
-- **[reader-core](https://github.com/caviri/reader-core)** ([demo web](https://caviri.github.io/reader-core/)): motor en Rust puro (AGPL-3.0, `#![forbid(unsafe_code)]`) sobre Hayro y Vello CPU multihilo, sin MuPDF ni PDFium. Cargo lo descarga y compila desde su repositorio en la etiqueta fijada en `medir/arena.py`; su binario `reader-core` ya es el adaptador. Descomprime flujos e imágenes Flate grandes por franjas y evalúa patrones recursivos y sombreados con todos los núcleos.
+- **[reader-core](https://github.com/caviri/reader-core)** ([demo web](https://caviri.github.io/reader-core/)): motor en Rust puro (AGPL-3.0, `#![forbid(unsafe_code)]`) sobre Hayro y Vello CPU multihilo, sin MuPDF ni PDFium. Cargo lo descarga y compila desde su repositorio en la etiqueta fijada en `medir/arena.py`; su binario `reader-core` ya es el adaptador. Descomprime flujos e imágenes Flate grandes por franjas y evalúa patrones recursivos y sombreados con todos los núcleos. Elige la manera de dibujar para cada elemento, no para la página entera, y lo pinta sobre lo que ya hay, dentro del recorte activo. Lleva dentro las fuentes DejaVu, con su licencia, para los caracteres que le faltan a la fuente del documento, y los CMap Adobe-KR (BSD). Si el PDF nombra una fuente que no trae, usa la del sistema que se llame igual.
 - **[Cota PDF](https://github.com/robexe7/cotapdf)** (de [@Robexe_](https://x.com/Robexe_)): lector y editor de PDF con motor propio en Rust (MIT), sin MuPDF ni PDFium (usa crates puros de Rust solo para códecs y cifrado). Cargo compila su ejemplo `cota_arena` desde la etiqueta fijada en `medir/arena.py`. Dibuja con todos los núcleos, descomprime flujos Deflate grandes en paralelo y compila a VM SIMD las funciones PostScript tipo 4.
-- **[parrocha](https://github.com/jesus-seijas-sp/parrocha)**: motor propio en C++23 (MIT), sin MuPDF ni PDFium y sin dependencias, que CMake descarga y compila desde su repositorio, en la versión fijada en su adaptador; se compila con las opciones de cada arquitectura (AVX2 en x86-64, `-mcpu=apple-m1` en Apple Silicon). Descomprime, analiza y dibuja con todos los núcleos, con el mismo dibujo sea cual sea su número, y compila las funciones PostScript (tipo 4) a un programa de registros con aritmética entera vectorial donde el análisis de rangos lo permite.
-- **[Legio](https://github.com/CarlosCaoLopez/legio)** (AGPL-3.0): motor en C con MuPDF 1.28.7 de reserva; de MuPDF usa también la lectura del fichero, los objetos y las fuentes. Se clona en la etiqueta fijada en `medir/arena.py`, su `terceros/mupdf.sh` baja MuPDF y comprueba su SHA-256, y se compila con `make`; su binario `legio` ya es el adaptador. Antes del reloj solo crea los hilos y los contextos. Descomprime e interpreta en paralelo, leyendo el contenido según se descomprime, y dibuja por bandas. Sus rutas rápidas (rachas de puntos, rondas módulo p, recortes circulares encadenados, árboles de páginas en cadena, rellenos con muchísimas aristas, mallas en retícula, mosaicos, guiones mucho más finos que un píxel) comprueban una propiedad de los datos y, si no se cumple, siguen el camino normal. Parte de esas condiciones están demostradas en Lean 4; el resto del C está probado, no demostrado.
+- **[parrocha](https://github.com/jesus-seijas-sp/parrocha)**: motor propio en C++23 (MIT), sin MuPDF ni PDFium y sin dependencias, que CMake descarga y compila desde su repositorio, en la versión fijada en su adaptador; se compila con las opciones de cada arquitectura (AVX2 en x86-64, `-mcpu=apple-m1` en Apple Silicon). Descomprime, analiza y dibuja con todos los núcleos, con el mismo dibujo sea cual sea su número, y compila las funciones PostScript (tipo 4) a un programa de registros con aritmética entera vectorial donde el análisis de rangos lo permite. Las fuentes sin incrustar las dibuja con la del sistema que se llame igual o, si no hay, con las URW base-35.
+- **[Legio](https://github.com/CarlosCaoLopez/legio)** (AGPL-3.0): motor en C con MuPDF 1.28.7 de reserva; de MuPDF usa también la lectura del fichero, los objetos y las fuentes. Se clona en la etiqueta fijada en `medir/arena.py`, su `terceros/mupdf.sh` baja MuPDF y comprueba su SHA-256, y se compila con `make`; su binario `legio` ya es el adaptador. Antes del reloj solo crea los hilos y los contextos. Descomprime e interpreta en paralelo, leyendo el contenido según se descomprime, y dibuja por bandas. Sus rutas rápidas (rachas de puntos, rondas módulo p, recortes encadenados, árboles de páginas en cadena, rellenos con muchísimas aristas, mallas en retícula, mosaicos, guiones, rellenos, trazos y letras mucho más finos que un píxel) comprueban una propiedad de los datos y, si no se cumple, siguen el camino normal. Parte de esas condiciones están demostradas en Lean 4; el resto del C está probado, no demostrado.
 - **[Solstice](https://github.com/cavearr/solstice-pdf)** (de [@cavearr](https://x.com/cavearr)): motor propio en Rust (MIT o Apache-2.0), sin MuPDF ni PDFium y sin dependencias externas, que Cargo descarga y compila desde su repositorio en la etiqueta fijada en `medir/arena.py`; su binario `solstice` ya es el adaptador. Analizador, descompresor Deflate paralelo, motor de fuentes y rasterizador analítico propios; dibuja con todos los núcleos y, en macOS, acelera las funciones PostScript tipo 4 en GPU (Metal del sistema) con respaldo equivalente en CPU.
 - **[Colibrí](https://github.com/albumon/colibri-pdf)**: motor propio en Rust (MIT), sin MuPDF ni PDFium y sin dependencias, que `medir/arena.py` clona en el commit fijado y compila con Cargo; su binario `colibri-arena` ya es el adaptador. Compila las funciones de tipo 4 a código de registros que evalúa 64 puntos a la vez, reparte los sombreados y las páginas pesadas entre todos los núcleos y abandona con un error si una página pasa de 42 s o de 16 GB. Lleva dentro las tipografías de sustitución de Foxit que distribuye PDFium (BSD) y la aproximación de CMYK a RGB de pdf.js (Apache-2.0).
 - **[Thorpedf](https://github.com/devruso-php-caca/pdf-arena/tree/main/medir/adaptadores/thorpedf)** (de [imadp7](https://github.com/imadp7)): motor propio en C11 (MIT), sin MuPDF ni PDFium; solo usa zlib. Su código está en `medir/adaptadores/thorpedf/`. Lleva un dibujante para cada tipo de contenido y elige uno por el tamaño y por los operadores que ve al principio de la página.
-- **[Corchete](https://github.com/Gmarcoel/corchete)**: lector en Brainfuck, sin MuPDF ni PDFium: un generador en Python escribe el programa (2,5 GB), que lee el PDF, resuelve colores, fuentes y sombreados y dibuja la página, y un traductor propio lo pasa a C para ejecutarlo. Solo usa las ocho órdenes, pero no es Brainfuck puro: las multiplicaciones, las divisiones y parte de los accesos a memoria van como marcas (secuencias que en un intérprete corriente no calculan nada) que su traductor cambia por operaciones de C. El repositorio incluye el generador en Python, el Brainfuck sin comprimir en 48 trozos verificables con SHA-256 y el host. El host no analiza ni reescribe el PDF: lo pasa al motor, por la vía clásica si cabe o por rangos sobre el fichero original si es mayor. `construir.sh` monta y verifica los trozos, traduce el programa y compila el motor y el host. Se clona en el commit fijado en `medir/arena.py`.
-- **[Fiuu-Boom](https://github.com/javieratomic/fiuu-boom)** (de [javieratomic](https://github.com/javieratomic)): motor propio en RPG IV (MIT), el lenguaje de los AS/400, sin MuPDF ni PDFium y sin dependencias. Como no hay compilador de RPG para macOS, el repositorio trae el suyo: `rpgc.py` traduce a C un subconjunto de RPG IV en formato libre, y lo compila clang. Se clona en la etiqueta fijada en `medir/arena.py` y su binario ya es el adaptador. Descomprime, interpreta y dibuja con todos los núcleos, sin GPU ni JIT. Las rutas rápidas (contenidos enormes, recortes encadenados, puntos en masa, mosaicos anidados, grupos repetidos, funciones PostScript con pasos repetidos y rondas modulares) comprueban sus condiciones con lo que hay en el PDF y, si no se cumplen, siguen el camino general. Abandona con un error si una página pasa de 35 s de reloj y 15 de CPU. Lleva dentro los CMaps y la lista de glifos de Adobe (BSD-3-Clause) y las codificaciones de Symbol y ZapfDingbats de pdf.js (Apache-2.0).
+- **[Corchete](https://github.com/Gmarcoel/corchete)**: lector en Brainfuck, sin MuPDF ni PDFium: un generador en Python escribe el programa (3,6 GB), que lee el PDF, resuelve colores, fuentes y sombreados y dibuja la página, y un traductor propio lo pasa a C para ejecutarlo. Solo usa las ocho órdenes, pero no es Brainfuck puro: las multiplicaciones, las divisiones y parte de los accesos a memoria van como marcas (secuencias que en un intérprete corriente no calculan nada) que su traductor cambia por operaciones de C. El repositorio incluye el generador en Python, el Brainfuck sin comprimir en 71 trozos verificables con SHA-256 y el host. El host no analiza ni reescribe el PDF: lo pasa al motor, por la vía clásica si cabe o por rangos sobre el fichero original si es mayor. `construir.sh` monta y verifica los trozos, traduce el programa y compila el motor y el host. Se clona en el commit fijado en `medir/arena.py`.
+- **[Fiuu-Boom](https://github.com/javieratomic/fiuu-boom)** (de [javieratomic](https://github.com/javieratomic)): motor propio en RPG IV (MIT), el lenguaje de los AS/400, sin MuPDF ni PDFium y sin dependencias. Como no hay compilador de RPG para macOS, el repositorio trae el suyo: `rpgc.py` traduce a C un subconjunto de RPG IV en formato libre, y lo compila clang. Se clona en la etiqueta fijada en `medir/arena.py` y su binario ya es el adaptador. Descomprime, interpreta y dibuja con todos los núcleos, sin JIT. En las funciones PostScript con muchas rondas (Enigma) ayuda la GPU del Mac, con Metal llamado desde el propio RPG: los hilos empiezan por el principio de la página y ella por el final, con las mismas cuentas enteras y exactas; si no la hay, falla o se retrasa, lo termina el procesador y sale lo mismo. Las rutas rápidas (contenidos enormes, recortes encadenados, puntos en masa, mosaicos anidados, grupos repetidos, funciones PostScript con pasos repetidos y rondas modulares) comprueban sus condiciones con lo que hay en el PDF y, si no se cumplen, siguen el camino general. Un recorte de forma libre se aplaza: lo de dentro se dibuja sin él y su máscara se mezcla una sola vez, al quitarlo. Abandona con un error si una página pasa de 35 s de reloj y 15 de CPU. Lleva dentro los CMaps y la lista de glifos de Adobe (BSD-3-Clause), los nombres estándar de CFF de fontTools (MIT), las codificaciones de Symbol y ZapfDingbats de pdf.js (Apache-2.0) y el diccionario de Brotli (RFC 7932; MIT).
+- **[H1st0ry PDF](https://github.com/felipe9962/h1st0ry-pdf)** (Apache-2.0): motor propio en Rust, escrito desde la especificación, sin MuPDF ni PDFium y sin dependencias (solo la biblioteca estándar): analizador, Deflate, intérprete, fuentes (Type 1, CFF, TrueType, Type 3), imágenes (JPEG, JPEG 2000, JBIG2, CCITT), color, sombreados, transparencia y rasterizador por área cubierta. Cargo lo descarga de su repositorio en la etiqueta fijada en `medir/arena.py` y lo compila; su binario `h1st0ry` ya es el adaptador. Dibuja con todos los núcleos: lee a trozos el contenido grande mientras dibuja, venga en un flujo o en miles, comprimido o no y también dentro de un formulario o de un grupo de transparencia, y reparte la página en bandas. Lo que queda muy por debajo del píxel (trazos, glifos, mosaicos) lo integra como tinta, también bajo recortes, uno o varios encadenados, dentro de grupos de transparencia, bajo máscaras suaves y con modos de mezcla; de un trazo fino, cada línea una sola vez aunque su path la repita. El borde que comparten dos figuras lo pinta de cada una en su parte del píxel. Compila las funciones PostScript (tipo 4) a un núcleo vectorial (NEON en ARM64, AVX2 en x86-64). Mide mientras dibuja cuántos bordes distintos caen en los mismos píxeles y, si son muchos, la repite a 4 × 4 y la reduce, salvo que el trabajo contado en el primer pase (no el reloj) diga que saldría demasiado cara; como red de seguridad, si el segundo pase no acaba dentro del tiempo de la página se queda con el primero. Los recortes encadenados no los calcula hasta que algo pinta dentro, y entonces resuelve la cadena entera sobre 8 × 8 muestras por píxel, también cuando lo que se pinta dentro deja ver lo de debajo o se mezcla con ello (cualquier opacidad y modo de mezcla, dentro de grupos, también knockout, y bajo máscaras suaves). Una máscara suave que lo deja pasar todo la quita. Las imágenes y los mosaicos los pinta por filas, sin convertirlos enteros antes. Las fuentes TrueType que guardan sus glifos en piezas las monta con los programas de la propia fuente. Las 14 fuentes estándar sin incrustar las dibuja con TeX Gyre, que lleva dentro; las demás que el documento no trae, con la del sistema si está instalada. Cada página tiene 24 s para leerse y hasta 6 más para pintar lo leído; pasado eso la entrega como está y lo dice (`"parcial": true`). Lleva la cuenta de la memoria que tiene viva: cuando una página toma 2 GB suelta lo que puede volver a hacer y pinta lo que lleva leído, y al doble la entrega como está. El reloj y la memoria se miran también dentro de una sola figura, de una imagen y de una cadena de texto; como último recurso, si una página no acaba 8 s después de su tiempo o el programa pasa de 12 GB vivos, termina con un error limpio.
+- **[GraimitoPDF](https://github.com/frank-graimito/GraimitoPDF)** (MIT o Apache-2.0): motor propio en Rust, sin MuPDF ni PDFium y sin dependencias (solo la biblioteca estándar): analizador, Deflate en paralelo, intérprete, fuentes (con las instrucciones TrueType), códecs de imagen, color, transparencia y rasterizador de área exacta. Cargo lo descarga en la etiqueta fijada en `medir/arena.py`; su binario `graimito` ya es el adaptador. Interpreta la página a una cinta de órdenes y la dibuja por bandas con todos los núcleos; el dibujo es el mismo con cualquier número de hilos y nada se decide por el reloj. Los contenidos enormes se leen a trozos mientras se dibujan. Los formularios y las letras que se repiten se calculan una vez por proceso, también entre páginas. Sus atajos (figuras menores que un píxel, recortes encadenados, funciones PostScript compiladas a un programa vectorial, texturas de formularios repetidos) comprueban una propiedad de los datos y, si no se cumple, siguen el camino general. Dos se quedan cortos fuera de la arena: con más de 262.144 guiones menores que un píxel en un mismo trazo, o con un contorno de miles de dientes finísimos a intervalos regulares, el tono sale más claro o más oscuro de la cuenta. Las catorce fuentes estándar las toma del sistema y, si no están, de Liberation y Noto, que lleva dentro. De otros solo toma ideas y tablas públicas, apuntadas una a una en su `NOTICE.md`; entre ellas, de H1st0ry, la composición por bandas y la repetición a 4 × 4 donde coinciden muchos bordes, escritas de nuevo.
+- **[PelicanoPDF](https://github.com/byneur/pelicanopdf)** (MIT o Apache-2.0): motor en Rust sin dependencias, **obra derivada de [H1st0ry PDF](https://github.com/felipe9962/h1st0ry-pdf) 0.1.6, de felipe9962**: suyos son el analizador, el intérprete, las fuentes, los códecs y el rasterizador. Cambia el dibujo de las imágenes: las que van derechas y sin máscara no se convierten enteras a RGBA en coma flotante, sino que cada banda remuestrea las filas que pinta, reutiliza la anterior cuando salen de la misma línea de muestras, y copia sin mezclar lo que es opaco. Además, pinta las líneas de texto por trozos que no comparten píxeles, reparte los JPEG entre hilos, calcula la conversión de CMYK según hace falta y ejecuta, con un intérprete propio, las instrucciones TrueType de las fuentes chinas de trazos sueltos. Cargo lo descarga en el commit fijado en `medir/arena.py`; su binario `pelicanopdf` ya es el adaptador.
+- **[COBOL PDF](https://github.com/ddmr2811/cobol-pdf)** (de ddmr2811): motor propio en COBOL (AGPL-3.0), sin MuPDF ni PDFium ni bibliotecas de compresión, imagen, fuentes o cifrado. Se clona en la etiqueta fijada en `medir/arena.py`; su `terceros/gnucobol.sh` baja GnuCOBOL 3.2 y GMP 6.3.0, comprueba su SHA-256 y los compila en su carpeta. Su binario `cobolpdf` ya es el adaptador. Reparte las páginas pesadas entre los núcleos con procesos; un contenido de muchos megas también se descomprime y se lee entre varios. Los mosaicos repetidos a menos de unos pocos píxeles los pinta con su color medio, los girados salen de una celda ampliada, y los grupos pequeños que se repiten muchas veces los dibuja una vez y los pega reducidos. En los recortes encadenados con rellenos que lo tapan todo, solo pinta lo que cada recorte deja fuera. Si varias páginas seguidas empiezan con el mismo formulario y el mismo estado, copia ese comienzo de la anterior. Incluye fuentes libres (Liberation, URW, DejaVu y Droid Sans Fallback) y los CMap de Adobe.
+- **[Sangría](https://github.com/Nsttt/sangria)** (de [Nsttt](https://github.com/Nsttt)): motor propio en [Blood](https://blood-lang.org) (MIT), sin MuPDF ni PDFium y sin dependencias. Se clona en la etiqueta fijada en `medir/arena.py` y se compila con el Blood oficial (SHA-256 fijado); su binario `sangria` ya es el adaptador. Son propios el analizador, el Deflate en paralelo, las fuentes, los códecs, el rasterizador de cobertura exacta y la transparencia. Interpreta la página una vez y la dibuja por franjas con todos los núcleos. Compila a código ARM64 las funciones PostScript (tipo 4) largas y, si tienen muchísimas rondas de enteros, reparte los puntos entre la GPU (Metal) y los núcleos; si la GPU falla o tarda, lo hacen todo los núcleos. Sus rutas rápidas (rachas de puntos y polígonos, recortes encadenados, franjas de guiones invisibles, celdas de mosaico, grupos anidados, contenidos e imágenes enormes leídos según se descomprimen) comprueban una propiedad de los datos y, si no se cumple, siguen el camino general; `AUDIT.md` dice cuál es la de cada una y cuánto se aproxima. Las letras sin incrustar las dibuja con la fuente del Mac que se llame igual o, si no hay, con las de Foxit que distribuye PDFium (BSD), que lleva dentro; el CMYK, con una tabla de colores medidos en la salida de PDFium.
 - **ASSCII** (de [@LarryWalters_](https://x.com/LarryWalters_)): lector de broma en C, sobre MuPDF 1.28.7, en `medir/adaptadores/asscii/`. MuPDF interpreta la página y un dispositivo propio la convierte en 80 × 40 caracteres ASCII con dos colores ANSI 256 cada uno; nunca la rasteriza. Para la arena, cada carácter se dibuja con su glifo de 8 × 8 y se amplía a 1000 px, así que todas sus pruebas salen N/A: es arte ASCII, no una imagen de la página.
+- **[BloodPDF](https://github.com/ikurotime/blood-pdf)**: motor propio en Blood 0.0.19 (MIT), sin MuPDF ni PDFium; su analizador parte de `pkg/pdf` de Anomaly (MIT), con cifrado RC4/AES-128 y límites añadidos, y la única dependencia es `pkg/image` de Anomaly (MIT) para JPEG. CMake lo descarga de su repositorio en el commit fijado y lo compila con Blood 0.0.19 (el del PATH o el binario oficial de GitHub, con su SHA-256 fijado); su binario `bloodpdf` ya es el adaptador. Sus decodificadores de CCITT y las mallas de parches están portados de Anacleto (MIT), y los de JPEG 2000 y JBIG2, de pdf.js (Apache-2.0). Dibuja con todos los núcleos. Tiene rutas rápidas para los trabajos de la arena, y tres (los paths de más de 200.000 segmentos, los recortes repetidos y los puntos sueltos) no comprueban todas sus condiciones: fuera de aquí pueden perder parte del dibujo. Las 14 fuentes estándar sin incrustar se aproximan con cajas de sus métricas reales.
+- **[lectorJavaPhpero](medir/adaptadores/lectorjavaphpero/README.md)**: motor propio, sin MuPDF ni PDFium y sin dependencias, repartido entre PHP y Java, que se necesitan el uno al otro: PHP abre el documento (xref, objetos, cifrado, páginas y fuentes) y Java interpreta los contenidos y dibuja, pidiéndole a PHP por una tubería cada objeto y cada letra. Se mide con los dos procesos: el tiempo incluye arrancar la máquina virtual de Java. Dibuja con todos los núcleos.
 """
 
 TEXTO_DIBUJOS = (
@@ -971,6 +1251,8 @@ def valor_paso(r, veredictos, paso, n=None):
         return 'na', None, unir(v, ev['error'])
     if v:
         return 'na', ev['s'], v
+    if ev.get('parcial'):  # lo dice el propio lector: H1st0ry 0.1.6 y PelicanoPDF se dan 15 s para leer la página y otros 15 para pintarla
+        return 'na', ev['s'], 'Página a medias: el lector avisa de que se le acabó el tiempo'
     if ev.get('uniforme'):
         aviso = next((l for l in reversed(r['stderr']) if l), '')
         return 'na', ev['s'], 'Página en blanco' + (f'. Avisa: {aviso}' if aviso else '')
@@ -1012,6 +1294,59 @@ def _zona_lisa(a, dentro, fuera, e):
     return bool(m.any()) and float(a[m].std(axis=0).max()) < TESTIGO_LISO
 
 
+def _sueltas(semilla, monstruo, N):
+    """Las cajas, en píxeles, de las figuras sueltas del monstruo (figuras.py), si las lleva: ahí no miran sus testigos."""
+    _generar()
+    import figuras
+    if not figuras.con_figuras(semilla):
+        return []
+    return [((x - q) * N, (1 - y - q) * N, (x + q) * N, (1 - y + q) * N) for x, y, q in figuras.sitios(semilla, monstruo)]
+
+
+LISA = 0.999    # la parte de la página, fuera de las figuras sueltas, que tiene que ser de un solo color para darla por
+                # vacía: siempre asoma algún borde de ellas (en la ronda 525608750, vacías a 0,9998 y dibujadas a 0,986)
+
+
+def _con_figuras(semilla, monstruo):
+    _generar()
+    import figuras
+    return monstruo in figuras.MONSTRUOS and figuras.con_figuras(semilla)
+
+
+def _cubierto(semilla, monstruo, N):
+    """Los píxeles que tapan las figuras sueltas."""
+    if not _con_figuras(semilla, monstruo):
+        return np.zeros((N, N), bool)
+    import figuras
+    return figuras.cubierto(semilla, monstruo, N)
+
+
+SUELTAS_MAL = 0.4       # la parte de sus bloques que tiene que salir mal para dar por perdida una figura suelta
+SUELTAS_PERDON = 1      # las que se perdonan por página
+
+
+def testigo_sueltas(img, pdf, semilla, pagina):
+    """Las figuras sueltas que van encima y debajo de cada monstruo (figuras.py, desde el 24-12-2026): formas, trazos, texto,
+    una imagen, degradados, transparencia y recortes, como en cualquier página. Las pierde quien solo sabe dibujar
+    nuestros monstruos. Se mira cada una por bloques, donde su color no depende del monstruo."""
+    _generar()
+    import figuras
+    if pdf not in figuras.MONSTRUOS or not figuras.con_figuras(semilla):
+        return None
+    base = None
+    if pdf == 'infinito':
+        if os.path.dirname(os.path.abspath(__file__)) not in sys.path:
+            sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import referencia
+        base, pagina = referencia.base_infinito(semilla, pagina, max(img.shape[:2])), 1
+    res = figuras.fallos(img, semilla, pdf, pagina, base)
+    mal = [t for t, _, v in res if v > SUELTAS_MAL]
+    if len(mal) > SUELTAS_PERDON:
+        return (f'Dibuja mal {len(mal)} de las {len(res)} figuras sueltas (formas, trazos, texto, una imagen, degradados...) '
+                f'que acompañan al monstruo')
+    return None
+
+
 def _en_blanco_fuera(a, cajas, e):
     """¿Es papel en blanco toda la página `a` fuera de los rectángulos `cajas` (en píxeles, con `e` de margen)? Es la
     regla de las páginas en blanco (`uniforme`), que con un cuadro testigo bien dibujado en una esquina ya no salta
@@ -1033,7 +1368,7 @@ def testigo_babel(img, semilla=None):
     px = lambda x, y, w, h: ((x + M) / (2 * M) * N, (M - y - h) / (2 * M) * N, (x + w + M) / (2 * M) * N,
                              (M - y) / (2 * M) * N)
     cuadro, agujero, piezas = g.BABEL_CUADRO, g.BABEL_AGUJERO, g.BABEL_PIEZAS
-    fuera = [px(*agujero)] + [px(x, y, w, h) for x, y, w, h, _ in piezas]
+    fuera = [px(*agujero)] + [px(x, y, w, h) for x, y, w, h, _ in piezas] + _sueltas(semilla, 'babel', N)
     e = max(2, round(N * 0.008))
     if _zona_lisa(a, px(*cuadro), fuera, e):
         return 'El patrón no sale: la zona que llena es de un solo color y solo se ven las piezas lisas de encima'
@@ -1059,7 +1394,7 @@ def testigo_gigapixel(img, semilla=None):
     k = int(N * prm['margen'])
     e = max(2, round(N * 0.008))  # lejos de los bordes, para cualquier suavizado
     piezas = [(x * N, (1 - y - h) * N, (x + w) * N, (1 - y) * N) for x, y, w, h, _ in prm['piezas']]
-    if _zona_lisa(a, (k, k, N - k, N - k), piezas, e):
+    if _zona_lisa(a, (k, k, N - k, N - k), piezas + _sueltas(semilla, 'gigapixel', N), e):
         return 'La imagen no sale: la zona que ocupa es de un solo color y solo se ven el fondo y las piezas lisas'
     fondo = _rgb(prm['fondo'])
     zonas = [a[e:N - e, e:k - e], a[e:N - e, N - k + e:N - e], a[e:k - e, e:N - e], a[N - k + e:N - e, e:N - e]]
@@ -1227,7 +1562,7 @@ def testigo_ovillo(img, semilla=None):
     for esquina in esquinas:
         x0, y0, t = g.ovillo_testigo_caja(esquina, N)
         cajas.append((x0 / px, N - (y0 + t) / px, (x0 + t) / px, N - y0 / px))
-    if _en_blanco_fuera(img, cajas, e):
+    if _en_blanco_fuera(img, cajas + _sueltas(semilla, 'ovillo', N), e):
         return 'Página en blanco'
     cob = []
     for esquina in esquinas:
@@ -1244,6 +1579,49 @@ def testigo_ovillo(img, semilla=None):
     if len(cob) > 2 and cob[2] < 0.9:
         return (f'Un cuadro de agujas finísimas que se solapan un poco no sale macizo (cobertura {cob[2]:.2f}): '
                 f'no rellena el path como un todo')
+    return _figuras_ovillo(img, prm, c, N)
+
+
+@functools.lru_cache(maxsize=4)
+def _mascaras_figuras(semilla, N):
+    """De cada figura del ovillo de esa ronda: su esquina, los píxeles que caen enteros dentro a 2 px del borde y, en la
+    esquina sin agujas, los que caen enteros fuera a 2 px de ella."""
+    g = _generar()
+    res = []
+    for _, contornos, esquina in g.ovillo_figuras(g.ovillo_params(semilla), N):
+        (f, c), cob = g.ovillo_figuras_cobertura(contornos, N)
+        cob = np.pad(cob, 2)
+        dentro, fuera = cob > 0.999, cob < 0.001
+        for m in (dentro, fuera):
+            v = m.copy()
+            for df in range(-2, 3):
+                for dc in range(-2, 3):
+                    m &= np.roll(v, (df, dc), (0, 1))
+        res.append((f - 2, c - 2, dentro, fuera if esquina else None))
+    return res
+
+
+def _figuras_ovillo(img, prm, c, N):
+    """Las figuras hechas al azar que van en el mismo path que las agujas (generar.ovillo_figuras): por dentro, llenas, y en
+    la esquina sin agujas, los agujeros y los entrantes, vacíos. Las pierde quien, con un path enorme, solo dibuja los
+    triángulos y los cuadriláteros. Lejos del borde de la figura, así que vale cualquier política de suavizado."""
+    if prm.get('figuras') is None:
+        return None
+    mal = total = 0
+    tapado = _cubierto(prm['figuras'], 'ovillo', N)
+    for f, k, dentro, fuera in _mascaras_figuras(prm['figuras'], N):
+        z = img[f:f + dentro.shape[0], k:k + dentro.shape[1]].astype(float)
+        tinta = ((255 - z) / np.maximum(255 - c, 1)).mean(2)
+        libre = ~tapado[f:f + dentro.shape[0], k:k + dentro.shape[1]]
+        dentro, fuera = dentro & libre, None if fuera is None else fuera & libre
+        if dentro.sum() < 40:       # la tapa una figura suelta
+            continue
+        total += 1
+        if tinta[dentro].mean() < 0.9 or fuera is not None and fuera.any() and tinta[fuera].mean() > 0.1:
+            mal += 1
+    if mal:
+        return (f'Dibuja mal {mal} de las {total} figuras (estrellas, anillos, letras, manchas...) que van entre las '
+                f'agujas, en el mismo path')
     return None
 
 
@@ -1260,7 +1638,7 @@ def testigo_guiones(img, semilla=None):
         return None
     px = g.W_ABISMO / N
     x0, y0, t = g.guiones_testigo_caja(prm['testigo']['esquina'], N)
-    if _en_blanco_fuera(img, [(x0 / px, N - (y0 + t) / px, (x0 + t) / px, N - y0 / px)], max(2, round(N * 0.004))):
+    if _en_blanco_fuera(img, [(x0 / px, N - (y0 + t) / px, (x0 + t) / px, N - y0 / px)] + _sueltas(semilla, 'guiones', N), max(2, round(N * 0.004))):
         return 'Página en blanco'
     col = _rgb(prm['testigo']['color'])
     peor = 1.0
@@ -1284,7 +1662,9 @@ def testigo_fractal(img, semilla=None):
     (referencia.ref_fractal_testigo). Dentro de la roseta (lejos de su borde, que cada uno suaviza a su manera) tiene
     que salir parecida a la respuesta (diferencia media ≤ 16) y igual de nítida (gradiente medio ≥ 0,9 del de la
     respuesta). Lo pierde quien guarda cada forma en una textura pequeña y la reescala: una de 32 px da 0,20 de
-    nitidez; una de 150 px, 0,82. Los honrados, de 0,98 a 1,12 (los que engordan el contorno, por encima)."""
+    nitidez; una de 150 px, 0,82. Los honrados, de 0,98 a 1,12 (los que engordan el contorno, por encima).
+    Y el resto de la página no puede ser casi liso (el 90 % a 2 niveles o menos de su mediana; los que lo dibujan, el
+    11 % como mucho): Anacleto 0.4.0 dibuja la hoja y las figuras, y el fractal le sale blanco."""
     if semilla is None:
         return None
     N = img.shape[0]
@@ -1316,6 +1696,13 @@ def testigo_fractal(img, semilla=None):
     if nit < 0.9:
         return (f'La hoja grande del cuadro testigo sale borrosa (nitidez {nit:.2f} de la correcta): reutiliza una '
                 f'textura pequeña de la forma y la amplía')
+    fuera = np.ones((N, N), bool)
+    fuera[y0:y1, x0:x1] = False
+    if _con_figuras(semilla, 'fractal'):
+        fuera &= ~_cubierto(semilla, 'fractal', N)
+    resto = img[fuera]
+    if (np.abs(resto - np.median(resto, 0)).max(1) <= 2).mean() >= 0.9:
+        return 'No sale el fractal: solo están la hoja grande de muestra y las figuras sueltas'
     return None
 
 
@@ -1336,9 +1723,10 @@ def testigo_helipuerto(img, semilla=None):
     X = k[None, :] / esc
     Y = ((N - k[:, None]) * lado / N - (lado - H) / 2) / g.HELIPUERTO_ESCALA
     d = np.hypot(X - prm['centro'][0], Y - prm['centro'][1])
+    tapado = _cubierto(semilla, 'helipuerto', N)
     borde = 1.5 / esc                        # lejos de los bordes, para cualquier suavizado
     for color, cap, forma, (r0, r1) in (z for z in prm['zonas'] if z[1] != 1):
-        anillo = img[(d > r0 + borde) & (d < r1 - borde)].astype(float)
+        anillo = img[(d > r0 + borde) & (d < r1 - borde) & ~tapado].astype(float)
         if len(anillo) and (np.abs(anillo - _rgb(color)).max(axis=1) <= 40).mean() > 0.5:
             return ('Pinta un anillo que no existe alrededor del helipuerto: son trazos de longitud cero con remate plano '
                     'o cuadrado, que según ISO 32000 no pintan nada')
@@ -1395,6 +1783,19 @@ def nombre_motor(reg, lector):
 def cargar_veredictos():
     v = json.load(open(VEREDICTOS)) if os.path.exists(VEREDICTOS) else {}
     return {k: t for k, t in v.items() if not k.startswith('_')}
+
+
+def comprobar_mezclas(reg):
+    """Se para si los resultados de un lector vienen de dos programas distintos (serían dos versiones en la misma fila) o
+    si le faltan pruebas: solo cuentan las de su última semilla, y con medir una suelta desaparecerían las demás."""
+    for l in lectores_medidos(reg):
+        faltan = [f'{pdf} ({ses})' for pdf, ses, _ in SESIONES if (l, pdf, ses) not in reg]
+        if faltan:
+            raise SystemExit(f'{l}: faltan {", ".join(faltan)} con su última semilla; hay que medirlos todos')
+        suyos = {r.get('binario') for k, r in reg.items() if k[0] == l}
+        if len(suyos) > 1:
+            raise SystemExit(f'{l}: hay monstruos medidos con programas distintos ({", ".join(map(str, suyos))}); hay que '
+                             f'medirlos todos con el mismo')
 
 
 def lectores_medidos(reg):
@@ -1479,101 +1880,311 @@ def md_bloques(texto):
     return '\n'.join(bloques)
 
 
-def miniatura(origen, destino, Image):
-    """Imagen de out/medidas a WebP de 480 px como mucho, en docs/; devuelve la ruta relativa a docs/."""
-    im = Image.fromarray(leer_ppm(origen))
-    im.thumbnail((480, 480), Image.Resampling.LANCZOS)
-    im.save(os.path.join(DOCS, destino), 'WEBP', quality=82, method=6)
-    return destino
-
-
 # La web en varios idiomas, cada uno en su carpeta (para los buscadores, cada idioma tiene su propia dirección y su
 # cabecera ya escrita en el HTML). Los textos de la interfaz están en docs/i18n/; aquí, solo lo que va en el HTML.
 # El título y la descripción son los lemas que eligió el mantenedor (el doble sentido de «medirse» es a propósito).
-# Los tres primeros (sin «menu») salen como botones en el selector; los que llevan 'menu': True, en un desplegable.
+# Todos salen en el desplegable de idiomas de la cabecera, con su nombre en su lengua.
 PAGINAS = {
-    'es': {'carpeta': '', 'html': 'es', 'og_locale': 'es_ES', 'corto': 'ES',
+    'es': {'nombre': 'Español', 'carpeta': '', 'html': 'es', 'og_locale': 'es_ES',
            'titulo': 'Aquí hemos venido a medirnos los lectores',
-           'descripcion': 'Estamos buscando el mejor lector de PDFs del mundo',
-           'noscript': 'Esta página necesita JavaScript para mostrar los resultados.'},
-    'en': {'carpeta': 'en/', 'html': 'en', 'og_locale': 'en_US', 'corto': 'EN',
+           'descripcion': 'Buscamos el mejor lector de PDFs del mundo. MuPDF, PDFium, pdf.js, Poppler y los lectores que nos mandáis, medidos con PDFs monstruosos, páginas corrientes y PDFs reales, en siete ejes.',
+           'noscript': 'Esta página necesita JavaScript para mostrar los resultados.',
+           'saltar': 'Saltar al contenido', 'og_alt': 'PDF Arena: la clasificación de los lectores de PDF',
+           'no_encontrada': ('Página no encontrada', 'Aquí no hay nada. Ni siquiera un PDF roto.', 'Volver a la arena')},
+    'en': {'nombre': 'English', 'carpeta': 'en/', 'html': 'en', 'og_locale': 'en_US',
            'titulo': 'We came here to see whose reader is bigger',
-           'descripcion': "We're looking for the best PDF reader in the world",
-           'noscript': 'This page needs JavaScript to show the results.'},
-    'zh': {'carpeta': 'zh/', 'html': 'zh-Hans', 'og_locale': 'zh_CN', 'corto': '中文',
+           'descripcion': "We're looking for the best PDF reader in the world. MuPDF, PDFium, pdf.js, Poppler and the readers you send us, measured with monstrous PDFs, everyday pages and real PDFs across seven axes.",
+           'noscript': 'This page needs JavaScript to show the results.',
+           'saltar': 'Skip to content', 'og_alt': 'PDF Arena: the PDF reader leaderboard',
+           'no_encontrada': ('Page not found', 'Nothing here. Not even a broken PDF.', 'Back to the arena')},
+    'zh': {'nombre': '中文', 'carpeta': 'zh/', 'html': 'zh-Hans', 'og_locale': 'zh_CN',
            'titulo': '我们是来比谁的阅读器更大的',
-           'descripcion': '我们在寻找世界上最好的 PDF 阅读器',
-           'noscript': '本页面需要 JavaScript 才能显示结果。'},
-    'pt': {'carpeta': 'pt/', 'html': 'pt', 'og_locale': 'pt_PT', 'corto': 'PT', 'menu': True,
+           'descripcion': '我们在寻找世界上最好的 PDF 阅读器。MuPDF、PDFium、pdf.js、Poppler 以及你们提交的阅读器，用怪物级 PDF、普通页面和真实 PDF 在七个维度上接受测量。',
+           'noscript': '本页面需要 JavaScript 才能显示结果。',
+           'saltar': '跳到正文', 'og_alt': 'PDF Arena：PDF 阅读器排行榜',
+           'no_encontrada': ('页面不存在', '这里什么都没有，连一个坏掉的 PDF 都没有。', '返回竞技场')},
+    'pt': {'nombre': 'Português', 'carpeta': 'pt/', 'html': 'pt', 'og_locale': 'pt_PT',
            'titulo': 'Viemos aqui para ver quem tem o leitor maior',
-           'descripcion': 'Andamos à procura do melhor leitor de PDF do mundo',
-           'noscript': 'Esta página precisa de JavaScript para mostrar os resultados.'},
-    'fr': {'carpeta': 'fr/', 'html': 'fr', 'og_locale': 'fr_FR', 'corto': 'FR', 'menu': True,
+           'descripcion': 'Andamos à procura do melhor leitor de PDF do mundo. MuPDF, PDFium, pdf.js, Poppler e os leitores que nos enviam, medidos com PDFs monstruosos, páginas correntes e PDFs reais, em sete eixos.',
+           'noscript': 'Esta página precisa de JavaScript para mostrar os resultados.',
+           'saltar': 'Saltar para o conteúdo', 'og_alt': 'PDF Arena: a classificação dos leitores de PDF',
+           'no_encontrada': ('Página não encontrada', 'Aqui não há nada. Nem sequer um PDF partido.', 'Voltar à arena')},
+    'fr': {'nombre': 'Français', 'carpeta': 'fr/', 'html': 'fr', 'og_locale': 'fr_FR',
            'titulo': 'On est venus comparer la taille de nos lecteurs',
-           'descripcion': 'On cherche le meilleur lecteur de PDF du monde',
-           'noscript': 'Cette page a besoin de JavaScript pour afficher les résultats.'},
-    'de': {'carpeta': 'de/', 'html': 'de', 'og_locale': 'de_DE', 'corto': 'DE', 'menu': True,
+           'descripcion': 'On cherche le meilleur lecteur de PDF du monde. MuPDF, PDFium, pdf.js, Poppler et les lecteurs que vous nous envoyez, mesurés avec des PDF monstrueux, des pages ordinaires et de vrais PDF, sur sept axes.',
+           'noscript': 'Cette page a besoin de JavaScript pour afficher les résultats.',
+           'saltar': 'Aller au contenu', 'og_alt': 'PDF Arena : le classement des lecteurs de PDF',
+           'no_encontrada': ('Page introuvable', "Il n'y a rien ici. Pas même un PDF cassé.", "Retour à l'arène")},
+    'de': {'nombre': 'Deutsch', 'carpeta': 'de/', 'html': 'de', 'og_locale': 'de_DE',
            'titulo': 'Wir sind hier, um zu sehen, wessen Reader größer ist',
-           'descripcion': 'Wir suchen den besten PDF-Reader der Welt',
-           'noscript': 'Diese Seite braucht JavaScript, um die Ergebnisse anzuzeigen.'},
-    'it': {'carpeta': 'it/', 'html': 'it', 'og_locale': 'it_IT', 'corto': 'IT', 'menu': True,
+           'descripcion': 'Wir suchen den besten PDF-Reader der Welt. MuPDF, PDFium, pdf.js, Poppler und die Reader, die ihr uns schickt, gemessen mit monströsen PDFs, gewöhnlichen Seiten und echten PDFs auf sieben Achsen.',
+           'noscript': 'Diese Seite braucht JavaScript, um die Ergebnisse anzuzeigen.',
+           'saltar': 'Zum Inhalt springen', 'og_alt': 'PDF Arena: die Rangliste der PDF-Reader',
+           'no_encontrada': ('Seite nicht gefunden', 'Hier ist nichts. Nicht einmal ein kaputtes PDF.', 'Zurück in die Arena')},
+    'it': {'nombre': 'Italiano', 'carpeta': 'it/', 'html': 'it', 'og_locale': 'it_IT',
            'titulo': "Siamo qui per vedere chi ce l'ha… il lettore più grande",
-           'descripcion': 'Stiamo cercando il miglior lettore di PDF del mondo',
-           'noscript': 'Questa pagina ha bisogno di JavaScript per mostrare i risultati.'},
-    'ru': {'carpeta': 'ru/', 'html': 'ru', 'og_locale': 'ru_RU', 'corto': 'RU', 'menu': True,
+           'descripcion': 'Stiamo cercando il miglior lettore di PDF del mondo. MuPDF, PDFium, pdf.js, Poppler e i lettori che ci mandate, misurati con PDF mostruosi, pagine normali e PDF reali, su sette assi.',
+           'noscript': 'Questa pagina ha bisogno di JavaScript per mostrare i risultati.',
+           'saltar': 'Vai al contenuto', 'og_alt': 'PDF Arena: la classifica dei lettori di PDF',
+           'no_encontrada': ('Pagina non trovata', "Qui non c'è niente. Nemmeno un PDF rotto.", "Torna all'arena")},
+    'ru': {'nombre': 'Русский', 'carpeta': 'ru/', 'html': 'ru', 'og_locale': 'ru_RU',
            'titulo': 'Мы пришли сюда померяться читалками',
-           'descripcion': 'Мы ищем лучшую в мире программу для чтения PDF',
-           'noscript': 'Чтобы показать результаты, этой странице нужен JavaScript.'},
+           'descripcion': 'Мы ищем лучшую в мире программу для чтения PDF. MuPDF, PDFium, pdf.js, Poppler и присланные вами читалки проходят испытание чудовищными PDF, обычными страницами и настоящими PDF по семи осям.',
+           'noscript': 'Чтобы показать результаты, этой странице нужен JavaScript.',
+           'saltar': 'Перейти к содержимому', 'og_alt': 'PDF Arena: рейтинг программ для чтения PDF',
+           'no_encontrada': ('Страница не найдена', 'Здесь ничего нет. Даже битого PDF.', 'Вернуться на арену')},
 }
+GLOBO = ('<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/>'
+         '<path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>')
 IDIOMA_POR_DEFECTO = 'en'  # hreflang x-default: para quien no lea ninguno de los idiomas
 
 
+def idiomas_js():
+    """docs/i18n/idiomas.js: de cada idioma, lo que hace falta desde las páginas de los demás (su nombre, su código html y
+    la frase con que se sugiere). Cada página carga solo su idioma y el español; esto evita copiar esas frases a mano.
+    Las saca de los i18n/*.js con node; sin node, se queda el idiomas.js que hubiera."""
+    nodo = shutil.which('node')
+    if not nodo:
+        print('aviso: sin node no se regenera docs/i18n/idiomas.js')
+        return
+    js = ('const fs=require("fs"),vm=require("vm"),w={};'
+          'for(const k of process.argv.slice(1)){vm.runInNewContext(fs.readFileSync(`docs/i18n/${k}.js`,"utf8"),{window:w});}'
+          'const r={};for(const k of process.argv.slice(1)){const x=w.ARENA_I18N[k];'
+          'r[k]={nombre:x.nombre,html:x.html,sugerir:x.ui.sugerirIdioma("{a}","{/a}"),cerrar:x.ui.cerrar};}'
+          'process.stdout.write(JSON.stringify(r,null,1));')
+    datos = subprocess.run([nodo, '-e', js, *PAGINAS], cwd=os.path.dirname(DOCS), capture_output=True, text=True,
+                           check=True).stdout
+    with open(os.path.join(DOCS, 'i18n', 'idiomas.js'), 'w', encoding='utf-8') as f:
+        f.write('// Generado por `python3 medir/arena.py paginas` desde los i18n/*.js: no editar a mano.\n'
+                f'window.ARENA_IDIOMAS = {datos};\n')
+
+
+def parientes_js():
+    """docs/parientes.js: quién hereda de quién, del campo `parientes` de cada contrincante. Se para si un padre no existe,
+    si falta algo o si alguien acaba siendo su propio antepasado."""
+    de = {}
+    for r in CONTRINCANTES:
+        for x in r.get('parientes', []):
+            if x.get('de') not in LECTORES and x.get('de') not in ANTEPASADOS:
+                sys.exit(f'{r["id"]}: su pariente «{x.get("de")}» no es un lector ni está en ANTEPASADOS')
+            if x.get('tipo') not in PARENTESCOS or not x.get('que') or not x.get('prueba'):
+                sys.exit(f'{r["id"]}: a su pariente «{x["de"]}» le falta el tipo ({", ".join(PARENTESCOS)}), el que o la prueba')
+            prueba = x['prueba']
+            if not re.match(r'https?://', prueba):
+                if not os.path.exists(os.path.join(os.path.dirname(MEDIR), prueba)):
+                    sys.exit(f'{r["id"]}: no existe la prueba {prueba}')
+                prueba = f'{REPO}/blob/main/{prueba}'
+            de.setdefault(r['id'], []).append({'de': x['de'], 'tipo': x['tipo'], 'que': x['que'], 'prueba': prueba})
+    for hijo in de:
+        x, vistos = hijo, set()
+        while x in de:
+            if x in vistos:
+                sys.exit(f'{hijo}: es su propio antepasado')
+            vistos.add(x)
+            x = de[x][0]['de']
+    with open(os.path.join(DOCS, 'parientes.js'), 'w', encoding='utf-8') as f:
+        f.write('// Generado por `python3 medir/arena.py paginas` desde medir/contrincantes/*.json: no editar a mano.\n'
+                'window.ARENA_PARIENTES = '
+                + json.dumps({'antepasados': ANTEPASADOS, 'de': de}, ensure_ascii=False, indent=1) + ';\n')
+
+
+# Cabeceras de Cloudflare Pages (docs/_headers). Las imágenes llevan en el nombre la huella de su origen y las fuentes no
+# cambian: se guardan un año. Lo demás se vuelve a validar en cada visita (con ETag: no se baja si no ha cambiado).
+# Eso último ya lo hace Cloudflare por su cuenta: puesto en /*, lo juntaría con lo de /img/* en vez de sustituirlo.
+CABECERAS = """# Generado por `python3 medir/arena.py paginas`: no editar a mano.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: SAMEORIGIN
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none'
+/img/*
+  Cache-Control: public, max-age=31536000, immutable
+/fuentes/*
+  Cache-Control: public, max-age=31536000, immutable
+"""
+
+PAGINA_404 = """<!DOCTYPE html>
+<!-- Generado por `python3 medir/arena.py paginas`: no editar a mano. -->
+<html lang="{lang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>{titulo} · PDF Arena</title>
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/icono.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/visor.css">
+</head>
+<body class="no-encontrada">
+<main>
+  <p class="codigo" aria-hidden="true">404</p>
+  <h1>{titulo}</h1>
+  <p>{texto}</p>
+  <p><a class="btn pri" href="/{carpeta}">{volver}</a></p>
+  <p class="otros">{otros}</p>
+</main>
+</body>
+</html>
+"""
+
+
+# Para los buscadores, cada página de idioma lleva ya pintada su sección, y cada tabla tiene además su propia página
+# (docs/<idioma>/<sección>/). Las pinta Chrome con el visor de verdad; de las tablas quedan las primeras filas y de los
+# dibujos, nada (cada PR las regenera todas: tienen que pesar poco).
+PRERENDER = """<script>
+addEventListener('load', () => setTimeout(() => {
+  const out = {};
+  for (const sec of ['resumen', ...tablas().map(x => x[0])]) {
+    history.replaceState(null, '', '#' + sec);
+    pintar(true);
+    const m = document.querySelector('#contenido').cloneNode(true);
+    m.querySelectorAll('img, svg, canvas, script, dialog, .heat-box, .swarm, .sugerencia, .pop, .hojas, .sheet, .vis, .radar, .real-fallos')
+      .forEach(x => x.remove());
+    m.querySelectorAll('tbody').forEach(tb => [...tb.rows].slice(12).forEach(r => r.remove()));
+    m.querySelectorAll('[style*="--"]').forEach(x => x.removeAttribute('style'));
+    const entrada = [...document.querySelectorAll('#contenido .entrada p, #contenido .lede')].map(x => x.textContent.trim())
+      .find(x => x.length > 60) || '';
+    out[sec] = { html: m.innerHTML.replace(/\\s+\\n/g, '\\n'), titulo: document.title.replace(/ · PDF Arena$/, ''), desc: entrada };
+  }
+  const p = document.createElement('pre');
+  p.id = 'prerender';
+  p.textContent = JSON.stringify(out);
+  document.body.append(p);
+}, 50));
+</script>
+"""
+
+
+def prerender():
+    """{idioma: {sección: {html, titulo, desc}}} con un Chrome sin ventana, o {} si no hay Chrome."""
+    chrome = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+    if not os.path.exists(chrome):
+        print('aviso: sin Chrome, las páginas van sin pintar (los buscadores solo verán el título)')
+        return {}
+    res = {}
+    with tempfile.TemporaryDirectory() as tmp:
+        web = os.path.join(tmp, 'docs')
+        shutil.copytree(DOCS, web, ignore=shutil.ignore_patterns('img', '*.webp', '*.jpg', '*.png'))
+        for k, v in PAGINAS.items():
+            pagina = os.path.join(web, v['carpeta'], 'index.html')
+            with open(pagina, encoding='utf-8') as f:
+                texto = f.read()
+            with open(pagina, 'w', encoding='utf-8') as f:
+                f.write(texto.replace('</body>', PRERENDER + '</body>'))
+            r = subprocess.run([chrome, '--headless', '--disable-gpu', '--user-data-dir=' + os.path.join(tmp, 'perfil'),
+                                '--virtual-time-budget=8000', '--dump-dom', 'file://' + pagina],
+                               capture_output=True, text=True, timeout=180)
+            m = re.search(r'<pre id="prerender">(.*?)</pre>', r.stdout, re.S)
+            if not m:
+                print(f'aviso: {k}: no se pudo pintar; va sin prerender')
+                continue
+            res[k] = json.loads(html.unescape(m[1]))
+    return res
+
+
+def resumir(texto, n=158):
+    texto = ' '.join(texto.split())
+    return texto if len(texto) <= n else texto[:n].rsplit(' ', 1)[0].rstrip(',;:') + '…'
+
+
 def paginas(_args=None):
-    """Una index.html por idioma (la raíz en español, el resto en su carpeta) desde la plantilla, más el sitemap."""
+    """Una index.html por idioma (la raíz en español, el resto en su carpeta) desde la plantilla, con la portada ya
+    pintada, y una por sección (docs/<idioma>/<sección>/); una 404.html por idioma, el sitemap, robots.txt,
+    i18n/idiomas.js, y las cabeceras y las rutas con función de Cloudflare (_headers y _routes.json)."""
     from string import Template
     plantilla = Template(open(os.path.join(MEDIR, 'plantilla_web.html'), encoding='utf-8').read())
-    url = lambda k: WEB + PAGINAS[k]['carpeta']
-    alternativas = '\n'.join([f'<link rel="alternate" hreflang="{v["html"]}" href="{url(k)}">' for k, v in PAGINAS.items()]
-                             + [f'<link rel="alternate" hreflang="x-default" href="{url(IDIOMA_POR_DEFECTO)}">'])
-    for k, v in PAGINAS.items():
-        base = '../' * v['carpeta'].count('/')
-        enlace = lambda o: (f'<a href="{base}{o["carpeta"]}" hreflang="{o["html"]}" lang="{o["html"]}"'
-                            + (' aria-current="true"' if o is v else '') + f'>{html.escape(o["corto"])}</a>')
-        # Los idiomas sin «menu» salen como botones; los demás, en un desplegable <details> (funciona sin JS).
-        botones = ''.join(enlace(o) for o in PAGINAS.values() if not o.get('menu'))
-        extra = [o for o in PAGINAS.values() if o.get('menu')]
-        if extra:
-            activo = bool(v.get('menu'))
-            etiqueta = html.escape(v['corto']) if activo else '＋'
-            botones += (f'<details class="idiomas-mas"{" data-activo" if activo else ""}>'
-                        f'<summary aria-label="Más idiomas · More languages">{etiqueta}</summary>'
-                        f'<div class="idiomas-pop">{"".join(enlace(o) for o in extra)}</div></details>')
-        scripts = ''.join(f'<script src="{base}i18n/{o}.js"></script>\n' for o in PAGINAS)
+    url = lambda k, sec='': WEB + PAGINAS[k]['carpeta'] + (f'{sec}/' if sec else '')
+    idiomas_js()
+    parientes_js()
+
+    def escribir(k, sec='', pre=None):
+        v = PAGINAS[k]
+        base = '../' * (v['carpeta'].count('/') + (1 if sec else 0))
+        alternativas = '\n'.join([f'<link rel="alternate" hreflang="{o["html"]}" href="{url(j, sec)}">' for j, o in PAGINAS.items()]
+                                 + [f'<link rel="alternate" hreflang="x-default" href="{url(IDIOMA_POR_DEFECTO, sec)}">'])
+        # El desplegable de idiomas (funciona sin JS con <details>): cada uno, con su nombre en su lengua.
+        enlace = lambda o: (f'<a href="{base}{o["carpeta"]}{sec + "/" if sec else ""}" hreflang="{o["html"]}" lang="{o["html"]}"'
+                            + (' aria-current="true"' if o is v else '') + f'>{html.escape(o["nombre"])}</a>')
+        botones = (f'<summary aria-label="Idioma · Language · 语言: {html.escape(v["nombre"])}">{GLOBO}'
+                   f'<span>{html.escape(v["nombre"])}</span></summary>'
+                   f'<div class="pop" id="idiomas">{"".join(enlace(o) for o in PAGINAS.values())}</div>')
+        # El español (por si a una traducción le falta una clave), el de la página y, de los demás, lo justo.
+        scripts = ''.join(f'<script src="{base}i18n/{o}.js"></script>\n' for o in dict.fromkeys(['es', k, 'idiomas']))
+        tit_sec = (pre or {}).get('titulo') if sec else None
+        desc = resumir(pre['desc']) if sec and pre and pre.get('desc') else v['descripcion']
+        ld = {'@context': 'https://schema.org', '@type': 'WebPage' if sec else 'WebSite', 'name': tit_sec or 'PDF Arena',
+              'url': url(k, sec), 'inLanguage': v['html'], 'description': desc}
+        if sec:
+            ld['isPartOf'] = {'@type': 'WebSite', 'name': 'PDF Arena', 'url': url(k)}
+        ld = json.dumps(ld, ensure_ascii=False).replace('</', '<\\/')
         texto = plantilla.substitute(
-            idioma=k, html=v['html'], base=base, web=WEB, url=url(k), alternativas=alternativas, og_locale=v['og_locale'],
-            titulo=html.escape(v['titulo']), descripcion=html.escape(v['descripcion']),
-            noscript=html.escape(v['noscript']), idiomas=botones, i18n=scripts.rstrip('\n'))
-        os.makedirs(os.path.join(DOCS, v['carpeta']), exist_ok=True)
-        with open(os.path.join(DOCS, v['carpeta'], 'index.html'), 'w', encoding='utf-8') as f:
+            idioma=k, html=v['html'], base=base, web=WEB, url=url(k, sec), alternativas=alternativas, og_locale=v['og_locale'],
+            titulo=html.escape(f'{tit_sec or v["titulo"]} · PDF Arena'), lema=html.escape(v['titulo']),
+            lema_og=html.escape(tit_sec or v['titulo']), seccion=sec,
+            descripcion=html.escape(desc), og_alt=html.escape(v['og_alt']), saltar=html.escape(v['saltar']),
+            noscript=html.escape(v['noscript']), idiomas=botones, i18n=scripts.rstrip('\n'),
+            jsonld=f'<script type="application/ld+json">{ld}</script>', contenido=(pre or {}).get('html', ''))
+        carpeta = os.path.join(DOCS, v['carpeta'], sec)
+        os.makedirs(carpeta, exist_ok=True)
+        with open(os.path.join(carpeta, 'index.html'), 'w', encoding='utf-8') as f:
             f.write(texto)
-    enlaces = ''.join(f'    <xhtml:link rel="alternate" hreflang="{v["html"]}" href="{url(k)}"/>\n' for k, v in PAGINAS.items())
+
+    # Primero, sin pintar (es de donde se pinta); luego, pintadas.
+    for k in PAGINAS:
+        escribir(k)
+    pre = prerender()
+    secciones = [s for s in next(iter(pre.values()), {}) if s != 'resumen']
+    # Las páginas de sección de antes que ya no existan (una sección quitada), fuera.
+    for k, v in PAGINAS.items():
+        for d in glob.glob(os.path.join(DOCS, v['carpeta'], '*', 'index.html')):
+            nombre = os.path.basename(os.path.dirname(d))
+            if nombre not in PAGINAS and nombre not in secciones and nombre not in ('i18n', 'img', 'fuentes'):
+                os.remove(d)
+                os.rmdir(os.path.dirname(d))
+    for k in PAGINAS:
+        if k not in pre:
+            continue
+        escribir(k, '', pre[k].get('resumen'))
+        for sec in secciones:
+            escribir(k, sec, pre[k].get(sec))
+        # La 404 de cada idioma (Cloudflare sirve la de la carpeta más cercana), con rutas absolutas: sale en cualquier dirección.
+    for k, v in PAGINAS.items():
+        tit, txt, volver = (html.escape(x) for x in v['no_encontrada'])
+        otros = ' · '.join(f'<a href="/{o["carpeta"]}" lang="{o["html"]}">{html.escape(o["nombre"])}</a>'
+                           for o in PAGINAS.values() if o is not v)
+        with open(os.path.join(DOCS, v['carpeta'], '404.html'), 'w', encoding='utf-8') as f:
+            f.write(PAGINA_404.format(lang=v['html'], titulo=tit, texto=txt, volver=volver, carpeta=v['carpeta'], otros=otros))
+    hoy = datetime.date.today().isoformat()
+
+    def entrada(sec):
+        enlaces = ''.join(f'    <xhtml:link rel="alternate" hreflang="{v["html"]}" href="{url(k, sec)}"/>\n' for k, v in PAGINAS.items())
+        enlaces += f'    <xhtml:link rel="alternate" hreflang="x-default" href="{url(IDIOMA_POR_DEFECTO, sec)}"/>\n'
+        return ''.join(f'  <url>\n    <loc>{url(k, sec)}</loc>\n    <lastmod>{hoy}</lastmod>\n{enlaces}  </url>\n' for k in PAGINAS)
     with open(os.path.join(DOCS, 'sitemap.xml'), 'w', encoding='utf-8') as f:
         f.write('<?xml version="1.0" encoding="UTF-8"?>\n'
                 '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
-                + ''.join(f'  <url>\n    <loc>{url(k)}</loc>\n{enlaces}  </url>\n' for k in PAGINAS)
-                + '</urlset>\n')
+                + ''.join(entrada(sec) for sec in ['', *secciones]) + '</urlset>\n')
     with open(os.path.join(DOCS, 'robots.txt'), 'w', encoding='utf-8') as f:
         f.write(f'User-agent: *\nAllow: /\n\nSitemap: {WEB}sitemap.xml\n')
-    print(f'docs/: {len(PAGINAS)} páginas ({", ".join(k for k in PAGINAS)}), sitemap.xml y robots.txt')
+    with open(os.path.join(DOCS, '_headers'), 'w', encoding='utf-8') as f:
+        f.write(CABECERAS)
+    # Las únicas páginas que pasan por functions/_middleware.js: las portadas, que son las que llevan ?lector= y ?a=&b=.
+    with open(os.path.join(DOCS, '_routes.json'), 'w', encoding='utf-8') as f:
+        json.dump({'version': 1, 'include': ['/' + v['carpeta'] for v in PAGINAS.values()], 'exclude': []}, f)
+        f.write('\n')
+    print(f'docs/: {len(PAGINAS)} idiomas ({", ".join(PAGINAS)}), {len(pre)} con la portada pintada y {len(secciones)} '
+          'secciones cada uno; sus 404, sitemap.xml, robots.txt, idiomas.js, _headers y _routes.json')
 
 
 _REFS = {}
 
 
 def diferencia(img, pdf, n, semilla):
-    """Diferencia media por canal entre el dibujo `img` y la respuesta calculada de su ronda, o None."""
+    """Diferencia media por canal entre el dibujo `img` (de `dibujo`; None si no hay) y la respuesta calculada de su ronda,
+    o None."""
     ref = ruta_referencia(pdf, n, semilla)
-    if not os.path.exists(img) or ref is None:
+    if not img or ref is None:
         return None
     if ref not in _REFS:
         _REFS[ref] = leer_ppm(ref).astype(np.int16)
@@ -1584,7 +2195,7 @@ def diferencia(img, pdf, n, semilla):
 def otras_medidas(img, pdf, n, semilla):
     """(ancho, alto, ancho y alto de la respuesta) si el dibujo no tiene las medidas de la página, o None."""
     ref = ruta_referencia(pdf, n, semilla)
-    if not os.path.exists(img) or ref is None:
+    if not img or ref is None:
         return None
     a, b = encajar_como(leer_ppm(img), leer_ppm(ref))
     return None if a.shape == b.shape else (a.shape[1], a.shape[0], b.shape[1], b.shape[0])
@@ -1608,18 +2219,24 @@ def web(_args):
     datos.js es JavaScript y no JSON para que la página funcione también abierta desde el disco (file://).
     """
     try:
-        from PIL import Image
+        import PIL  # noqa: F401
     except ImportError:
         raise SystemExit('la web necesita Pillow: pip install pillow')
+    if MEDIR not in sys.path:
+        sys.path.insert(0, MEDIR)
+    import miniaturas
+    imagenes = miniaturas.Imagenes(DOCS, leer_ppm, encajar_como)
     reg = ultimos()
     if not reg:
         raise SystemExit('no hay resultados: python3 medir/arena.py medir')
+    comprobar_mezclas(reg)
+    # Antes de tocar docs/: que esté el dibujo de cada resultado, y que sea el suyo.
+    dibujos = {k: dibujo(r, r['paginas'][0]) for k, r in reg.items()}
     if not glob.glob(os.path.join(IMAGENES, '**', 'referencia_*.ppm'), recursive=True):
         print('aviso: faltan las respuestas correctas (python3 medir/referencia.py)', file=sys.stderr)
     veredictos = cargar_veredictos()
-    os.makedirs(os.path.join(DOCS, 'img'), exist_ok=True)
-    for viejo in glob.glob(os.path.join(DOCS, 'img', '*.webp')):
-        os.remove(viejo)
+    # Las imágenes llevan en el nombre la huella de lo que las produce (ver miniaturas.py): las que ya están no se
+    # rehacen, y las que no usa nadie se borran al final.
     lectores = lectores_a_mostrar(reg)
     comun, semillas = semilla_comun(reg)
     r0 = next(iter(reg.values()))
@@ -1638,13 +2255,12 @@ def web(_args):
             ref = ruta_referencia(pdf, n, comun)
             titulo, texto = SESION_TEXTO[ses]
             sesiones.append({'id': ses, 'pagina': n, 'titulo': titulo, 'texto': texto,
-                             'referencia': miniatura(ref, f'img/referencia_{pdf}_p{n}.webp', Image)
+                             'referencia': imagenes.dibujo(ref, imagenes.huella_fichero(ref), f'referencia_{pdf}_p{n}')
                              if ref else None})
         pruebas.append({'id': pdf, 'fichero': f'singularidad_{pdf}.pdf', 'peso': peso,
                         'descripcion': md_html(MONSTRUOS[pdf]), 'sesiones': sesiones})
 
     resultados = {}
-    hechas = set()
     for l in lectores:
         for pdf, ses, pags in SESIONES:
             r = reg.get((l, pdf, ses))
@@ -1653,22 +2269,25 @@ def web(_args):
             n = pags[0]
             clase, s, motivo = valor_paso(r, veredictos, 'pagina', n)
             c_abrir, s_abrir, m_abrir = valor_paso(r, veredictos, 'abrir')
-            img = os.path.join(IMAGENES, f'{l}_{pdf}_p{n}.ppm')
+            img = dibujos[l, pdf, ses]
             dif = diferencia(img, pdf, n, r.get('semilla'))
             clase, motivo = con_referencia(clase, motivo, pdf, dif,
                                            None if dif is not None else otras_medidas(img, pdf, n, r.get('semilla')))
             # El dibujo correcto cambia con la semilla: quien se midió con otra lleva su propia respuesta.
             suya = ruta_referencia(pdf, n, r['semilla']) if r['semilla'] != comun else None
-            mini_suya = f'img/referencia_{pdf}_p{n}_{r["semilla"]}.webp'
-            if suya and mini_suya not in hechas:
-                hechas.add(miniatura(suya, mini_suya, Image))
+            mini_suya = suya and imagenes.dibujo(suya, imagenes.huella_fichero(suya), f'referencia_{pdf}_p{n}_{r["semilla"]}')
+            # Dónde falla y cuánto: |dibujo − respuesta de su semilla|, si la hay y tienen las mismas medidas.
+            ref_r = ruta_referencia(pdf, n, r['semilla'])
+            mapa = imagenes.diferencia(img, r['dibujos'][str(n)], ref_r, f'{l}_{pdf}_p{n}_s{r["semilla"]}') \
+                if img and ref_r and dif is not None else None
             resultados[f'{l}:{pdf}:{ses}'] = {
                 'clase': clase, 'pagina': s, 'motivo': motivo,
                 'clase_abrir': c_abrir, 'abrir': s_abrir, 'motivo_abrir': m_abrir,
                 'cpu': r['cpu'], 'rss_mb': r['rss_mb'], 'cortado': r['estado'] in ('limite', 'memoria'),
                 'limite': r['limite'], 'fecha': r['fecha'][:10], 'dif': dif,
-                'imagen': miniatura(img, f'img/{l}_{pdf}_p{n}.webp', Image) if os.path.exists(img) else None,
+                'imagen': imagenes.dibujo(img, r['dibujos'][str(n)], f'{l}_{pdf}_p{n}') if img else None,
                 **({'referencia': mini_suya} if suya else {}),
+                **({'mapa_dif': mapa} if mapa else {}),
             }
 
     datos = {
@@ -1687,8 +2306,10 @@ def web(_args):
         json.dump(datos, f, ensure_ascii=False, indent=1)
         f.write(';\n')
     paginas()
-    imgs = glob.glob(os.path.join(DOCS, 'img', '*.webp'))
-    print(f'docs/datos.js y {len(imgs)} imágenes ({sum(map(os.path.getsize, imgs)) / 2**20:.1f} MB)')
+    borradas = imagenes.limpiar()
+    peso = ', '.join(f'{n} {k} ({b / 2**20:.1f} MB)' for k, (n, b) in sorted(imagenes.peso().items()))
+    print(f'docs/datos.js e imágenes: {peso}; {imagenes.hechas} nuevas, {imagenes.ya_estaban} ya estaban, '
+          f'{borradas} ficheros viejos borrados')
 
 
 # --------------------------------------------------------------------------------------------- hoja
@@ -1778,15 +2399,15 @@ def hoja(_args):
                 continue
             r = reg.get((l, pdf, ses))
             clase, s, motivo = valor_paso(r, veredictos, 'pagina', p)
+            ruta = dibujo(r, p) if r is not None else None
             if r is not None:
-                suyo = os.path.join(IMAGENES, f'{l}_{pdf}_p{p}.ppm'), pdf, p, r.get('semilla')
+                suyo = ruta, pdf, p, r.get('semilla')
                 dif = diferencia(*suyo)
                 clase, motivo = con_referencia(clase, motivo, pdf, dif, None if dif is not None else otras_medidas(*suyo))
             es_na = clase == 'na'
             if not es_na:
                 motivo = '—' if r is None else fmt_lim(r) if clase == 'limite' else fmt_s(s)
-            ruta = os.path.join(IMAGENES, f'{l}_{pdf}_p{p}.ppm')
-            if os.path.exists(ruta):
+            if ruta:
                 mini = Image.fromarray(leer_ppm(ruta))
                 mini.thumbnail((M - 2 * BORDE, M - 2 * BORDE))
                 if es_na:
@@ -1798,6 +2419,24 @@ def hoja(_args):
                          (255, 150, 150) if es_na else (200, 200, 200))
     im.quantize(colors=256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).save(HOJA, optimize=True)
     print(f'{HOJA}: {os.path.getsize(HOJA) / 1024:.0f} KB')
+
+
+def limpiar_medidas(args):
+    """Las carpetas de MEDICIONES que no usa ningún resultado de los que se publican. Solo las lista, si no se pide
+    --borrar: pueden ser de un PR que se está midiendo en su rama."""
+    usadas = {(r['lector'], r.get('carpeta')) for r in ultimos().values()}
+    for nombre in ('paginas_corrientes.jsonl', 'internet.jsonl'):
+        ruta = os.path.join(MEDIR, nombre)
+        if os.path.exists(ruta):
+            with open(ruta) as f:
+                usadas |= {(r['lector'], r.get('carpeta')) for r in map(json.loads, f)}
+    sobran = [d for d in sorted(glob.glob(os.path.join(MEDICIONES, '*', '*')))
+              if tuple(d.split(os.sep)[-2:]) not in usadas]
+    for d in sobran:
+        print(os.path.relpath(d, RAIZ))
+        if args.borrar:
+            shutil.rmtree(d)
+    print(f'{len(sobran)} carpetas sin usar' + (', borradas' if args.borrar else ' (con --borrar se borran)'))
 
 
 def ronda(args):
@@ -1814,6 +2453,8 @@ def ronda(args):
         subprocess.run([sys.executable, os.path.join(RAIZ, gen), 'todos', '--semilla', str(semilla)], check=True)
         subprocess.run([sys.executable, os.path.join(MEDIR, arnes), 'medir', '--lectores', *lectores], check=True)
         subprocess.run([sys.executable, os.path.join(MEDIR, arnes), 'web'], check=True)
+    # los PDFs de internet, de los que salen parte de la interactividad y de los PDFs reales
+    subprocess.run([sys.executable, os.path.join(MEDIR, 'internet.py'), 'medir', '--lectores', *lectores], check=True)
     subprocess.run([sys.executable, os.path.join(MEDIR, 'interactividad.py'), 'medir', '--lectores', *lectores],
                    check=True)
     subprocess.run([sys.executable, os.path.join(MEDIR, 'interactividad.py'), 'web'], check=True)
@@ -1846,6 +2487,9 @@ def main():
     sub.add_parser('web').set_defaults(f=web)
     sub.add_parser('paginas').set_defaults(f=paginas)
     sub.add_parser('hoja').set_defaults(f=hoja)
+    b = sub.add_parser('limpiar')
+    b.add_argument('--borrar', action='store_true')
+    b.set_defaults(f=limpiar_medidas)
     args = ap.parse_args()
     args.f(args)
 

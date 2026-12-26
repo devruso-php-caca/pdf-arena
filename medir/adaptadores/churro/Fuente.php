@@ -104,6 +104,8 @@ final class Fuente {
     private array $enc = [];               // código => nombre
     private bool $hayEnc = false, $simbolica = false;
     private ?string $cid2gid = null;
+    private bool $prestada = false;        // no va incrustada: es una del sistema
+    private ?array $uni = null;            // y si es compuesta, código => unicode
     public int $nat = -1;                 // su número en el núcleo nativo
     private array $memoG = [], $memoC = [], $memoP = [];
 
@@ -133,8 +135,10 @@ final class Fuente {
         elseif (is_array($e)) $base = $pdf->get($e, 'BaseEncoding');
         if (is_string($base) && in_array($base, ['WinAnsiEncoding', 'MacRomanEncoding', 'StandardEncoding'], true)) { $this->hayEnc = true; $b = Nombres::codificacion($base); }
         else $b = $propia ?: ($this->cff && $this->cff->enc && !$this->cff->cid ? [] : Nombres::codificacion('StandardEncoding'));
+        $nada = !$this->tt && !$this->cff && !$this->t1;
+        if ($nada && preg_match('/dingbats|^(?:[A-Z]{6}\+)?Symbol/i', (string)$pdf->get($f, 'BaseFont', ''), $m)) $b = Nombres::codificacion(strtolower($m[0]) === 'dingbats' ? 'ZapfDingbats' : 'Symbol');
         $this->diferencias($e, $b);
-        if (!$this->tt && !$this->cff && !$this->t1) $this->sistema((string)$pdf->get($f, 'BaseFont', 'Helvetica'), (int)$pdf->get($d, 'Flags', 0));
+        if ($nada) $this->sistema((string)$pdf->get($f, 'BaseFont', 'Helvetica'), (int)$pdf->get($d, 'Flags', 0));
     }
 
     private function diferencias(mixed $e, array $b): void {
@@ -159,6 +163,7 @@ final class Fuente {
                 $x = $pdf->decodificar($s);
                 $c = substr($x, 0, 4);
                 if ($c === "\0\1\0\0" || $c === 'true' || $c === 'OTTO' || $c === 'ttcf') $this->tt = new TrueType($x);
+                elseif (str_starts_with($c, "\1\0") && ord($c[3]) <= 4) $this->cff = new Cff($x);
                 elseif ($c === '%!PS' || $c === '%!Fo' || ($x[0] ?? '') === "\x80" || $k === 'FontFile') $this->t1 = new Type1($x);
                 else $this->cff = new Cff($x);
                 if ($this->tt && $this->tt->cff) { $this->cff = $this->tt->cff; if (!$this->tt->porUnicode(65)) $this->tt = null; }
@@ -178,6 +183,9 @@ final class Fuente {
         $fija = (bool)preg_match('/courier|mono|consol/i', $n) || ($flags & 1);
         $serif = (bool)preg_match('/times|serif|roman|georgia|garamond|minion/i', $n) && !preg_match('/sans/i', $n) || (!preg_match('/helvet|arial/i', $n) && ($flags & 2));
         $v = ($neg ? 1 : 0) + ($cur ? 2 : 0);
+        $this->prestada = true;
+        $propia = self::porFamilia($n, $v);
+        if ($propia !== null) { $memo[$propia] ??= new TrueType((string)file_get_contents($propia)); $this->tt = $memo[$propia]; $this->simbolica = false; $this->hayEnc = true; return; }
         $k = ($fija ? 'c' : ($serif ? 't' : 'h')) . $v;
         if (!array_key_exists($k, $memo)) {
             $suf = ['', ' Bold', ' Italic', ' Bold Italic'][$v];
@@ -203,6 +211,45 @@ final class Fuente {
         if ($memo[$k] === null) return;
         $this->tt = $memo[$k];
         $this->simbolica = false; $this->hayEnc = true;
+    }
+
+    /** La fuente del sistema que se llama igual, si la hay: "ArialNarrow,Bold" es "Arial Narrow Bold.ttf". */
+    private static function porFamilia(string $n, int $v): ?string {
+        static $hay = null;
+        $raiz = fn(string $s) => preg_replace('/[^a-z0-9]|bold|italic|oblique|regular|psmt$|mt$|ps$/', '', strtolower($s));
+        if (stripos($n, 'dingbats') !== false || preg_match('/^symbol/i', $n)) {
+            $r = '/System/Library/Fonts/' . (stripos($n, 'dingbats') !== false ? 'ZapfDingbats' : 'Symbol') . '.ttf';
+            return is_readable($r) ? $r : null;
+        }
+        $f = $raiz($n);
+        if ($f === '' || in_array($f, ['arial', 'helvetica', 'times', 'timesnewroman', 'courier', 'couriernew'], true)) return null;
+        if ($hay === null) {
+            $hay = [];
+            foreach (glob('/System/Library/Fonts/Supplemental/*.ttf') ?: [] as $r) {
+                $b = basename($r, '.ttf');
+                $hay[$raiz($b)][(stripos($b, 'bold') !== false ? 1 : 0) + (stripos($b, 'italic') !== false ? 2 : 0)] ??= $r;
+            }
+        }
+        return $hay[$f][$v] ?? $hay[$f][0] ?? null;
+    }
+
+    /** /ToUnicode: código => unicode. Solo hace falta para las fuentes compuestas sin incrustar. */
+    private function aUnicode(mixed $s): array {
+        if (!$s instanceof Stm) return [];
+        $t = $this->pdf->decodificar($s);
+        $u = fn(string $h) => hexdec(substr($h, 0, 4));
+        $o = [];
+        preg_match_all('/beginbf(char|range)(.*?)endbf/s', $t, $m, PREG_SET_ORDER);
+        foreach ($m as [, $tipo, $c]) {
+            if ($tipo === 'char') { preg_match_all('/<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>/', $c, $x, PREG_SET_ORDER); foreach ($x as $q) $o[hexdec($q[1])] = $u($q[2]); continue; }
+            preg_match_all('/<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>\s*(?:<([0-9A-Fa-f]+)>|\[([^\]]*)\])/', $c, $x, PREG_SET_ORDER);
+            foreach ($x as $q) {
+                $a = hexdec($q[1]); $b = min(hexdec($q[2]), $a + 65535);
+                if (isset($q[4])) { preg_match_all('/<([0-9A-Fa-f]+)>/', $q[4], $y); foreach ($y[1] as $i => $h) $o[$a + $i] = $u($h); }
+                else for ($i = $a, $v = $u($q[3]); $i <= $b; $i++) $o[$i] = $v++;
+            }
+        }
+        return $o;
     }
 
     /** [negrita, cursiva] de una cara de una colección, según su nombre de estilo. */
@@ -257,7 +304,10 @@ final class Fuente {
         }
         $m = $pdf->get($df, 'CIDToGIDMap');
         if ($m instanceof Stm) $this->cid2gid = $pdf->decodificar($m);
-        if (!$this->tt && !$this->cff && !$this->t1) $this->sistema((string)$pdf->get($df, 'BaseFont', 'Helvetica'), (int)$pdf->get($d, 'Flags', 0));
+        if (!$this->tt && !$this->cff && !$this->t1) {
+            $this->sistema((string)$pdf->get($df, 'BaseFont', 'Helvetica'), (int)$pdf->get($d, 'Flags', 0));
+            $this->uni = $this->aUnicode($pdf->get($f, 'ToUnicode'));
+        }
     }
 
     /**
@@ -269,16 +319,24 @@ final class Fuente {
         if ($this->cmap === null) {
             $u = $this->tipo3 ? abs($this->matriz[0]) ?: 0.001 : 0.001;
             foreach (unpack('C*', $s) ?: [] as $c) {
-                $o[] = $this->memoC[$c] ??= [$this->tipo3 ? ($this->enc[$c] ?? '') : $this->glifo($c), $this->ancho($c) * $u, $c === 32, 0.0, 0.0];
+                $o[] = $this->memoC[$c] ??= [$this->tipo3 ? ($this->enc[$c] ?? '') : ($this->prestada && $this->anchos ? $this->estrecha((int)$this->glifo($c), $this->ancho($c)) : $this->glifo($c)), $this->ancho($c) * $u, $c === 32, 0.0, 0.0];
             }
             return $o;
         }
         foreach ($this->cmap->partir($s) as [$c, $cid, $n]) {
             $w = $this->anchos[$cid] ?? $this->anchoDef;
-            if ($this->vertical) { [$w1, $vx, $vy] = $this->vert[$cid] ?? [$this->dw2[1], $w / 2, $this->dw2[0]]; $o[] = [$this->gidDeCid($cid), $w1 / 1000, $n === 1 && $c === 32, $vx / 1000, $vy / 1000]; }
-            else $o[] = [$this->gidDeCid($cid), $w / 1000, $n === 1 && $c === 32, 0.0, 0.0];
+            if ($this->uni !== null && ($u = $this->uni[$c] ?? null) !== null) $g = $this->estrecha($this->tt?->porUnicode($u) ?? 0, $w);
+            else $g = $this->gidDeCid($cid);
+            if ($this->vertical) { [$w1, $vx, $vy] = $this->vert[$cid] ?? [$this->dw2[1], $w / 2, $this->dw2[0]]; $o[] = [$g, $w1 / 1000, $n === 1 && $c === 32, $vx / 1000, $vy / 1000]; }
+            else $o[] = [$g, $w / 1000, $n === 1 && $c === 32, 0.0, 0.0];
         }
         return $o;
+    }
+
+    /** Una letra prestada que no cabe en el ancho que dice el PDF se estrecha hasta que quepa: el glifo pasa a ser "gid*escala". */
+    private function estrecha(int $g, float $w): int|string {
+        $a = $this->tt ? $this->tt->avance($g) : 0.0;
+        return $w > 0.0 && $a > $w * 1.02 ? $g . '*' . round($w / $a, 4) : $g;
     }
 
     /** Para el núcleo nativo: 0, que lo haga PHP; 1, códigos de un byte; 2, de dos. */
@@ -313,6 +371,7 @@ final class Fuente {
                 $g = $u !== null ? $t->porUnicode($u) : 0;
                 if (!$g && $u !== null && $t->tieneCmap(1, 0)) { $m = array_search($n, Nombres::codificacion('MacRomanEncoding'), true); if ($m !== false) $g = $t->cmap(1, 0, $m); }
                 if (!$g) $g = $t->porNombre($n);
+                if (!$g && preg_match('/^g(?:id|lyph)?(\d+)$/', $n, $q) && (int)$q[1] < $t->n) $g = (int)$q[1];      // "g5167": el propio número
                 if ($g) return $g;
             }
             foreach ([[3, 0, $c], [3, 0, 0xf000 + $c], [1, 0, $c]] as [$p, $e, $q]) { $g = $t->cmap($p, $e, $q); if ($g) return $g; }
@@ -335,6 +394,7 @@ final class Fuente {
         elseif ($this->cff) { $s = $this->cff->contorno((int)$g); $m = $this->cff->matriz((int)$g); }
         elseif ($this->tt) { $s = $this->tt->contorno((int)$g); $m = $this->tt->matriz(); }
         else return [];
+        if ($this->prestada && is_string($g) && ($p = strpos($g, '*'))) $m[0] *= (float)substr($g, $p + 1);
         $o = [];
         foreach ($s as $x) {
             for ($i = 1, $n = count($x); $i < $n; $i += 2) {

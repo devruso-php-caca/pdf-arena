@@ -1,0 +1,9 @@
+#!/bin/sh
+# lectorJavaPhpero, un lector de PDF a medias entre PHP y Java.
+#   lectorJavaPhpero documento.pdf                         abre el visor en el navegador
+#   lectorJavaPhpero fichero.pdf LADO PREFIJO PAG [PAG...] dibuja páginas a PPM (protocolo de pdf-arena)
+yo=$0
+while [ -h "$yo" ]; do l=$(readlink "$yo"); case $l in /*) yo=$l ;; *) yo=$(dirname "$yo")/$l ;; esac; done
+d=$(cd "$(dirname "$yo")" && pwd)
+que=visor; [ $# -ge 4 ] && que=arena
+exec "${LECTORJAVAPHPERO_PHP:-php}" -d opcache.enable_cli=1 -d opcache.jit=tracing -d opcache.jit_buffer_size=64M "$d/php/$que.php" "$@"

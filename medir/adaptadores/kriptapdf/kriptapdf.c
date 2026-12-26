@@ -2,6 +2,9 @@
 // (kret_pdf_engine.h, funciones bp_*), así que este adaptador es el de kret-pdf-engine
 // (../kret-pdf-engine/kret_pdf_engine.c, de no0bie) con otro nombre y otra versión. Protocolo: ver ../comun.h.
 // Se compila con `medir/arena.py compilar` (ver CMakeLists.txt de esta carpeta).
+#ifdef __APPLE__
+#define _DARWIN_C_SOURCE  // para pthread_set_qos_class_self_np
+#endif
 #ifndef _POSIX_C_SOURCE
 #define _POSIX_C_SOURCE 200809L
 #endif
@@ -12,6 +15,10 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#ifdef __APPLE__
+#include <pthread.h>
+#include <pthread/qos.h>
+#endif
 
 #include "kret_pdf_engine.h"
 #include "comun.h"
@@ -63,6 +70,10 @@ static int guardar_ppm_desde_rgba(const char *ruta, const uint8_t *rgba, int w, 
 }
 
 int main(int argc, char **argv) {
+#ifdef __APPLE__
+    // La prioridad de una aplicación con ventana; los hilos del motor la heredan.
+    (void)pthread_set_qos_class_self_np(QOS_CLASS_USER_INITIATED, 0);
+#endif
     if (argc < 5) {
         fprintf(stderr, "uso: %s FICHERO LADO_PX PREFIJO PAGINA [PAGINA...]\n", argv[0]);
         return 2;

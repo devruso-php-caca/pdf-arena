@@ -3,5 +3,8 @@
   "orden": 7,
   "nota": "Evince, Okular",
   "repo": "https://gitlab.freedesktop.org/poppler/poppler",
-  "comando": "estandar"
+  "comando": "estandar",
+  "parientes": [
+    {"de": "xpdf", "tipo": "deriva", "que": "el de la versión 3.0", "prueba": "https://poppler.freedesktop.org/"}
+  ]
 }

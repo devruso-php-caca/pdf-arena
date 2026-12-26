@@ -256,17 +256,6 @@
 566
 ]
 },
-"annotation-border-styles": {
-"jueces": [
-"mupdf",
-"pdfium",
-"poppler"
-],
-"px": [
-800,
-566
-]
-},
 "annotation-button-widget": {
 "jueces": [
 "mupdf",
@@ -408,17 +397,6 @@
 "px": [
 330,
 800
-]
-},
-"annotation-tx": {
-"jueces": [
-"mupdf",
-"pdfium",
-"poppler"
-],
-"px": [
-800,
-619
 ]
 },
 "annotation-tx2": {
@@ -1084,8 +1062,8 @@
 "bug1724918": {
 "jueces": [
 "mupdf",
-"pdfium",
-"poppler"
+"poppler",
+"pdfkit"
 ],
 "px": [
 800,
@@ -1117,8 +1095,8 @@
 "bug1770750": {
 "jueces": [
 "mupdf",
-"pdfium",
-"poppler"
+"poppler",
+"pdfkit"
 ],
 "px": [
 800,
@@ -1139,8 +1117,8 @@
 "bug1782564": {
 "jueces": [
 "mupdf",
-"pdfium",
-"poppler"
+"poppler",
+"pdfkit"
 ],
 "px": [
 800,
@@ -1161,8 +1139,8 @@
 "bug1796741": {
 "jueces": [
 "mupdf",
-"pdfium",
-"poppler"
+"poppler",
+"pdfkit"
 ],
 "px": [
 800,
@@ -1183,8 +1161,8 @@
 "bug1802888": {
 "jueces": [
 "mupdf",
-"pdfium",
-"poppler"
+"poppler",
+"pdfkit"
 ],
 "px": [
 800,
@@ -1216,8 +1194,8 @@
 "bug1811694": {
 "jueces": [
 "mupdf",
-"pdfium",
-"poppler"
+"poppler",
+"pdfkit"
 ],
 "px": [
 800,
@@ -1249,8 +1227,8 @@
 "bug1825002": {
 "jueces": [
 "mupdf",
-"pdfium",
-"poppler"
+"poppler",
+"pdfkit"
 ],
 "px": [
 800,
@@ -1381,8 +1359,8 @@
 "bug1918115": {
 "jueces": [
 "mupdf",
-"pdfium",
-"poppler"
+"poppler",
+"pdfkit"
 ],
 "px": [
 800,
@@ -1447,8 +1425,8 @@
 "bug1947248_forms": {
 "jueces": [
 "mupdf",
-"pdfium",
-"poppler"
+"poppler",
+"pdfkit"
 ],
 "px": [
 800,
@@ -1480,8 +1458,8 @@
 "bug1963407": {
 "jueces": [
 "mupdf",
-"pdfium",
-"poppler"
+"poppler",
+"pdfkit"
 ],
 "px": [
 800,
@@ -1642,28 +1620,6 @@
 619
 ]
 },
-"bug2099432_w": {
-"jueces": [
-"mupdf",
-"pdfium",
-"poppler"
-],
-"px": [
-800,
-800
-]
-},
-"bug2099432_w2": {
-"jueces": [
-"mupdf",
-"pdfium",
-"poppler"
-],
-"px": [
-800,
-800
-]
-},
 "bug793632": {
 "jueces": [
 "mupdf",
@@ -1700,8 +1656,8 @@
 "bug854315": {
 "jueces": [
 "mupdf",
-"pdfium",
-"poppler"
+"poppler",
+"pdfkit"
 ],
 "px": [
 800,
@@ -1917,17 +1873,6 @@
 566
 ]
 },
-"checkbox_no_appearance": {
-"jueces": [
-"mupdf",
-"pdfium",
-"poppler"
-],
-"px": [
-800,
-800
-]
-},
 "chrome-text-selection-markedContent": {
 "jueces": [
 "mupdf",
@@ -2074,8 +2019,8 @@
 "dates": {
 "jueces": [
 "mupdf",
-"pdfium",
-"poppler"
+"poppler",
+"pdfkit"
 ],
 "px": [
 800,
@@ -2261,8 +2206,8 @@
 "fields_order": {
 "jueces": [
 "mupdf",
-"pdfium",
-"poppler"
+"poppler",
+"pdfkit"
 ],
 "px": [
 800,
@@ -2349,8 +2294,8 @@
 "form_two_pages": {
 "jueces": [
 "mupdf",
-"pdfium",
-"poppler"
+"poppler",
+"pdfkit"
 ],
 "px": [
 800,
@@ -2377,17 +2322,6 @@
 "px": [
 800,
 566
-]
-},
-"franz_2": {
-"jueces": [
-"mupdf",
-"pdfium",
-"poppler"
-],
-"px": [
-200,
-800
 ]
 },
 "freetexts": {
@@ -3028,17 +2962,6 @@
 619
 ]
 },
-"issue12750": {
-"jueces": [
-"mupdf",
-"pdfium",
-"poppler"
-],
-"px": [
-800,
-619
-]
-},
 "issue12798_page1_reduced": {
 "jueces": [
 "mupdf",
@@ -3251,8 +3174,8 @@
 "issue14023": {
 "jueces": [
 "mupdf",
-"pdfium",
-"poppler"
+"poppler",
+"pdfkit"
 ],
 "px": [
 800,
@@ -3350,8 +3273,8 @@
 "issue14307": {
 "jueces": [
 "mupdf",
-"pdfium",
-"poppler"
+"poppler",
+"pdfkit"
 ],
 "px": [
 800,
@@ -3391,22 +3314,11 @@
 800
 ]
 },
-"issue14497": {
-"jueces": [
-"mupdf",
-"pdfium",
-"poppler"
-],
-"px": [
-566,
-800
-]
-},
 "issue14502": {
 "jueces": [
 "mupdf",
-"pdfium",
-"poppler"
+"poppler",
+"pdfkit"
 ],
 "px": [
 800,
@@ -3449,8 +3361,8 @@
 "issue14705": {
 "jueces": [
 "mupdf",
-"pdfium",
-"poppler"
+"poppler",
+"pdfkit"
 ],
 "px": [
 800,
@@ -3504,8 +3416,8 @@
 "issue14862": {
 "jueces": [
 "mupdf",
-"pdfium",
-"poppler"
+"poppler",
+"pdfkit"
 ],
 "px": [
 800,
@@ -3680,8 +3592,8 @@
 "issue15597": {
 "jueces": [
 "mupdf",
-"pdfium",
-"poppler"
+"poppler",
+"pdfkit"
 ],
 "px": [
 800,
@@ -3746,8 +3658,8 @@
 "issue15815": {
 "jueces": [
 "mupdf",
-"pdfium",
-"poppler"
+"poppler",
+"pdfkit"
 ],
 "px": [
 800,
@@ -3757,8 +3669,8 @@
 "issue15818": {
 "jueces": [
 "mupdf",
-"pdfium",
-"poppler"
+"poppler",
+"pdfkit"
 ],
 "px": [
 800,
@@ -3988,8 +3900,8 @@
 "issue17064_readonly": {
 "jueces": [
 "mupdf",
-"pdfium",
-"poppler"
+"poppler",
+"pdfkit"
 ],
 "px": [
 800,
@@ -4044,22 +3956,11 @@
 "jueces": [
 "mupdf",
 "pdfium",
-"poppler"
+"pdfkit"
 ],
 "px": [
 800,
 800
-]
-},
-"issue17540": {
-"jueces": [
-"mupdf",
-"pdfium",
-"poppler"
-],
-"px": [
-800,
-619
 ]
 },
 "issue17554": {
@@ -4164,23 +4065,12 @@
 "issue17998": {
 "jueces": [
 "mupdf",
-"pdfium",
-"poppler"
-],
-"px": [
-800,
-619
-]
-},
-"issue18042": {
-"jueces": [
-"pdfium",
 "poppler",
 "pdfkit"
 ],
 "px": [
 800,
-800
+619
 ]
 },
 "issue18059": {
@@ -4285,8 +4175,8 @@
 "issue18536": {
 "jueces": [
 "mupdf",
-"pdfium",
-"poppler"
+"poppler",
+"pdfkit"
 ],
 "px": [
 800,
@@ -4307,8 +4197,8 @@
 "issue18561": {
 "jueces": [
 "mupdf",
-"pdfium",
-"poppler"
+"poppler",
+"pdfkit"
 ],
 "px": [
 800,
@@ -4538,8 +4428,8 @@
 "issue19389": {
 "jueces": [
 "mupdf",
-"pdfium",
-"poppler"
+"poppler",
+"pdfkit"
 ],
 "px": [
 800,
@@ -4583,7 +4473,7 @@
 "jueces": [
 "mupdf",
 "pdfium",
-"poppler"
+"pdfkit"
 ],
 "px": [
 800,
@@ -4593,23 +4483,12 @@
 "issue19532": {
 "jueces": [
 "mupdf",
-"pdfium",
-"poppler"
+"poppler",
+"pdfkit"
 ],
 "px": [
 800,
 563
-]
-},
-"issue19633": {
-"jueces": [
-"mupdf",
-"pdfium",
-"poppler"
-],
-"px": [
-513,
-800
 ]
 },
 "issue19800": {
@@ -4733,17 +4612,6 @@
 567
 ]
 },
-"issue20294_reduced": {
-"jueces": [
-"mupdf",
-"pdfium",
-"poppler"
-],
-"px": [
-480,
-800
-]
-},
 "issue20319_1": {
 "jueces": [
 "mupdf",
@@ -4790,9 +4658,9 @@
 },
 "issue20453": {
 "jueces": [
-"mupdf",
 "pdfium",
-"poppler"
+"poppler",
+"pdfkit"
 ],
 "px": [
 800,
@@ -5052,17 +4920,6 @@
 566
 ]
 },
-"issue22487": {
-"jueces": [
-"mupdf",
-"pdfium",
-"poppler"
-],
-"px": [
-734,
-800
-]
-},
 "issue22489": {
 "jueces": [
 "mupdf",
@@ -5155,7 +5012,7 @@
 "jueces": [
 "mupdf",
 "pdfium",
-"poppler"
+"pdfkit"
 ],
 "px": [
 800,
@@ -5479,17 +5336,6 @@
 "px": [
 800,
 566
-]
-},
-"issue4260_reduced": {
-"jueces": [
-"mupdf",
-"poppler",
-"pdfkit"
-],
-"px": [
-566,
-800
 ]
 },
 "issue4304": {
@@ -7098,17 +6944,6 @@
 800
 ]
 },
-"issue_cmap12": {
-"jueces": [
-"mupdf",
-"pdfium",
-"poppler"
-],
-"px": [
-800,
-800
-]
-},
 "javauninstall-7r": {
 "jueces": [
 "mupdf",
@@ -7118,17 +6953,6 @@
 "px": [
 800,
 566
-]
-},
-"jbig2_file_header": {
-"jueces": [
-"pdfium",
-"poppler",
-"pdfkit"
-],
-"px": [
-600,
-800
 ]
 },
 "jbig2_symbol_offset": {
@@ -7156,8 +6980,8 @@
 "js-authors": {
 "jueces": [
 "mupdf",
-"pdfium",
-"poppler"
+"poppler",
+"pdfkit"
 ],
 "px": [
 800,
@@ -7305,17 +7129,6 @@
 "px": [
 800,
 619
-]
-},
-"multiple-filters-length-zero": {
-"jueces": [
-"pdfium",
-"poppler",
-"pdfkit"
-],
-"px": [
-800,
-618
 ]
 },
 "named_dest_collision_for_editor": {
@@ -8121,17 +7934,6 @@
 619
 ]
 },
-"perf_transparency_groups": {
-"jueces": [
-"pdfium",
-"poppler",
-"pdfkit"
-],
-"px": [
-800,
-618
-]
-},
 "perf_transparency_soft_masks": {
 "jueces": [
 "mupdf",
@@ -8144,17 +7946,6 @@
 ]
 },
 "personwithdog": {
-"jueces": [
-"mupdf",
-"pdfium",
-"poppler"
-],
-"px": [
-800,
-619
-]
-},
-"poppler-90-0-fuzzed": {
 "jueces": [
 "mupdf",
 "pdfium",
@@ -8207,28 +7998,6 @@
 "px": [
 800,
 619
-]
-},
-"pr19449": {
-"jueces": [
-"mupdf",
-"pdfium",
-"poppler"
-],
-"px": [
-800,
-619
-]
-},
-"pr20043": {
-"jueces": [
-"mupdf",
-"pdfium",
-"poppler"
-],
-"px": [
-619,
-800
 ]
 },
 "pr4922": {
@@ -8410,8 +8179,8 @@
 "secHandler": {
 "jueces": [
 "mupdf",
-"pdfium",
-"poppler"
+"poppler",
+"pdfkit"
 ],
 "px": [
 800,
@@ -8708,7 +8477,7 @@
 "jueces": [
 "mupdf",
 "pdfium",
-"poppler"
+"pdfkit"
 ],
 "px": [
 800,
@@ -8980,5 +8749,5 @@
 ]
 }
 },
-"total": 999
+"total": 985
 }

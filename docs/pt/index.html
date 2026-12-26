@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <!-- Generado por `python3 medir/arena.py paginas` desde medir/plantilla_web.html: no editar a mano. -->
-<html lang="pt" data-idioma="pt" data-base="../">
+<html lang="pt" data-idioma="pt" data-base="../" data-lema="Viemos aqui para ver quem tem o leitor maior" data-seccion="">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Viemos aqui para ver quem tem o leitor maior</title>
-<meta name="description" content="Andamos à procura do melhor leitor de PDF do mundo">
+<title>Viemos aqui para ver quem tem o leitor maior · PDF Arena</title>
+<meta name="theme-color" content="#f1f1ef" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f0f10" media="(prefers-color-scheme: dark)">
+<meta name="description" content="Andamos à procura do melhor leitor de PDF do mundo. MuPDF, PDFium, pdf.js, Poppler e os leitores que nos enviam, medidos com PDFs monstruosos, páginas correntes e PDFs reais, em sete eixos.">
 <link rel="canonical" href="https://pdf-arena.com/pt/">
 <link rel="alternate" hreflang="es" href="https://pdf-arena.com/">
 <link rel="alternate" hreflang="en" href="https://pdf-arena.com/en/">
@@ -17,52 +19,352 @@
 <link rel="alternate" hreflang="ru" href="https://pdf-arena.com/ru/">
 <link rel="alternate" hreflang="x-default" href="https://pdf-arena.com/en/">
 <meta property="og:title" content="Viemos aqui para ver quem tem o leitor maior">
-<meta property="og:description" content="Andamos à procura do melhor leitor de PDF do mundo">
+<meta property="og:description" content="Andamos à procura do melhor leitor de PDF do mundo. MuPDF, PDFium, pdf.js, Poppler e os leitores que nos enviam, medidos com PDFs monstruosos, páginas correntes e PDFs reais, em sete eixos.">
 <meta property="og:url" content="https://pdf-arena.com/pt/">
 <meta property="og:locale" content="pt_PT">
-<meta property="og:site_name" content="PDF arena">
+<meta property="og:site_name" content="PDF Arena">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://pdf-arena.com/compartir.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="PDF Arena: a classificação dos leitores de PDF">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../favicon.ico" sizes="32x32">
 <link rel="icon" href="../icono.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preload" href="../fuentes/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fuentes/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../visor.css">
-<script src="../datos.js"></script>
-<script src="../estabilidad.js"></script>
-<script src="../conformidad.js"></script>
-<script src="../interactividad.js"></script>
-<script src="../reales.js"></script>
-<script src="../corrientes.js"></script>
+<script src="../datos.js" defer></script>
+<script src="../estabilidad.js" defer></script>
+<script src="../conformidad.js" defer></script>
+<script src="../interactividad.js" defer></script>
+<script src="../reales.js" defer></script>
+<script src="../corrientes.js" defer></script>
+<script src="../tokens.js" defer></script>
+<script src="../historial.js" defer></script>
+<script src="../parientes.js" defer></script>
 <script src="../i18n/es.js"></script>
-<script src="../i18n/en.js"></script>
-<script src="../i18n/zh.js"></script>
 <script src="../i18n/pt.js"></script>
-<script src="../i18n/fr.js"></script>
-<script src="../i18n/de.js"></script>
-<script src="../i18n/it.js"></script>
-<script src="../i18n/ru.js"></script>
+<script src="../i18n/idiomas.js"></script>
 <script src="../visor.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "PDF Arena", "url": "https://pdf-arena.com/pt/", "inLanguage": "pt", "description": "Andamos à procura do melhor leitor de PDF do mundo. MuPDF, PDFium, pdf.js, Poppler e os leitores que nos enviam, medidos com PDFs monstruosos, páginas correntes e PDFs reais, em sete eixos."}</script>
 </head>
 <body>
-<button class="boton-menu" id="boton-menu" aria-controls="lateral" aria-expanded="false"></button>
-<aside id="lateral">
-  <a class="marca" href="#resumen">PDF arena</a>
-  <nav class="idiomas" id="idiomas" aria-label="Idioma · Language · 语言"><a href="../" hreflang="es" lang="es">ES</a><a href="../en/" hreflang="en" lang="en">EN</a><a href="../zh/" hreflang="zh-Hans" lang="zh-Hans">中文</a><details class="idiomas-mas" data-activo><summary aria-label="Más idiomas · More languages">PT</summary><div class="idiomas-pop"><a href="../pt/" hreflang="pt" lang="pt" aria-current="true">PT</a><a href="../fr/" hreflang="fr" lang="fr">FR</a><a href="../de/" hreflang="de" lang="de">DE</a><a href="../it/" hreflang="it" lang="it">IT</a><a href="../ru/" hreflang="ru" lang="ru">RU</a></div></details></nav>
-  <p class="ronda" id="ronda"></p>
-  <nav id="secciones"></nav>
-  <section class="filtro" aria-labelledby="titulo-lectores">
-    <h2 id="titulo-lectores"></h2>
-    <div class="acciones">
-      <button type="button" id="todos"></button>
-      <button type="button" id="ninguno"></button>
+<a class="saltar" href="#contenido" data-saltar>Saltar para o conteúdo</a>
+<div class="patro" id="patro" hidden></div>
+<header>
+  <div class="wrap">
+    <a class="logo" href="#resumen" id="logo">
+      <svg width="30" height="34" viewBox="0 0 30 34" aria-hidden="true"><path d="M2 2h18l8 8v22H2z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M20 2v8h8" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><circle cx="15" cy="21" r="5.5" fill="none" stroke="#d1006c" stroke-width="2"/><path d="M15 13v16M7 21h16" stroke="#d1006c" stroke-width="2"/></svg>
+      PDF Arena
+    </a>
+    <nav class="sec" id="nav-portada"></nav>
+    <details class="menu menu-tablas" id="menu-tablas">
+      <summary id="menu-tablas-txt"></summary>
+      <div class="pop"><span class="portada-g" id="menu-portada"></span><nav id="secciones" style="display:contents"></nav></div>
+    </details>
+    <details class="menu lang-m"><summary aria-label="Idioma · Language · 语言: Português"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg><span>Português</span></summary><div class="pop" id="idiomas"><a href="../" hreflang="es" lang="es">Español</a><a href="../en/" hreflang="en" lang="en">English</a><a href="../zh/" hreflang="zh-Hans" lang="zh-Hans">中文</a><a href="../pt/" hreflang="pt" lang="pt" aria-current="true">Português</a><a href="../fr/" hreflang="fr" lang="fr">Français</a><a href="../de/" hreflang="de" lang="de">Deutsch</a><a href="../it/" hreflang="it" lang="it">Italiano</a><a href="../ru/" hreflang="ru" lang="ru">Русский</a></div></details>
+  </div>
+</header>
+<main id="contenido" tabindex="-1">
+<section class="band hero" id="inicio">
+  <div class="wrap">
+    <div class="txt">
+      <div class="kick"><span class="pill" title="semente 525608750 · lado de 992/1008 px"><i></i>Ronda de 25 de dezembro de 2026</span></div>
+      <h1>GraimitoPDF ganha a ronda com <b>99,6&nbsp;%</b></h1>
+      <p class="lede"><strong>Viemos aqui para ver quem tem o leitor maior.</strong> Escrevemos PDFs perfeitamente válidos segundo o ISO 32000 e feitos para torturar visualizadores: um milhão de páginas, uma imagem com mais de 2³¹ píxeis, Mandelbrot em PostScript, uma página com 381 km de lado. Quem não os conseguir renderizar não é digno da competição.</p>
+      <div class="golpe">
+        <p class="golpe-h"><span>Os leitores dos navegadores, na arena</span><span class="marca"><i aria-hidden="true"></i>GraimitoPDF, o primeiro da arena</span></p>
+        <div class="golpe-n"><button type="button" class="nv top" data-id="pdfkit">
+          <span class="nb">Safari</span><b class="nn">52,6&nbsp;%</b>
+          <span class="nm"><span>PDFKit macOS</span><span>32.º lugar em 44</span></span><i></i></button><button type="button" class="nv" data-id="pdfium">
+          <span class="nb">Chrome · Edge</span><b class="nn">51,0&nbsp;%</b>
+          <span class="nm"><span>PDFium</span><span>33.º lugar em 44</span></span><i></i></button><button type="button" class="nv" data-id="pdfjs">
+          <span class="nb">Firefox</span><b class="nn">40,4&nbsp;%</b>
+          <span class="nm"><span>pdf.js</span><span>38.º lugar em 44</span></span><i></i></button></div>
+        <p class="golpe-t">O melhor leitor de um navegador tira <b>53&nbsp;%</b>; 31 leitores da arena batem-no.</p>
+      </div>
+      <div class="cta"><a class="btn pri" href="#clasificacion">Ver a classificação</a><a class="btn" href="#participa">Inscrever o meu leitor</a></div>
+      <div class="stats">
+        <div><b>44</b><span>leitores medidos</span></div>
+        <div><b>13</b><span>monstros</span></div>
+        <div><b>7</b><span>eixos de nota</span></div>
+        <div><b>90&nbsp;s</b><span>por sessão, nem um a mais</span></div>
+      </div>
+      <div class="contador" id="contador"><b class="ct-n"><span data-hasta="123.5">0,0</span>&nbsp;M</b>
+        <span class="ct-t">tokens novos gastos a rever os leitores e a montar a arena</span>
+        <span class="ct-s">3.046 milhões contando com a cache · desde 15 de dezembro de 2026</span></div>
     </div>
-    <ul id="lectores"></ul>
-  </section>
-  <p class="pie"><a id="enlace-repo" href="https://github.com/devruso-php-caca/pdf-arena"></a></p>
-</aside>
-<main id="contenido" tabindex="-1"></main>
+  </div>
+</section>
+<section class="band" id="clasificacion">
+  <div class="wrap">
+    <div class="head"><h2>Classificação</h2><p class="lede">44 leitores medidos na ronda de 25 de dezembro de 2026. Clique em qualquer um para ver a sua ficha completa.</p></div>
+    <div class="podium"><button class="pod" type="button" data-id="graimitopdf">
+      <span class="rank">1</span><span class="nm">GraimitoPDF 0.1.3<br><span class="mute small">@frank-graimito</span></span><span class="sc">99,6&nbsp;%</span></button><button class="pod" type="button" data-id="teseo">
+      <span class="rank">2</span><span class="nm">Teseo 0.1.0<br><span class="mute small">@aintoniodev</span></span><span class="sc">99,0&nbsp;%</span></button><button class="pod" type="button" data-id="h1st0ry">
+      <span class="rank">3</span><span class="nm">H1st0ry 0.1.8<br><span class="mute small">@felipe9962</span></span><span class="sc">98,8&nbsp;%</span></button></div>
+    <div class="tools">
+      <div class="seg" id="orden" role="group" aria-label="Ordenar por"><button type="button" data-k="m" aria-pressed="true">Nota</button><button type="button" data-k="corr" aria-pressed="false">Páginas correntes</button><button type="button" data-k="real" aria-pressed="false">PDFs reais</button><button type="button" data-k="rend" aria-pressed="false">Desempenho</button><button type="button" data-k="inter" aria-pressed="false">Interatividade</button><button type="button" data-k="fid" aria-pressed="false">Fidelidade</button><button type="button" data-k="estab" aria-pressed="false">Estabilidade</button><button type="button" data-k="conf" aria-pressed="false">Conformidade</button></div>
+      <label class="search"><input id="buscar" type="search" value="" placeholder="Procurar um leitor" aria-label="Procurar um leitor"></label>
+    </div>
+    <div class="seg" id="grupo" role="group" aria-label="Que leitores" style="margin-bottom:16px"><button type="button" data-g="todos" aria-pressed="true">Todos</button><button type="button" data-g="nuevos" aria-pressed="false">Leitores da arena</button><button type="button" data-g="vet" aria-pressed="false">Veteranos</button></div>
+    <div class="rows" id="rows"><button class="row top3" type="button" data-id="graimitopdf">
+        <span class="r">1</span>
+        <span class="who"><b>GraimitoPDF 0.1.3</b><small>motor próprio em Rust, sem dependências</small></span>
+        <span class="meter"><span class="t"><i style="width:99.6%"></i></span><b>99,6&nbsp;%</b></span>
+        <span class="fp" role="img" aria-label="Páginas correntes: 100&nbsp;% · 320/320, PDFs reais: 99,9&nbsp;%, Desempenho: 100&nbsp;% · 16/16, Interatividade: 99&nbsp;%, Fidelidade: 99&nbsp;%, Estabilidade: 100&nbsp;% · 142/142, Conformidade: 100&nbsp;% · 99/99"><span class="fb" data-eje="Páginas correntes" data-val="100&nbsp;% · 320/320"><i style="height:30px"></i></span><span class="fb" data-eje="PDFs reais" data-val="99,9&nbsp;%"><i style="height:30px"></i></span><span class="fb" data-eje="Desempenho" data-val="100&nbsp;% · 16/16"><i style="height:30px"></i></span><span class="fb" data-eje="Interatividade" data-val="99&nbsp;%"><i style="height:30px"></i></span><span class="fb" data-eje="Fidelidade" data-val="99&nbsp;%"><i style="height:30px"></i></span><span class="fb" data-eje="Estabilidade" data-val="100&nbsp;% · 142/142"><i style="height:30px"></i></span><span class="fb" data-eje="Conformidade" data-val="100&nbsp;% · 99/99"><i style="height:30px"></i></span></span>
+      </button><button class="row top3" type="button" data-id="teseo">
+        <span class="r">2</span>
+        <span class="who"><b>Teseo 0.1.0</b><small>motor caseiro em Blood, zero dependências</small></span>
+        <span class="meter"><span class="t"><i style="width:99.0%"></i></span><b>99,0&nbsp;%</b></span>
+        <span class="fp" role="img" aria-label="Páginas correntes: 100&nbsp;% · 320/320, PDFs reais: 99,9&nbsp;%, Desempenho: 100&nbsp;% · 16/16, Interatividade: 97&nbsp;%, Fidelidade: 99&nbsp;%, Estabilidade: 99&nbsp;% · 141/142, Conformidade: 100&nbsp;% · 99/99"><span class="fb" data-eje="Páginas correntes" data-val="100&nbsp;% · 320/320"><i style="height:30px"></i></span><span class="fb" data-eje="PDFs reais" data-val="99,9&nbsp;%"><i style="height:30px"></i></span><span class="fb" data-eje="Desempenho" data-val="100&nbsp;% · 16/16"><i style="height:30px"></i></span><span class="fb" data-eje="Interatividade" data-val="97&nbsp;%"><i style="height:29px"></i></span><span class="fb" data-eje="Fidelidade" data-val="99&nbsp;%"><i style="height:30px"></i></span><span class="fb" data-eje="Estabilidade" data-val="99&nbsp;% · 141/142"><i style="height:30px"></i></span><span class="fb" data-eje="Conformidade" data-val="100&nbsp;% · 99/99"><i style="height:30px"></i></span></span>
+      </button><button class="row top3" type="button" data-id="h1st0ry">
+        <span class="r">3</span>
+        <span class="who"><b>H1st0ry 0.1.8</b><small>motor caseiro em Rust, zero dependências</small></span>
+        <span class="meter"><span class="t"><i style="width:98.8%"></i></span><b>98,8&nbsp;%</b></span>
+        <span class="fp" role="img" aria-label="Páginas correntes: 100&nbsp;% · 320/320, PDFs reais: 100,0&nbsp;%, Desempenho: 100&nbsp;% · 16/16, Interatividade: 96&nbsp;%, Fidelidade: 98&nbsp;%, Estabilidade: 100&nbsp;% · 142/142, Conformidade: 100&nbsp;% · 99/99"><span class="fb" data-eje="Páginas correntes" data-val="100&nbsp;% · 320/320"><i style="height:30px"></i></span><span class="fb" data-eje="PDFs reais" data-val="100,0&nbsp;%"><i style="height:30px"></i></span><span class="fb" data-eje="Desempenho" data-val="100&nbsp;% · 16/16"><i style="height:30px"></i></span><span class="fb" data-eje="Interatividade" data-val="96&nbsp;%"><i style="height:29px"></i></span><span class="fb" data-eje="Fidelidade" data-val="98&nbsp;%"><i style="height:30px"></i></span><span class="fb" data-eje="Estabilidade" data-val="100&nbsp;% · 142/142"><i style="height:30px"></i></span><span class="fb" data-eje="Conformidade" data-val="100&nbsp;% · 99/99"><i style="height:30px"></i></span></span>
+      </button><button class="row" type="button" data-id="darkline">
+        <span class="r">4</span>
+        <span class="who"><b>Darkline a8a2d7c</b><small>o seu motor, hayro, em Rust</small></span>
+        <span class="meter"><span class="t"><i style="width:98.3%"></i></span><b>98,3&nbsp;%</b></span>
+        <span class="fp" role="img" aria-label="Páginas correntes: 100&nbsp;% · 320/320, PDFs reais: 99,9&nbsp;%, Desempenho: 100&nbsp;% · 16/16, Interatividade: 95&nbsp;%, Fidelidade: 98&nbsp;%, Estabilidade: 99&nbsp;% · 141/142, Conformidade: 100&nbsp;% · 99/99"><span class="fb" data-eje="Páginas correntes" data-val="100&nbsp;% · 320/320"><i style="height:30px"></i></span><span class="fb" data-eje="PDFs reais" data-val="99,9&nbsp;%"><i style="height:30px"></i></span><span class="fb" data-eje="Desempenho" data-val="100&nbsp;% · 16/16"><i style="height:30px"></i></span><span class="fb" data-eje="Interatividade" data-val="95&nbsp;%"><i style="height:28px"></i></span><span class="fb" data-eje="Fidelidade" data-val="98&nbsp;%"><i style="height:29px"></i></span><span class="fb" data-eje="Estabilidade" data-val="99&nbsp;% · 141/142"><i style="height:30px"></i></span><span class="fb" data-eje="Conformidade" data-val="100&nbsp;% · 99/99"><i style="height:30px"></i></span></span>
+      </button><button class="row" type="button" data-id="pelicanopdf">
+        <span class="r">5</span>
+        <span class="who"><b>PelicanoPDF 0.2.0</b><small>deriva do H1st0ry, em Rust; imagens linha a linha e texto por pedaços</small></span>
+        <span class="meter"><span class="t"><i style="width:98.0%"></i></span><b>98,0&nbsp;%</b></span>
+        <span class="fp" role="img" aria-label="Páginas correntes: 100&nbsp;% · 320/320, PDFs reais: 100,0&nbsp;%, Desempenho: 100&nbsp;% · 16/16, Interatividade: 92&nbsp;%, Fidelidade: 98&nbsp;%, Estabilidade: 100&nbsp;% · 142/142, Conformidade: 100&nbsp;% · 99/99"><span class="fb" data-eje="Páginas correntes" data-val="100&nbsp;% · 320/320"><i style="height:30px"></i></span><span class="fb" data-eje="PDFs reais" data-val="100,0&nbsp;%"><i style="height:30px"></i></span><span class="fb" data-eje="Desempenho" data-val="100&nbsp;% · 16/16"><i style="height:30px"></i></span><span class="fb" data-eje="Interatividade" data-val="92&nbsp;%"><i style="height:28px"></i></span><span class="fb" data-eje="Fidelidade" data-val="98&nbsp;%"><i style="height:30px"></i></span><span class="fb" data-eje="Estabilidade" data-val="100&nbsp;% · 142/142"><i style="height:30px"></i></span><span class="fb" data-eje="Conformidade" data-val="100&nbsp;% · 99/99"><i style="height:30px"></i></span></span>
+      </button><button class="row" type="button" data-id="gopdf">
+        <span class="r">6</span>
+        <span class="who"><b>goPDF 0.1.7</b><small>motor caseiro em Go puro, sem cgo</small></span>
+        <span class="meter"><span class="t"><i style="width:97.3%"></i></span><b>97,3&nbsp;%</b></span>
+        <span class="fp" role="img" aria-label="Páginas correntes: 100&nbsp;% · 320/320, PDFs reais: 99,8&nbsp;%, Desempenho: 100&nbsp;% · 16/16, Interatividade: 90&nbsp;%, Fidelidade: 99&nbsp;%, Estabilidade: 98&nbsp;% · 139/142, Conformidade: 100&nbsp;% · 99/99"><span class="fb" data-eje="Páginas correntes" data-val="100&nbsp;% · 320/320"><i style="height:30px"></i></span><span class="fb" data-eje="PDFs reais" data-val="99,8&nbsp;%"><i style="height:30px"></i></span><span class="fb" data-eje="Desempenho" data-val="100&nbsp;% · 16/16"><i style="height:30px"></i></span><span class="fb" data-eje="Interatividade" data-val="90&nbsp;%"><i style="height:27px"></i></span><span class="fb" data-eje="Fidelidade" data-val="99&nbsp;%"><i style="height:30px"></i></span><span class="fb" data-eje="Estabilidade" data-val="98&nbsp;% · 139/142"><i style="height:29px"></i></span><span class="fb" data-eje="Conformidade" data-val="100&nbsp;% · 99/99"><i style="height:30px"></i></span></span>
+      </button><button class="row" type="button" data-id="centollo">
+        <span class="r">7</span>
+        <span class="who"><b>centollo-pdf 1.7.0</b><small>motor Rust próprio com rasterização em CPU</small></span>
+        <span class="meter"><span class="t"><i style="width:96.8%"></i></span><b>96,8&nbsp;%</b></span>
+        <span class="fp" role="img" aria-label="Páginas correntes: 100&nbsp;% · 320/320, PDFs reais: 99,6&nbsp;%, Desempenho: 100&nbsp;% · 16/16, Interatividade: 87&nbsp;%, Fidelidade: 98&nbsp;%, Estabilidade: 100&nbsp;% · 142/142, Conformidade: 100&nbsp;% · 99/99"><span class="fb" data-eje="Páginas correntes" data-val="100&nbsp;% · 320/320"><i style="height:30px"></i></span><span class="fb" data-eje="PDFs reais" data-val="99,6&nbsp;%"><i style="height:30px"></i></span><span class="fb" data-eje="Desempenho" data-val="100&nbsp;% · 16/16"><i style="height:30px"></i></span><span class="fb" data-eje="Interatividade" data-val="87&nbsp;%"><i style="height:26px"></i></span><span class="fb" data-eje="Fidelidade" data-val="98&nbsp;%"><i style="height:29px"></i></span><span class="fb" data-eje="Estabilidade" data-val="100&nbsp;% · 142/142"><i style="height:30px"></i></span><span class="fb" data-eje="Conformidade" data-val="100&nbsp;% · 99/99"><i style="height:30px"></i></span></span>
+      </button><button class="row" type="button" data-id="solstice">
+        <span class="r">8</span>
+        <span class="who"><b>Solstice 0.4.0</b><small>motor próprio em Rust, sem dependências</small></span>
+        <span class="meter"><span class="t"><i style="width:96.7%"></i></span><b>96,7&nbsp;%</b></span>
+        <span class="fp" role="img" aria-label="Páginas correntes: 100&nbsp;% · 320/320, PDFs reais: 99,8&nbsp;%, Desempenho: 100&nbsp;% · 16/16, Interatividade: 87&nbsp;%, Fidelidade: 98&nbsp;%, Estabilidade: 99&nbsp;% · 141/142, Conformidade: 100&nbsp;% · 99/99"><span class="fb" data-eje="Páginas correntes" data-val="100&nbsp;% · 320/320"><i style="height:30px"></i></span><span class="fb" data-eje="PDFs reais" data-val="99,8&nbsp;%"><i style="height:30px"></i></span><span class="fb" data-eje="Desempenho" data-val="100&nbsp;% · 16/16"><i style="height:30px"></i></span><span class="fb" data-eje="Interatividade" data-val="87&nbsp;%"><i style="height:26px"></i></span><span class="fb" data-eje="Fidelidade" data-val="98&nbsp;%"><i style="height:29px"></i></span><span class="fb" data-eje="Estabilidade" data-val="99&nbsp;% · 141/142"><i style="height:30px"></i></span><span class="fb" data-eje="Conformidade" data-val="100&nbsp;% · 99/99"><i style="height:30px"></i></span></span>
+      </button><button class="row" type="button" data-id="fiuuboom">
+        <span class="r">9</span>
+        <span class="who"><b>Fiuu-Boom 0.3.0</b><small>BobMaxxing, e obrigado Claude por fazer o RPG funcionar no Mac</small></span>
+        <span class="meter"><span class="t"><i style="width:96.4%"></i></span><b>96,4&nbsp;%</b></span>
+        <span class="fp" role="img" aria-label="Páginas correntes: 100&nbsp;% · 320/320, PDFs reais: 99,8&nbsp;%, Desempenho: 100&nbsp;% · 16/16, Interatividade: 85&nbsp;%, Fidelidade: 98&nbsp;%, Estabilidade: 99&nbsp;% · 141/142, Conformidade: 100&nbsp;% · 99/99"><span class="fb" data-eje="Páginas correntes" data-val="100&nbsp;% · 320/320"><i style="height:30px"></i></span><span class="fb" data-eje="PDFs reais" data-val="99,8&nbsp;%"><i style="height:30px"></i></span><span class="fb" data-eje="Desempenho" data-val="100&nbsp;% · 16/16"><i style="height:30px"></i></span><span class="fb" data-eje="Interatividade" data-val="85&nbsp;%"><i style="height:25px"></i></span><span class="fb" data-eje="Fidelidade" data-val="98&nbsp;%"><i style="height:30px"></i></span><span class="fb" data-eje="Estabilidade" data-val="99&nbsp;% · 141/142"><i style="height:30px"></i></span><span class="fb" data-eje="Conformidade" data-val="100&nbsp;% · 99/99"><i style="height:30px"></i></span></span>
+      </button><button class="row" type="button" data-id="laminapdf">
+        <span class="r">10</span>
+        <span class="who"><b>LeyendaPDF 0.8.3</b><small>motor próprio em C++20; antes, LaminaPDF</small></span>
+        <span class="meter"><span class="t"><i style="width:95.9%"></i></span><b>95,9&nbsp;%</b></span>
+        <span class="fp" role="img" aria-label="Páginas correntes: 100&nbsp;% · 320/320, PDFs reais: 99,7&nbsp;%, Desempenho: 100&nbsp;% · 16/16, Interatividade: 90&nbsp;%, Fidelidade: 92&nbsp;%, Estabilidade: 99&nbsp;% · 140/142, Conformidade: 100&nbsp;% · 99/99"><span class="fb" data-eje="Páginas correntes" data-val="100&nbsp;% · 320/320"><i style="height:30px"></i></span><span class="fb" data-eje="PDFs reais" data-val="99,7&nbsp;%"><i style="height:30px"></i></span><span class="fb" data-eje="Desempenho" data-val="100&nbsp;% · 16/16"><i style="height:30px"></i></span><span class="fb" data-eje="Interatividade" data-val="90&nbsp;%"><i style="height:27px"></i></span><span class="fb" data-eje="Fidelidade" data-val="92&nbsp;%"><i style="height:28px"></i></span><span class="fb" data-eje="Estabilidade" data-val="99&nbsp;% · 140/142"><i style="height:30px"></i></span><span class="fb" data-eje="Conformidade" data-val="100&nbsp;% · 99/99"><i style="height:30px"></i></span></span>
+      </button></div>
+    <p class="sr" role="status" id="rows-n">45 leitores</p>
+    <div class="mas-filas" id="mas-filas"><button type="button" id="ver-filas" aria-expanded="false" aria-controls="rows">Ver os 45</button></div>
+    <div class="legend"><span>As barrinhas à direita são a pegada de cada leitor nos eixos, pela ordem de «Os eixos»: passe por cima para ver cada um.</span><span><span class="vet" style="margin:0">veterano</span> motor de sempre, medido como referência</span><a href="#panorama">Todas as notas, numa tabela</a></div>
+  </div>
+</section>
+<section class="band" id="vs">
+  <div class="wrap">
+    <div class="head"><h2>Frente a frente</h2><p class="lede">Escolha dois leitores e ponha-os frente a frente, eixo a eixo e monstro a monstro. Também pode trazer para aqui qualquer leitor a partir da sua ficha.</p></div>
+    <div class="vs-pick">
+      <label>Pela esquerda<span class="sel"><select id="vs-a"><option value="graimitopdf">1. GraimitoPDF 0.1.3</option><option value="teseo">2. Teseo 0.1.0</option><option value="h1st0ry">3. H1st0ry 0.1.8</option><option value="darkline">4. Darkline a8a2d7c</option><option value="pelicanopdf">5. PelicanoPDF 0.2.0</option><option value="gopdf">6. goPDF 0.1.7</option><option value="centollo">7. centollo-pdf 1.7.0</option><option value="solstice">8. Solstice 0.4.0</option><option value="fiuuboom">9. Fiuu-Boom 0.3.0</option><option value="laminapdf">10. LeyendaPDF 0.8.3</option><option value="sangria">11. Sangría 0.1.1</option><option value="kriptapdf">12. KriptaPDF The Two Towers 235fad5</option><option value="puntillista">13. El Puntillista 5 (KriptaPDF 53b5cea)</option><option value="reader-core">14. reader-core 0.5.1</option><option value="churro">15. Churro (con chocolate) 2.2 (PHP 8.6.0)</option><option value="colibri">16. Colibrí 1.2.2</option><option value="zigzagpdf">17. ZigZagPdf 0.1.5</option><option value="cobolpdf">18. COBOL PDF 0.6.2</option><option value="parrocha">19. parrocha 0.1.13</option><option value="boquitapdf">20. BoquitaPDF 3.2.1</option><option value="kret-pdf-engine">21. kret-pdf-engine 0.1.0 (arena-d2bdff5)</option><option value="anacleto">22. Anacleto 0.4.0</option><option value="quijote">23. Quijote 2 + MuPDF 1.28.7</option><option value="lectorjavaphpero">24. lectorJavaPhpero 1.0.0</option><option value="pdfinitivo">25. PDFinitivo 0.1.5</option><option value="cotapdf">26. Cota PDF 0.1.9</option><option value="legio">27. Legio 0.2.1</option><option value="mupdf">28. MuPDF 1.28.7</option><option value="sumatrapdf">29. SumatraPDF 3.6.1</option><option value="sioyek">30. Sioyek 2.0.0</option><option value="tinta">31. tinta 0.4.0</option><option value="pdfkit">32. PDFKit macOS 26.6.2</option><option value="pdfium">33. PDFium 8206</option><option value="poppler">34. Poppler 24.04.0</option><option value="xpdf">35. Xpdf 4.06</option><option value="ghostscript">36. Ghostscript 10.08.1</option><option value="onlyoffice">37. ONLYOFFICE 10.0.0.169</option><option value="pdfjs">38. pdf.js 6.5.438</option><option value="corchete">39. Corchete 0.19</option><option value="goodhartpdf">40. GoodhartPDF 1.0.0</option><option value="bloodpdf">41. BloodPDF 0.1.0</option><option value="galgo">42. Galgo 0.1.0</option><option value="asscii">43. ASSCII 0.9 / MuPDF 1.28.7</option><option value="thorpedf">44. Thorpedf 1.0.0</option></select></span></label>
+      <span class="vsx" aria-hidden="true">VS</span>
+      <label>Pela direita<span class="sel"><select id="vs-b"><option value="graimitopdf">1. GraimitoPDF 0.1.3</option><option value="teseo">2. Teseo 0.1.0</option><option value="h1st0ry">3. H1st0ry 0.1.8</option><option value="darkline">4. Darkline a8a2d7c</option><option value="pelicanopdf">5. PelicanoPDF 0.2.0</option><option value="gopdf">6. goPDF 0.1.7</option><option value="centollo">7. centollo-pdf 1.7.0</option><option value="solstice">8. Solstice 0.4.0</option><option value="fiuuboom">9. Fiuu-Boom 0.3.0</option><option value="laminapdf">10. LeyendaPDF 0.8.3</option><option value="sangria">11. Sangría 0.1.1</option><option value="kriptapdf">12. KriptaPDF The Two Towers 235fad5</option><option value="puntillista">13. El Puntillista 5 (KriptaPDF 53b5cea)</option><option value="reader-core">14. reader-core 0.5.1</option><option value="churro">15. Churro (con chocolate) 2.2 (PHP 8.6.0)</option><option value="colibri">16. Colibrí 1.2.2</option><option value="zigzagpdf">17. ZigZagPdf 0.1.5</option><option value="cobolpdf">18. COBOL PDF 0.6.2</option><option value="parrocha">19. parrocha 0.1.13</option><option value="boquitapdf">20. BoquitaPDF 3.2.1</option><option value="kret-pdf-engine">21. kret-pdf-engine 0.1.0 (arena-d2bdff5)</option><option value="anacleto">22. Anacleto 0.4.0</option><option value="quijote">23. Quijote 2 + MuPDF 1.28.7</option><option value="lectorjavaphpero">24. lectorJavaPhpero 1.0.0</option><option value="pdfinitivo">25. PDFinitivo 0.1.5</option><option value="cotapdf">26. Cota PDF 0.1.9</option><option value="legio">27. Legio 0.2.1</option><option value="mupdf">28. MuPDF 1.28.7</option><option value="sumatrapdf">29. SumatraPDF 3.6.1</option><option value="sioyek">30. Sioyek 2.0.0</option><option value="tinta">31. tinta 0.4.0</option><option value="pdfkit">32. PDFKit macOS 26.6.2</option><option value="pdfium">33. PDFium 8206</option><option value="poppler">34. Poppler 24.04.0</option><option value="xpdf">35. Xpdf 4.06</option><option value="ghostscript">36. Ghostscript 10.08.1</option><option value="onlyoffice">37. ONLYOFFICE 10.0.0.169</option><option value="pdfjs">38. pdf.js 6.5.438</option><option value="corchete">39. Corchete 0.19</option><option value="goodhartpdf">40. GoodhartPDF 1.0.0</option><option value="bloodpdf">41. BloodPDF 0.1.0</option><option value="galgo">42. Galgo 0.1.0</option><option value="asscii">43. ASSCII 0.9 / MuPDF 1.28.7</option><option value="thorpedf">44. Thorpedf 1.0.0</option></select></span></label>
+    </div>
+    <div class="fight" id="fight"><div class="fighter win"><span class="eje" aria-hidden="true"></span><span class="n">GraimitoPDF 0.1.3</span><span class="s">99,6&nbsp;%</span><span class="small mute">1.º lugar</span></div><div class="mid tug" role="table" aria-label="GraimitoPDF 0.1.3 contra Teseo 0.1.0, eixo a eixo"><div class="r" data-i="0" role="row">
+        <span class="b l" role="cell"><i></i><span class="v">320/320</span></span>
+        <span role="rowheader">Correntes</span>
+        <span class="b" role="cell"><i></i><span class="v">320/320</span></span></div><div class="r" data-i="1" role="row">
+        <span class="b l" role="cell"><i></i><span class="v">99,9&nbsp;%</span></span>
+        <span role="rowheader">Reais</span>
+        <span class="b" role="cell"><i></i><span class="v">99,9&nbsp;%</span></span></div><div class="r" data-i="2" role="row">
+        <span class="b l" role="cell"><i></i><span class="v">16/16</span></span>
+        <span role="rowheader">Desempenho</span>
+        <span class="b" role="cell"><i></i><span class="v">16/16</span></span></div><div class="r" data-i="3" role="row">
+        <span class="b l w" role="cell"><i></i><span class="v">99&nbsp;%</span></span>
+        <span role="rowheader">Interatividade</span>
+        <span class="b" role="cell"><i></i><span class="v">97&nbsp;%</span></span></div><div class="r" data-i="4" role="row">
+        <span class="b l w" role="cell"><i></i><span class="v">99&nbsp;%</span></span>
+        <span role="rowheader">Fidelidade</span>
+        <span class="b" role="cell"><i></i><span class="v">99&nbsp;%</span></span></div><div class="r" data-i="5" role="row">
+        <span class="b l w" role="cell"><i></i><span class="v">142/142</span></span>
+        <span role="rowheader">Estabilidade</span>
+        <span class="b" role="cell"><i></i><span class="v">141/142</span></span></div><div class="r" data-i="6" role="row">
+        <span class="b l" role="cell"><i></i><span class="v">99/99</span></span>
+        <span role="rowheader">Conformidade</span>
+        <span class="b" role="cell"><i></i><span class="v">99/99</span></span></div></div><div class="fighter"><span class="eje" aria-hidden="true"></span><span class="n">Teseo 0.1.0</span><span class="s">99,0&nbsp;%</span><span class="small mute">2.º lugar</span></div></div>
+    <p class="verdict" id="veredicto">GraimitoPDF ganha por 0,6 pontos · eixos 3–0 · monstros 0–16</p>
+    <div class="comparte">
+      <a class="btn pri" id="vs-x" href="https://x.com/intent/post?text=GraimitoPDF%200.1.3%20contra%20Teseo%200.1.0%20na%20PDF%20Arena%3A%20ganha%20GraimitoPDF%20por%200%2C6%20pontos%20(eixos%203%E2%80%930%2C%20monstros%200%E2%80%9316).%20Quem%20desenha%20melhor%20os%20seus%20PDFs%3F&amp;url=https%3A%2F%2Fpdf-arena.com%2Fpt%2F%3Fa%3Dgraimitopdf%26b%3Dteseo%23vs" aria-label="Partilhar no X: GraimitoPDF 0.1.3 contra Teseo 0.1.0 na PDF Arena: ganha GraimitoPDF por 0,6 pontos (eixos 3–0, monstros 0–16). Quem desenha melhor os seus PDFs?">Partilhar no X</a>
+      <button class="btn" type="button" id="vs-copiar">Copiar ligação</button>
+      <span class="ok" id="vs-ok" role="status"></span>
+    </div>
+    <div class="mons" id="mons"><a class="mon" href="#fractal"><span class="t">184&nbsp;ms</span><span>Fractal</span><span class="t w">41&nbsp;ms</span></a><a class="mon" href="#gigapixel"><span class="t">1,5&nbsp;s</span><span>Gigapixel</span><span class="t w">1,3&nbsp;s</span></a><a class="mon" href="#abismo"><span class="t">343&nbsp;ms</span><span>Abismo</span><span class="t w">280&nbsp;ms</span></a><a class="mon" href="#malla"><span class="t">1,4&nbsp;s</span><span>Malha</span><span class="t w">95&nbsp;ms</span></a><a class="mon" href="#infinito-portada"><span class="t">62&nbsp;ms</span><span>Infinito</span><span class="t w">36&nbsp;ms</span></a><a class="mon" href="#infinito-aleatoria"><span class="t">615&nbsp;ms</span><span>Infinito · p. 982.335</span><span class="t w">86&nbsp;ms</span></a><a class="mon" href="#infinito-honda"><span class="t">581&nbsp;ms</span><span>Infinito · p. 999.999</span><span class="t w">81&nbsp;ms</span></a><a class="mon" href="#babel-portada"><span class="t">425&nbsp;ms</span><span>Babel</span><span class="t w">9&nbsp;ms</span></a><a class="mon" href="#babel-zoom"><span class="t">1,1&nbsp;s</span><span>Babel · zoom</span><span class="t w">20&nbsp;ms</span></a><a class="mon" href="#oraculo"><span class="t">608&nbsp;ms</span><span>Oráculo</span><span class="t w">77&nbsp;ms</span></a><a class="mon" href="#firmamento"><span class="t">155&nbsp;ms</span><span>Firmamento</span><span class="t w">18&nbsp;ms</span></a><a class="mon" href="#enigma"><span class="t">674&nbsp;ms</span><span>Enigma</span><span class="t w">400&nbsp;ms</span></a><a class="mon" href="#guiones"><span class="t">109&nbsp;ms</span><span>Tracejados</span><span class="t w">15&nbsp;ms</span></a><a class="mon" href="#ovillo"><span class="t">1,1&nbsp;s</span><span>Novelo</span><span class="t w">198&nbsp;ms</span></a><a class="mon" href="#cebolla"><span class="t">433&nbsp;ms</span><span>Cebola</span><span class="t w">80&nbsp;ms</span></a><a class="mon" href="#helipuerto"><span class="t">590&nbsp;ms</span><span>Heliporto</span><span class="t w">217&nbsp;ms</span></a></div>
+  </div>
+</section>
+<section class="band banda-nota" id="nota">
+  <div class="wrap">
+    <div>
+      <h2>Correr não serve de nada se não sabe desenhar uma página normal</h2>
+      <p style="margin-top:22px">A nota é a média dos cinco eixos difíceis multiplicada pela média do básico. Um leitor que voa com os monstros mas não pinta bem um triângulo fica com uma mão cheia de nada.</p>
+      <p id="nota-ej">GraimitoPDF 0.1.3: 99,6&nbsp;% no difícil vezes 100,0&nbsp;% no básico. Em contrapartida, BloodPDF 0.1.0 brilha com 61,9&nbsp;% no difícil, mas só tira 38,0&nbsp;% no básico, e fica-se pelos 23,5&nbsp;%.</p>
+    </div>
+    <div class="eq" role="group" aria-label="Nota = média de Desempenho, Interatividade, Fidelidade, Estabilidade e Conformidade × média de Correntes e Reais">
+      <div class="blk"><h3>O difícil</h3><div class="chips"><span>Desempenho</span><span>Interatividade</span><span>Fidelidade</span><span>Estabilidade</span><span>Conformidade</span></div><b>99,6&nbsp;%</b></div>
+      <div class="op" aria-hidden="true">×</div>
+      <div class="blk"><h3>O básico</h3><div class="chips"><span>Páginas correntes</span><span>PDFs reais</span></div><b>100,0&nbsp;%</b></div>
+      <div class="op" aria-hidden="true">=</div>
+      <div class="res">99,6&nbsp;%</div>
+    </div>
+  </div>
+</section>
+<section class="band dark" id="area">
+  <div class="wrap">
+    <div class="head"><h2>A nota é uma área</h2><p class="lede">Todos os leitores, segundo o difícil e o básico. Passe por cima de um para ver o seu retângulo; clique nele para abrir a sua ficha.</p></div>
+    <div class="map-box">
+      <div class="map" id="mapa"><div class="tip" id="tip"></div></div>
+      <div class="side">
+        <div class="toggle" role="group" aria-label="Enquadramento"><button type="button" data-z="0" aria-pressed="true">Todos</button><button type="button" data-z="1" aria-pressed="false">Aproximar do pelotão da frente</button></div>
+        <div class="eqt">nota = <span>o difícil</span> × o básico</div>
+        <p>Cada leitor é um retângulo com um canto no zero: de largura, o básico; de altura, o difícil. A sua área é a nota.</p>
+        <p>As curvas unem as notas iguais. Para passar de uma à seguinte não basta correr mais: também é preciso desenhar bem o corrente.</p>
+        <p id="area-caso">14 leitores passam dos 90 %, e nenhum fica abaixo de 99&nbsp;% no básico.</p>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="band" id="ejes">
+  <div class="wrap">
+    <div class="head"><h2>Os eixos</h2><p class="lede">Cada ponto é um leitor, tanto mais à direita quanto melhor se sai. A velocidade importa, mas em leitores a sério: por isso há eixos que medem o corrente, o raro e o hostil.</p></div>
+    <div class="sigue">
+      <label for="sigue">Siga um leitor</label>
+      <span class="sel"><select id="sigue"><option value="graimitopdf">1. GraimitoPDF 0.1.3</option><option value="teseo">2. Teseo 0.1.0</option><option value="h1st0ry">3. H1st0ry 0.1.8</option><option value="darkline">4. Darkline a8a2d7c</option><option value="pelicanopdf">5. PelicanoPDF 0.2.0</option><option value="gopdf">6. goPDF 0.1.7</option><option value="centollo">7. centollo-pdf 1.7.0</option><option value="solstice">8. Solstice 0.4.0</option><option value="fiuuboom">9. Fiuu-Boom 0.3.0</option><option value="laminapdf">10. LeyendaPDF 0.8.3</option><option value="sangria">11. Sangría 0.1.1</option><option value="kriptapdf">12. KriptaPDF The Two Towers 235fad5</option><option value="puntillista">13. El Puntillista 5 (KriptaPDF 53b5cea)</option><option value="reader-core">14. reader-core 0.5.1</option><option value="churro">15. Churro (con chocolate) 2.2 (PHP 8.6.0)</option><option value="colibri">16. Colibrí 1.2.2</option><option value="zigzagpdf">17. ZigZagPdf 0.1.5</option><option value="cobolpdf">18. COBOL PDF 0.6.2</option><option value="parrocha">19. parrocha 0.1.13</option><option value="boquitapdf">20. BoquitaPDF 3.2.1</option><option value="kret-pdf-engine">21. kret-pdf-engine 0.1.0 (arena-d2bdff5)</option><option value="anacleto">22. Anacleto 0.4.0</option><option value="quijote">23. Quijote 2 + MuPDF 1.28.7</option><option value="lectorjavaphpero">24. lectorJavaPhpero 1.0.0</option><option value="pdfinitivo">25. PDFinitivo 0.1.5</option><option value="cotapdf">26. Cota PDF 0.1.9</option><option value="legio">27. Legio 0.2.1</option><option value="mupdf">28. MuPDF 1.28.7</option><option value="sumatrapdf">29. SumatraPDF 3.6.1</option><option value="sioyek">30. Sioyek 2.0.0</option><option value="tinta">31. tinta 0.4.0</option><option value="pdfkit">32. PDFKit macOS 26.6.2</option><option value="pdfium">33. PDFium 8206</option><option value="poppler">34. Poppler 24.04.0</option><option value="xpdf">35. Xpdf 4.06</option><option value="ghostscript">36. Ghostscript 10.08.1</option><option value="onlyoffice">37. ONLYOFFICE 10.0.0.169</option><option value="pdfjs">38. pdf.js 6.5.438</option><option value="corchete">39. Corchete 0.19</option><option value="goodhartpdf">40. GoodhartPDF 1.0.0</option><option value="bloodpdf">41. BloodPDF 0.1.0</option><option value="galgo">42. Galgo 0.1.0</option><option value="asscii">43. ASSCII 0.9 / MuPDF 1.28.7</option><option value="thorpedf">44. Thorpedf 1.0.0</option></select></span>
+      <div class="ley"><span><i class="yo"></i>o que está a seguir</span><span><i class="top"></i>o melhor do eixo</span><span><i></i>os outros: passe por cima para ver quem é, ou clique para o seguir</span></div>
+    </div>
+    <div class="axes" id="axes"><article class="ax"><div class="hd"><h3>Páginas correntes</h3><span class="tag b">o básico</span></div>
+        <p class="mute small">320 páginas normais com 43 elementos básicos: preenchimentos, traços, texto, gradientes, imagens…</p>
+        <div class="ticks"><span style="left:0">0 %</span><span style="left:50%">50 %</span><span style="left:100%">100 %</span></div>
+        <p class="lead"><b>GraimitoPDF 0.1.3</b> partilha o primeiro lugar com mais 20. Mediana: 99&nbsp;%.</p>
+        <a class="ir" href="#corrientes">Ver a tabela completa →</a></article><article class="ax"><div class="hd"><h3>PDFs reais</h3><span class="tag b">o básico</span></div>
+        <p class="mute small">3.224 páginas do corpus de testes do pdf.js e de mil PDFs da internet, julgadas pelo MuPDF, PDFium, Poppler e PDFKit.</p>
+        <div class="ticks"><span style="left:0">0 %</span><span style="left:50%">50 %</span><span style="left:100%">100 %</span></div>
+        <p class="lead"><b>GraimitoPDF 0.1.3</b>: 5.º lugar em 44. Lá no topo, <b>Sangría 0.1.1</b> (e mais 1), com 100&nbsp;%. Mediana: 99&nbsp;%.</p>
+        <a class="ir" href="#reales">Ver a tabela completa →</a></article><article class="ax"><div class="hd"><h3>Desempenho</h3><span class="tag">o difícil</span></div>
+        <p class="mute small">Desenhar bem os 16 testes dos monstros, cada um em 90 s e 24 GB no máximo.</p>
+        <div class="ticks"><span style="left:0">0 %</span><span style="left:50%">50 %</span><span style="left:100%">100 %</span></div>
+        <p class="lead"><b>GraimitoPDF 0.1.3</b> partilha o primeiro lugar com mais 18. Mediana: 94&nbsp;%.</p>
+        <a class="ir" href="#rendimiento">Ver a tabela completa →</a></article><article class="ax"><div class="hd"><h3>Interatividade</h3><span class="tag">o difícil</span></div>
+        <p class="mute small">Passar páginas, abrir e ampliar documentos da internet e, com menos peso, dois PDFs gigantes: sete latências transformadas em nota.</p>
+        <div class="ticks"><span style="left:0">0 %</span><span style="left:50%">50 %</span><span style="left:100%">100 %</span></div>
+        <p class="lead"><b>GraimitoPDF 0.1.3</b> é o melhor dos 44. Mediana: 60&nbsp;%.</p>
+        <a class="ir" href="#interactividad">Ver a tabela completa →</a></article><article class="ax"><div class="hd"><h3>Fidelidade</h3><span class="tag">o difícil</span></div>
+        <p class="mute small">Quão perto fica cada desenho da resposta calculada. O que não se desenha, ou se desenha mal, vale zero.</p>
+        <div class="ticks"><span style="left:0">0 %</span><span style="left:50%">50 %</span><span style="left:100%">100 %</span></div>
+        <p class="lead"><b>GraimitoPDF 0.1.3</b> é o melhor dos 44. Mediana: 82&nbsp;%.</p>
+        <a class="ir" href="#dibujos">Ver a tabela completa →</a></article><article class="ax"><div class="hd"><h3>Estabilidade</h3><span class="tag">o difícil</span></div>
+        <p class="mute small">142 PDFs hostis e 150 mutações. Aguentar é dar um erro limpo ou desenhar alguma coisa, nunca cair.</p>
+        <div class="ticks"><span style="left:0">0 %</span><span style="left:50%">50 %</span><span style="left:100%">100 %</span></div>
+        <p class="lead"><b>GraimitoPDF 0.1.3</b> partilha o primeiro lugar com mais 6. Mediana: 98&nbsp;%.</p>
+        <a class="ir" href="#estabilidad">Ver a tabela completa →</a></article><article class="ax"><div class="hd"><h3>Conformidade</h3><span class="tag">o difícil</span></div>
+        <p class="mute small">99 features do ISO 32000, uma por PDF, cada uma com uma cor conhecida de antemão.</p>
+        <div class="ticks"><span style="left:0">0 %</span><span style="left:50%">50 %</span><span style="left:100%">100 %</span></div>
+        <p class="lead"><b>GraimitoPDF 0.1.3</b> partilha o primeiro lugar com mais 15. Mediana: 97&nbsp;%.</p>
+        <a class="ir" href="#conformidad">Ver a tabela completa →</a></article></div>
+  </div>
+</section>
+<section class="band" id="familias">
+  <div class="wrap">
+    <div class="head"><h2>Tal pai, tal filho…</h2><p class="lede">Muitos leitores usam o motor de outro ou nasceram do seu código. Uns saem ao pai e outros deixam-no em ridículo.</p></div>
+    <div class="fams"><div class="fam">
+      <button type="button" class="fam-p" data-id="mupdf"><span>MuPDF</span><b>63,0&nbsp;%</b><i></i></button>
+      <div class="fam-h"><button type="button" class="fam-i motor" data-id="quijote"><span>Quijote</span><b>76,7&nbsp;%</b><i></i></button><button type="button" class="fam-i motor" data-id="legio"><span>Legio</span><b>64,3&nbsp;%</b><i></i></button><button type="button" class="fam-i motor" data-id="sumatrapdf"><span>SumatraPDF</span><b>59,8&nbsp;%</b><i></i></button><button type="button" class="fam-i motor" data-id="sioyek"><span>Sioyek</span><b>57,6&nbsp;%</b><i></i></button>
+      <a href="#arbol">e mais 3</a></div></div><div class="fam">
+      <div class="fam-p"><span>Hayro</span><b><small>não compete</small></b></div>
+      <div class="fam-h"><button type="button" class="fam-i motor" data-id="darkline"><span>Darkline a8a2d7c</span><b>98,3&nbsp;%</b><i></i></button><button type="button" class="fam-i piezas" data-id="centollo"><span>centollo-pdf</span><b>96,8&nbsp;%</b><i></i></button><button type="button" class="fam-i motor" data-id="reader-core"><span>reader-core</span><b>92,6&nbsp;%</b><i></i></button><button type="button" class="fam-i piezas" data-id="cotapdf"><span>Cota PDF</span><b>68,6&nbsp;%</b><i></i></button>
+      </div></div><div class="fam">
+      <button type="button" class="fam-p" data-id="kret-pdf-engine"><span>kret-pdf-engine</span><b>78,0&nbsp;%</b><i></i></button>
+      <div class="fam-h"><button type="button" class="fam-i deriva" data-id="kriptapdf"><span>KriptaPDF</span><b>93,7&nbsp;%</b><i></i></button>
+      </div></div><div class="fam">
+      <button type="button" class="fam-p" data-id="xpdf"><span>Xpdf</span><b>49,8&nbsp;%</b><i></i></button>
+      <div class="fam-h"><button type="button" class="fam-i deriva" data-id="poppler"><span>Poppler</span><b>50,6&nbsp;%</b><i></i></button><button type="button" class="fam-i deriva" data-id="onlyoffice"><span>ONLYOFFICE</span><b>41,9&nbsp;%</b><i></i></button>
+      </div></div></div>
+    <p class="fam-ver"><a href="#arbol">Ver a árvore genealógica inteira</a></p>
+  </div>
+</section>
+<section class="band dark" id="monstruos">
+  <div class="wrap">
+    <div class="head"><h2>O bestiário</h2><p class="lede">13 PDFs legais, cada um contra um ponto fraco diferente. O desenho muda com a semente de cada ronda e a semente não vai no ficheiro: não há resposta para decorar.</p></div>
+    <div class="beasts"><a class="beast" href="#fractal"><span class="im"><span class="wt">80&nbsp;KB</span></span>
+        <span class="tx"><span class="bt">Fractal</span><span class="bd">Onze níveis de grupos de transparência aninhados: 48,8 milhões de rosáceas, 12 milhões de grupos e modos de mistura por todo o lado.</span>
+        <span class="ok"><span class="t"><i style="width:57%"></i></span>25 de 44 desenham-no bem</span></span></a><a class="beast" href="#gigapixel"><span class="im"><span class="wt">1,9&nbsp;GB</span></span>
+        <span class="tx"><span class="bt">Gigapixel</span><span class="bd">Uma única imagem de 46 341 × 46 341 píxeis, mais de 2³¹. Seis gigas sem comprimir, com um filtro PNG diferente em cada linha.</span>
+        <span class="ok"><span class="t"><i style="width:77%"></i></span>34 de 44 desenham-no bem</span></span></a><a class="beast" href="#abismo"><span class="im"><span class="wt">119&nbsp;MB</span></span>
+        <span class="tx"><span class="bt">Abismo</span><span class="bd">Uma página com 381 km de lado, um quadtree de dez níveis e 1,4 milhões de rótulos. Lá em baixo, o float32 já não chega.</span>
+        <span class="ok"><span class="t"><i style="width:75%"></i></span>33 de 44 desenham-no bem</span></span></a><a class="beast" href="#malla"><span class="im"><span class="wt">109&nbsp;MB</span></span>
+        <span class="tx"><span class="bt">Malha</span><span class="bd">Duas malhas de Gouraud de 3000 × 3000 vértices, dobradas. Uma serve de máscara à outra, que ainda por cima vai em modo Hue.</span>
+        <span class="ok"><span class="t"><i style="width:75%"></i></span>33 de 44 desenham-no bem</span></span></a><a class="beast" href="#infinito"><span class="im"><span class="wt">387&nbsp;MB</span></span>
+        <span class="tx"><span class="bt">Infinito</span><span class="bd">Um milhão de páginas numa árvore degenerada com um milhão de níveis. Mede-se a primeira, a 982 335 e a 999 999.</span>
+        <span class="ok"><span class="t"><i style="width:59%"></i></span>26 de 44 desenham-no bem</span></span></a><a class="beast" href="#babel"><span class="im"><span class="wt">166&nbsp;KB</span></span>
+        <span class="tx"><span class="bt">Babel</span><span class="bd">42 níveis de padrões de mosaico aninhados: 10⁸⁴ células em 44 KB. A página 2 é um zoom de 10²⁰ vezes.</span>
+        <span class="ok"><span class="t"><i style="width:59%"></i></span>26 de 44 desenham-no bem</span></span></a><a class="beast" href="#oraculo"><span class="im"><span class="wt">65&nbsp;KB</span></span>
+        <span class="tx"><span class="bt">Oráculo</span><span class="bd">Mandelbrot com 10 000 iterações desenroladas numa função PostScript: 410 000 operadores por píxel.</span>
+        <span class="ok"><span class="t"><i style="width:70%"></i></span>31 de 44 desenham-no bem</span></span></a><a class="beast" href="#firmamento"><span class="im"><span class="wt">76&nbsp;KB</span></span>
+        <span class="tx"><span class="bt">Firmamento</span><span class="bd">O oráculo, com armadilhas: estrelas de um ou dois píxeis escondidas no negro para desmontar os atalhos.</span>
+        <span class="ok"><span class="t"><i style="width:57%"></i></span>25 de 44 desenham-no bem</span></span></a><a class="beast" href="#enigma"><span class="im"><span class="wt">556&nbsp;KB</span></span>
+        <span class="tx"><span class="bt">Enigma</span><span class="bd">100 000 rondas de Feistel por píxel. Sem ciclos, sem vizinhos parecidos, nada para decorar. Só calcular.</span>
+        <span class="ok"><span class="t"><i style="width:57%"></i></span>25 de 44 desenham-no bem</span></span></a><a class="beast" href="#guiones"><span class="im"><span class="wt">87&nbsp;KB</span></span>
+        <span class="tx"><span class="bt">Tracejados</span><span class="bd">999 linhas tracejadas com traços de duas milionésimas de ponto: é a proporção entre traço e intervalo que faz o desenho.</span>
+        <span class="ok"><span class="t"><i style="width:66%"></i></span>29 de 44 desenham-no bem</span></span></a><a class="beast" href="#ovillo"><span class="im"><span class="wt">11&nbsp;MB</span></span>
+        <span class="tx"><span class="bt">Novelo</span><span class="bd">Um único path com 333 334 triângulos finíssimos, do ângulo t ao 7t. A envolvente é uma epicicloide.</span>
+        <span class="ok"><span class="t"><i style="width:55%"></i></span>24 de 44 desenham-no bem</span></span></a><a class="beast" href="#cebolla"><span class="im"><span class="wt">13&nbsp;MB</span></span>
+        <span class="tx"><span class="bt">Cebola</span><span class="bd">100 000 recortes circulares seguidos sem guardar o estado, cada um com a página inteira pintada de outra cor.</span>
+        <span class="ok"><span class="t"><i style="width:61%"></i></span>27 de 44 desenham-no bem</span></span></a><a class="beast" href="#helipuerto"><span class="im"><span class="wt">142&nbsp;MB</span></span>
+        <span class="tx"><span class="bt">Heliporto</span><span class="bd">Nascido de uma planta real: 22,5 milhões de traços de comprimento zero que, segundo a norma, pintam um disco.</span>
+        <span class="ok"><span class="t"><i style="width:75%"></i></span>33 de 44 desenham-no bem</span></span></a></div>
+  </div>
+</section>
+<section class="band" id="tiempos">
+  <div class="wrap">
+    <div class="head"><h2>16 testes num relance</h2><p class="lede">Cada linha é um leitor e cada casa, uma página de um monstro. Quanto mais escura, mais depressa a desenhou bem. As riscadas a vermelho são N/A, e as cinzentas com uma cruz, de quem esgotou os 90 segundos.</p></div>
+    <div class="keys"><span><i class="grad"></i>bem, de 10 ms a 90 s</span><span><i class="c na"></i>N/A: erro ou desenho errado</span><span><i class="c lim"></i>limite de tempo ou de memória</span><span><i class="c no"></i>não medido</span><a href="#rendimiento">Ver a tabela completa →</a></div>
+  </div>
+</section>
+<section class="band" id="participa">
+  <div class="wrap">
+    <div class="head"><h2>O seu leitor atreve-se?</h2><p class="lede">A arena está aberta. Entra-se por um pull request e mede-se na mesma máquina que os outros, com uma semente nova que ninguém conhece.</p></div>
+    <div class="steps">
+      <div class="step"><h3>Escreva um adaptador</h3><p>Abre o PDF uma vez, desenha as páginas pedidas em PPM e emite uma linha JSON por passo.</p></div>
+      <div class="step"><h3>Abra um pull request</h3><p>Revemos o código à mão: nada de reconhecer os nossos PDFs nem de copiar a resposta.</p></div>
+      <div class="step"><h3>Nós medimo-lo</h3><p>Com uma semente nova e privada, num Apple M1 Pro, 32 GB, com 90 s e 24 GB por sessão.</p></div>
+      <div class="step"><h3>Aparece aqui</h3><p>Só depois de o PR ser integrado. Até lá, os seus números não saem da nossa máquina.</p></div>
+    </div>
+    <div class="rules">
+      <ul>
+        <li><div><b>Tudo é PDF válido</b><span class="mute">Nem xref partidas nem ficheiros corrompidos: a tortura tem de ser legal.</span></div></li>
+        <li><div><b>Vale quase tudo</b><span class="mute">Threads, SIMD, JIT e GPU, desde que o desenho saia bem e o tempo inclua ler os píxeis.</span></div></li>
+        <li><div><b>Não vale decorar o exame</b><span class="mute">Os caminhos rápidos têm de verificar as suas condições e voltar ao caminho normal se não se cumprirem.</span></div></li>
+        <li><div><b>Nunca baixamos a dificuldade</b><span class="mute">Não há variantes «para que ao menos desenhe alguma coisa».</span></div></li>
+      </ul>
+      <div class="code">
+        <div class="top"><span>Repetir esta ronda</span><button type="button" data-copiar-cmds="">Copiar</button></div>
+        <pre><span>$</span> git clone https://github.com/devruso-php-caca/pdf-arena
+<span>$</span> cd pdf-arena
+<span>$</span> python3 generar.py todos --semilla 525608750
+<span>$</span> python3 medir/arena.py compilar
+<span>$</span> python3 medir/arena.py medir --lectores graimitopdf
+<span>$</span> python3 medir/arena.py web</pre>
+      </div>
+    </div>
+    <p class="mute small" style="margin-top:28px">O protocolo dos adaptadores, as regras em pormenor e todo o código estão em <a href="https://github.com/devruso-php-caca/pdf-arena">GitHub</a>.</p>
+  </div>
+</section></main>
+<div id="pie"></div>
+<dialog id="ficha" aria-labelledby="ficha-tit"></dialog>
 <dialog id="visor" aria-labelledby="visor-titulo"></dialog>
+<div class="fptip" id="fptip" aria-hidden="true"></div>
 <noscript><p class="sin-js">Esta página precisa de JavaScript para mostrar os resultados.</p></noscript>
 </body>
 </html>

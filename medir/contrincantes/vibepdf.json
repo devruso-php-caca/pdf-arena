@@ -6,5 +6,8 @@
   "repo": "medir/adaptadores/vibepdf",
   "comando": "estandar",
   "emoji": "💩",
-  "sin_medir": "vibe-pdf 1.0"
+  "sin_medir": "vibe-pdf 1.0",
+  "parientes": [
+    {"de": "mupdf", "tipo": "motor", "que": "MuPDF, 62.500 veces por página", "prueba": "medir/adaptadores/vibepdf/README.md"}
+  ]
 }

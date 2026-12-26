@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <!-- Generado por `python3 medir/arena.py paginas` desde medir/plantilla_web.html: no editar a mano. -->
-<html lang="zh-Hans" data-idioma="zh" data-base="../">
+<html lang="zh-Hans" data-idioma="zh" data-base="../" data-lema="我们是来比谁的阅读器更大的" data-seccion="">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>我们是来比谁的阅读器更大的</title>
-<meta name="description" content="我们在寻找世界上最好的 PDF 阅读器">
+<title>我们是来比谁的阅读器更大的 · PDF Arena</title>
+<meta name="theme-color" content="#f1f1ef" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f0f10" media="(prefers-color-scheme: dark)">
+<meta name="description" content="我们在寻找世界上最好的 PDF 阅读器。MuPDF、PDFium、pdf.js、Poppler 以及你们提交的阅读器，用怪物级 PDF、普通页面和真实 PDF 在七个维度上接受测量。">
 <link rel="canonical" href="https://pdf-arena.com/zh/">
 <link rel="alternate" hreflang="es" href="https://pdf-arena.com/">
 <link rel="alternate" hreflang="en" href="https://pdf-arena.com/en/">
@@ -17,52 +19,352 @@
 <link rel="alternate" hreflang="ru" href="https://pdf-arena.com/ru/">
 <link rel="alternate" hreflang="x-default" href="https://pdf-arena.com/en/">
 <meta property="og:title" content="我们是来比谁的阅读器更大的">
-<meta property="og:description" content="我们在寻找世界上最好的 PDF 阅读器">
+<meta property="og:description" content="我们在寻找世界上最好的 PDF 阅读器。MuPDF、PDFium、pdf.js、Poppler 以及你们提交的阅读器，用怪物级 PDF、普通页面和真实 PDF 在七个维度上接受测量。">
 <meta property="og:url" content="https://pdf-arena.com/zh/">
 <meta property="og:locale" content="zh_CN">
-<meta property="og:site_name" content="PDF arena">
+<meta property="og:site_name" content="PDF Arena">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://pdf-arena.com/compartir.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="PDF Arena：PDF 阅读器排行榜">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../favicon.ico" sizes="32x32">
 <link rel="icon" href="../icono.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preload" href="../fuentes/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fuentes/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../visor.css">
-<script src="../datos.js"></script>
-<script src="../estabilidad.js"></script>
-<script src="../conformidad.js"></script>
-<script src="../interactividad.js"></script>
-<script src="../reales.js"></script>
-<script src="../corrientes.js"></script>
+<script src="../datos.js" defer></script>
+<script src="../estabilidad.js" defer></script>
+<script src="../conformidad.js" defer></script>
+<script src="../interactividad.js" defer></script>
+<script src="../reales.js" defer></script>
+<script src="../corrientes.js" defer></script>
+<script src="../tokens.js" defer></script>
+<script src="../historial.js" defer></script>
+<script src="../parientes.js" defer></script>
 <script src="../i18n/es.js"></script>
-<script src="../i18n/en.js"></script>
 <script src="../i18n/zh.js"></script>
-<script src="../i18n/pt.js"></script>
-<script src="../i18n/fr.js"></script>
-<script src="../i18n/de.js"></script>
-<script src="../i18n/it.js"></script>
-<script src="../i18n/ru.js"></script>
+<script src="../i18n/idiomas.js"></script>
 <script src="../visor.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "PDF Arena", "url": "https://pdf-arena.com/zh/", "inLanguage": "zh-Hans", "description": "我们在寻找世界上最好的 PDF 阅读器。MuPDF、PDFium、pdf.js、Poppler 以及你们提交的阅读器，用怪物级 PDF、普通页面和真实 PDF 在七个维度上接受测量。"}</script>
 </head>
 <body>
-<button class="boton-menu" id="boton-menu" aria-controls="lateral" aria-expanded="false"></button>
-<aside id="lateral">
-  <a class="marca" href="#resumen">PDF arena</a>
-  <nav class="idiomas" id="idiomas" aria-label="Idioma · Language · 语言"><a href="../" hreflang="es" lang="es">ES</a><a href="../en/" hreflang="en" lang="en">EN</a><a href="../zh/" hreflang="zh-Hans" lang="zh-Hans" aria-current="true">中文</a><details class="idiomas-mas"><summary aria-label="Más idiomas · More languages">＋</summary><div class="idiomas-pop"><a href="../pt/" hreflang="pt" lang="pt">PT</a><a href="../fr/" hreflang="fr" lang="fr">FR</a><a href="../de/" hreflang="de" lang="de">DE</a><a href="../it/" hreflang="it" lang="it">IT</a><a href="../ru/" hreflang="ru" lang="ru">RU</a></div></details></nav>
-  <p class="ronda" id="ronda"></p>
-  <nav id="secciones"></nav>
-  <section class="filtro" aria-labelledby="titulo-lectores">
-    <h2 id="titulo-lectores"></h2>
-    <div class="acciones">
-      <button type="button" id="todos"></button>
-      <button type="button" id="ninguno"></button>
+<a class="saltar" href="#contenido" data-saltar>跳到正文</a>
+<div class="patro" id="patro" hidden></div>
+<header>
+  <div class="wrap">
+    <a class="logo" href="#resumen" id="logo">
+      <svg width="30" height="34" viewBox="0 0 30 34" aria-hidden="true"><path d="M2 2h18l8 8v22H2z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M20 2v8h8" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><circle cx="15" cy="21" r="5.5" fill="none" stroke="#d1006c" stroke-width="2"/><path d="M15 13v16M7 21h16" stroke="#d1006c" stroke-width="2"/></svg>
+      PDF Arena
+    </a>
+    <nav class="sec" id="nav-portada"></nav>
+    <details class="menu menu-tablas" id="menu-tablas">
+      <summary id="menu-tablas-txt"></summary>
+      <div class="pop"><span class="portada-g" id="menu-portada"></span><nav id="secciones" style="display:contents"></nav></div>
+    </details>
+    <details class="menu lang-m"><summary aria-label="Idioma · Language · 语言: 中文"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg><span>中文</span></summary><div class="pop" id="idiomas"><a href="../" hreflang="es" lang="es">Español</a><a href="../en/" hreflang="en" lang="en">English</a><a href="../zh/" hreflang="zh-Hans" lang="zh-Hans" aria-current="true">中文</a><a href="../pt/" hreflang="pt" lang="pt">Português</a><a href="../fr/" hreflang="fr" lang="fr">Français</a><a href="../de/" hreflang="de" lang="de">Deutsch</a><a href="../it/" hreflang="it" lang="it">Italiano</a><a href="../ru/" hreflang="ru" lang="ru">Русский</a></div></details>
+  </div>
+</header>
+<main id="contenido" tabindex="-1">
+<section class="band hero" id="inicio">
+  <div class="wrap">
+    <div class="txt">
+      <div class="kick"><span class="pill" title="种子 525608750 · 边长 992/1008 px"><i></i>2026年12月25日 这一轮</span></div>
+      <h1>GraimitoPDF 以 <b>99.6%</b> 拿下本轮</h1>
+      <p class="lede"><strong>我们是来比谁的阅读器更大的。</strong> 我们写的 PDF 完全符合 ISO 32000，却专为折磨阅读器而生：一百万页、一张超过 2³¹ 像素的图片、用 PostScript 写的 Mandelbrot、一页边长 381 km。渲染不了的，不配参赛。</p>
+      <div class="golpe">
+        <p class="golpe-h"><span>各大浏览器自带的阅读器，在竞技场里</span><span class="marca"><i aria-hidden="true"></i>GraimitoPDF，竞技场第一名</span></p>
+        <div class="golpe-n"><button type="button" class="nv top" data-id="pdfkit">
+          <span class="nb">Safari</span><b class="nn">52.6%</b>
+          <span class="nm"><span>PDFKit macOS</span><span>第 32 名，共 44 款</span></span><i></i></button><button type="button" class="nv" data-id="pdfium">
+          <span class="nb">Chrome · Edge</span><b class="nn">51.0%</b>
+          <span class="nm"><span>PDFium</span><span>第 33 名，共 44 款</span></span><i></i></button><button type="button" class="nv" data-id="pdfjs">
+          <span class="nb">Firefox</span><b class="nn">40.4%</b>
+          <span class="nm"><span>pdf.js</span><span>第 38 名，共 44 款</span></span><i></i></button></div>
+        <p class="golpe-t">浏览器里最强的阅读器也只拿到 <b>53%</b>；竞技场里已有 31 款阅读器把它甩在身后。</p>
+      </div>
+      <div class="cta"><a class="btn pri" href="#clasificacion">看排行榜</a><a class="btn" href="#participa">提交我的阅读器</a></div>
+      <div class="stats">
+        <div><b>44</b><span>款阅读器已测</span></div>
+        <div><b>13</b><span>只怪兽</span></div>
+        <div><b>7</b><span>个评分维度</span></div>
+        <div><b>90&nbsp;s</b><span>每场上限，多一秒都不给</span></div>
+      </div>
+      <div class="contador" id="contador"><b class="ct-n"><span data-hasta="123.5">0.0</span>&nbsp;百万</b>
+        <span class="ct-t">审查各款阅读器、搭建竞技场所花掉的新 token</span>
+        <span class="ct-s">算上缓存共 3,046 百万 · 自 2026年12月15日 起</span></div>
     </div>
-    <ul id="lectores"></ul>
-  </section>
-  <p class="pie"><a id="enlace-repo" href="https://github.com/devruso-php-caca/pdf-arena"></a></p>
-</aside>
-<main id="contenido" tabindex="-1"></main>
+  </div>
+</section>
+<section class="band" id="clasificacion">
+  <div class="wrap">
+    <div class="head"><h2>排行榜</h2><p class="lede">2026年12月25日 这一轮共测了 44 款阅读器。点任意一款，查看它的完整档案。</p></div>
+    <div class="podium"><button class="pod" type="button" data-id="graimitopdf">
+      <span class="rank">1</span><span class="nm">GraimitoPDF 0.1.3<br><span class="mute small">@frank-graimito</span></span><span class="sc">99.6%</span></button><button class="pod" type="button" data-id="teseo">
+      <span class="rank">2</span><span class="nm">Teseo 0.1.0<br><span class="mute small">@aintoniodev</span></span><span class="sc">99.0%</span></button><button class="pod" type="button" data-id="h1st0ry">
+      <span class="rank">3</span><span class="nm">H1st0ry 0.1.8<br><span class="mute small">@felipe9962</span></span><span class="sc">98.8%</span></button></div>
+    <div class="tools">
+      <div class="seg" id="orden" role="group" aria-label="排序依据"><button type="button" data-k="m" aria-pressed="true">总分</button><button type="button" data-k="corr" aria-pressed="false">普通页面</button><button type="button" data-k="real" aria-pressed="false">真实 PDF</button><button type="button" data-k="rend" aria-pressed="false">性能</button><button type="button" data-k="inter" aria-pressed="false">交互性</button><button type="button" data-k="fid" aria-pressed="false">保真度</button><button type="button" data-k="estab" aria-pressed="false">稳定性</button><button type="button" data-k="conf" aria-pressed="false">符合度</button></div>
+      <label class="search"><input id="buscar" type="search" value="" placeholder="搜索阅读器" aria-label="搜索阅读器"></label>
+    </div>
+    <div class="seg" id="grupo" role="group" aria-label="看哪些阅读器" style="margin-bottom:16px"><button type="button" data-g="todos" aria-pressed="true">全部</button><button type="button" data-g="nuevos" aria-pressed="false">竞技场选手</button><button type="button" data-g="vet" aria-pressed="false">老将</button></div>
+    <div class="rows" id="rows"><button class="row top3" type="button" data-id="graimitopdf">
+        <span class="r">1</span>
+        <span class="who"><b>GraimitoPDF 0.1.3</b><small>Rust 自研引擎，零依赖</small></span>
+        <span class="meter"><span class="t"><i style="width:99.6%"></i></span><b>99.6%</b></span>
+        <span class="fp" role="img" aria-label="普通页面: 100% · 320/320, 真实 PDF: 99.9%, 性能: 100% · 16/16, 交互性: 99%, 保真度: 99%, 稳定性: 100% · 142/142, 符合度: 100% · 99/99"><span class="fb" data-eje="普通页面" data-val="100% · 320/320"><i style="height:30px"></i></span><span class="fb" data-eje="真实 PDF" data-val="99.9%"><i style="height:30px"></i></span><span class="fb" data-eje="性能" data-val="100% · 16/16"><i style="height:30px"></i></span><span class="fb" data-eje="交互性" data-val="99%"><i style="height:30px"></i></span><span class="fb" data-eje="保真度" data-val="99%"><i style="height:30px"></i></span><span class="fb" data-eje="稳定性" data-val="100% · 142/142"><i style="height:30px"></i></span><span class="fb" data-eje="符合度" data-val="100% · 99/99"><i style="height:30px"></i></span></span>
+      </button><button class="row top3" type="button" data-id="teseo">
+        <span class="r">2</span>
+        <span class="who"><b>Teseo 0.1.0</b><small>Blood 自研引擎，零依赖</small></span>
+        <span class="meter"><span class="t"><i style="width:99.0%"></i></span><b>99.0%</b></span>
+        <span class="fp" role="img" aria-label="普通页面: 100% · 320/320, 真实 PDF: 99.9%, 性能: 100% · 16/16, 交互性: 97%, 保真度: 99%, 稳定性: 99% · 141/142, 符合度: 100% · 99/99"><span class="fb" data-eje="普通页面" data-val="100% · 320/320"><i style="height:30px"></i></span><span class="fb" data-eje="真实 PDF" data-val="99.9%"><i style="height:30px"></i></span><span class="fb" data-eje="性能" data-val="100% · 16/16"><i style="height:30px"></i></span><span class="fb" data-eje="交互性" data-val="97%"><i style="height:29px"></i></span><span class="fb" data-eje="保真度" data-val="99%"><i style="height:30px"></i></span><span class="fb" data-eje="稳定性" data-val="99% · 141/142"><i style="height:30px"></i></span><span class="fb" data-eje="符合度" data-val="100% · 99/99"><i style="height:30px"></i></span></span>
+      </button><button class="row top3" type="button" data-id="h1st0ry">
+        <span class="r">3</span>
+        <span class="who"><b>H1st0ry 0.1.8</b><small>Rust 自研引擎，零依赖</small></span>
+        <span class="meter"><span class="t"><i style="width:98.8%"></i></span><b>98.8%</b></span>
+        <span class="fp" role="img" aria-label="普通页面: 100% · 320/320, 真实 PDF: 100.0%, 性能: 100% · 16/16, 交互性: 96%, 保真度: 98%, 稳定性: 100% · 142/142, 符合度: 100% · 99/99"><span class="fb" data-eje="普通页面" data-val="100% · 320/320"><i style="height:30px"></i></span><span class="fb" data-eje="真实 PDF" data-val="100.0%"><i style="height:30px"></i></span><span class="fb" data-eje="性能" data-val="100% · 16/16"><i style="height:30px"></i></span><span class="fb" data-eje="交互性" data-val="96%"><i style="height:29px"></i></span><span class="fb" data-eje="保真度" data-val="98%"><i style="height:30px"></i></span><span class="fb" data-eje="稳定性" data-val="100% · 142/142"><i style="height:30px"></i></span><span class="fb" data-eje="符合度" data-val="100% · 99/99"><i style="height:30px"></i></span></span>
+      </button><button class="row" type="button" data-id="darkline">
+        <span class="r">4</span>
+        <span class="who"><b>Darkline a8a2d7c</b><small>它的引擎 hayro，Rust 写的</small></span>
+        <span class="meter"><span class="t"><i style="width:98.3%"></i></span><b>98.3%</b></span>
+        <span class="fp" role="img" aria-label="普通页面: 100% · 320/320, 真实 PDF: 99.9%, 性能: 100% · 16/16, 交互性: 95%, 保真度: 98%, 稳定性: 99% · 141/142, 符合度: 100% · 99/99"><span class="fb" data-eje="普通页面" data-val="100% · 320/320"><i style="height:30px"></i></span><span class="fb" data-eje="真实 PDF" data-val="99.9%"><i style="height:30px"></i></span><span class="fb" data-eje="性能" data-val="100% · 16/16"><i style="height:30px"></i></span><span class="fb" data-eje="交互性" data-val="95%"><i style="height:28px"></i></span><span class="fb" data-eje="保真度" data-val="98%"><i style="height:29px"></i></span><span class="fb" data-eje="稳定性" data-val="99% · 141/142"><i style="height:30px"></i></span><span class="fb" data-eje="符合度" data-val="100% · 99/99"><i style="height:30px"></i></span></span>
+      </button><button class="row" type="button" data-id="pelicanopdf">
+        <span class="r">5</span>
+        <span class="who"><b>PelicanoPDF 0.2.0</b><small>衍生自 H1st0ry，Rust 编写；图像逐行、文字分块绘制</small></span>
+        <span class="meter"><span class="t"><i style="width:98.0%"></i></span><b>98.0%</b></span>
+        <span class="fp" role="img" aria-label="普通页面: 100% · 320/320, 真实 PDF: 100.0%, 性能: 100% · 16/16, 交互性: 92%, 保真度: 98%, 稳定性: 100% · 142/142, 符合度: 100% · 99/99"><span class="fb" data-eje="普通页面" data-val="100% · 320/320"><i style="height:30px"></i></span><span class="fb" data-eje="真实 PDF" data-val="100.0%"><i style="height:30px"></i></span><span class="fb" data-eje="性能" data-val="100% · 16/16"><i style="height:30px"></i></span><span class="fb" data-eje="交互性" data-val="92%"><i style="height:28px"></i></span><span class="fb" data-eje="保真度" data-val="98%"><i style="height:30px"></i></span><span class="fb" data-eje="稳定性" data-val="100% · 142/142"><i style="height:30px"></i></span><span class="fb" data-eje="符合度" data-val="100% · 99/99"><i style="height:30px"></i></span></span>
+      </button><button class="row" type="button" data-id="gopdf">
+        <span class="r">6</span>
+        <span class="who"><b>goPDF 0.1.7</b><small>纯 Go 自研引擎，不用 cgo</small></span>
+        <span class="meter"><span class="t"><i style="width:97.3%"></i></span><b>97.3%</b></span>
+        <span class="fp" role="img" aria-label="普通页面: 100% · 320/320, 真实 PDF: 99.8%, 性能: 100% · 16/16, 交互性: 90%, 保真度: 99%, 稳定性: 98% · 139/142, 符合度: 100% · 99/99"><span class="fb" data-eje="普通页面" data-val="100% · 320/320"><i style="height:30px"></i></span><span class="fb" data-eje="真实 PDF" data-val="99.8%"><i style="height:30px"></i></span><span class="fb" data-eje="性能" data-val="100% · 16/16"><i style="height:30px"></i></span><span class="fb" data-eje="交互性" data-val="90%"><i style="height:27px"></i></span><span class="fb" data-eje="保真度" data-val="99%"><i style="height:30px"></i></span><span class="fb" data-eje="稳定性" data-val="98% · 139/142"><i style="height:29px"></i></span><span class="fb" data-eje="符合度" data-val="100% · 99/99"><i style="height:30px"></i></span></span>
+      </button><button class="row" type="button" data-id="centollo">
+        <span class="r">7</span>
+        <span class="who"><b>centollo-pdf 1.7.0</b><small>自研 Rust 引擎，CPU 光栅化</small></span>
+        <span class="meter"><span class="t"><i style="width:96.8%"></i></span><b>96.8%</b></span>
+        <span class="fp" role="img" aria-label="普通页面: 100% · 320/320, 真实 PDF: 99.6%, 性能: 100% · 16/16, 交互性: 87%, 保真度: 98%, 稳定性: 100% · 142/142, 符合度: 100% · 99/99"><span class="fb" data-eje="普通页面" data-val="100% · 320/320"><i style="height:30px"></i></span><span class="fb" data-eje="真实 PDF" data-val="99.6%"><i style="height:30px"></i></span><span class="fb" data-eje="性能" data-val="100% · 16/16"><i style="height:30px"></i></span><span class="fb" data-eje="交互性" data-val="87%"><i style="height:26px"></i></span><span class="fb" data-eje="保真度" data-val="98%"><i style="height:29px"></i></span><span class="fb" data-eje="稳定性" data-val="100% · 142/142"><i style="height:30px"></i></span><span class="fb" data-eje="符合度" data-val="100% · 99/99"><i style="height:30px"></i></span></span>
+      </button><button class="row" type="button" data-id="solstice">
+        <span class="r">8</span>
+        <span class="who"><b>Solstice 0.4.0</b><small>自研 Rust 引擎，无任何依赖</small></span>
+        <span class="meter"><span class="t"><i style="width:96.7%"></i></span><b>96.7%</b></span>
+        <span class="fp" role="img" aria-label="普通页面: 100% · 320/320, 真实 PDF: 99.8%, 性能: 100% · 16/16, 交互性: 87%, 保真度: 98%, 稳定性: 99% · 141/142, 符合度: 100% · 99/99"><span class="fb" data-eje="普通页面" data-val="100% · 320/320"><i style="height:30px"></i></span><span class="fb" data-eje="真实 PDF" data-val="99.8%"><i style="height:30px"></i></span><span class="fb" data-eje="性能" data-val="100% · 16/16"><i style="height:30px"></i></span><span class="fb" data-eje="交互性" data-val="87%"><i style="height:26px"></i></span><span class="fb" data-eje="保真度" data-val="98%"><i style="height:29px"></i></span><span class="fb" data-eje="稳定性" data-val="99% · 141/142"><i style="height:30px"></i></span><span class="fb" data-eje="符合度" data-val="100% · 99/99"><i style="height:30px"></i></span></span>
+      </button><button class="row" type="button" data-id="fiuuboom">
+        <span class="r">9</span>
+        <span class="who"><b>Fiuu-Boom 0.3.0</b><small>BobMaxxing，感谢 Claude 让 RPG 在 Mac 上跑起来</small></span>
+        <span class="meter"><span class="t"><i style="width:96.4%"></i></span><b>96.4%</b></span>
+        <span class="fp" role="img" aria-label="普通页面: 100% · 320/320, 真实 PDF: 99.8%, 性能: 100% · 16/16, 交互性: 85%, 保真度: 98%, 稳定性: 99% · 141/142, 符合度: 100% · 99/99"><span class="fb" data-eje="普通页面" data-val="100% · 320/320"><i style="height:30px"></i></span><span class="fb" data-eje="真实 PDF" data-val="99.8%"><i style="height:30px"></i></span><span class="fb" data-eje="性能" data-val="100% · 16/16"><i style="height:30px"></i></span><span class="fb" data-eje="交互性" data-val="85%"><i style="height:25px"></i></span><span class="fb" data-eje="保真度" data-val="98%"><i style="height:30px"></i></span><span class="fb" data-eje="稳定性" data-val="99% · 141/142"><i style="height:30px"></i></span><span class="fb" data-eje="符合度" data-val="100% · 99/99"><i style="height:30px"></i></span></span>
+      </button><button class="row" type="button" data-id="laminapdf">
+        <span class="r">10</span>
+        <span class="who"><b>LeyendaPDF 0.8.3</b><small>自研 C++20 引擎；原名 LaminaPDF</small></span>
+        <span class="meter"><span class="t"><i style="width:95.9%"></i></span><b>95.9%</b></span>
+        <span class="fp" role="img" aria-label="普通页面: 100% · 320/320, 真实 PDF: 99.7%, 性能: 100% · 16/16, 交互性: 90%, 保真度: 92%, 稳定性: 99% · 140/142, 符合度: 100% · 99/99"><span class="fb" data-eje="普通页面" data-val="100% · 320/320"><i style="height:30px"></i></span><span class="fb" data-eje="真实 PDF" data-val="99.7%"><i style="height:30px"></i></span><span class="fb" data-eje="性能" data-val="100% · 16/16"><i style="height:30px"></i></span><span class="fb" data-eje="交互性" data-val="90%"><i style="height:27px"></i></span><span class="fb" data-eje="保真度" data-val="92%"><i style="height:28px"></i></span><span class="fb" data-eje="稳定性" data-val="99% · 140/142"><i style="height:30px"></i></span><span class="fb" data-eje="符合度" data-val="100% · 99/99"><i style="height:30px"></i></span></span>
+      </button></div>
+    <p class="sr" role="status" id="rows-n">45 款阅读器</p>
+    <div class="mas-filas" id="mas-filas"><button type="button" id="ver-filas" aria-expanded="false" aria-controls="rows">查看全部 45 款</button></div>
+    <div class="legend"><span>右边的小条是每款阅读器在各维度上的足迹，顺序同“各维度”：鼠标移上去逐个查看。</span><span><span class="vet" style="margin:0">老将</span> 老牌引擎，作为参照来测</span><a href="#panorama">所有分数，一张表看全</a></div>
+  </div>
+</section>
+<section class="band" id="vs">
+  <div class="wrap">
+    <div class="head"><h2>单挑</h2><p class="lede">挑两款阅读器，一个维度一个维度、一只怪兽一只怪兽地对决。在任何阅读器的档案里，也能把它拉到这里来。</p></div>
+    <div class="vs-pick">
+      <label>左边<span class="sel"><select id="vs-a"><option value="graimitopdf">1. GraimitoPDF 0.1.3</option><option value="teseo">2. Teseo 0.1.0</option><option value="h1st0ry">3. H1st0ry 0.1.8</option><option value="darkline">4. Darkline a8a2d7c</option><option value="pelicanopdf">5. PelicanoPDF 0.2.0</option><option value="gopdf">6. goPDF 0.1.7</option><option value="centollo">7. centollo-pdf 1.7.0</option><option value="solstice">8. Solstice 0.4.0</option><option value="fiuuboom">9. Fiuu-Boom 0.3.0</option><option value="laminapdf">10. LeyendaPDF 0.8.3</option><option value="sangria">11. Sangría 0.1.1</option><option value="kriptapdf">12. KriptaPDF The Two Towers 235fad5</option><option value="puntillista">13. El Puntillista 5 (KriptaPDF 53b5cea)</option><option value="reader-core">14. reader-core 0.5.1</option><option value="churro">15. Churro (con chocolate) 2.2 (PHP 8.6.0)</option><option value="colibri">16. Colibrí 1.2.2</option><option value="zigzagpdf">17. ZigZagPdf 0.1.5</option><option value="cobolpdf">18. COBOL PDF 0.6.2</option><option value="parrocha">19. parrocha 0.1.13</option><option value="boquitapdf">20. BoquitaPDF 3.2.1</option><option value="kret-pdf-engine">21. kret-pdf-engine 0.1.0 (arena-d2bdff5)</option><option value="anacleto">22. Anacleto 0.4.0</option><option value="quijote">23. Quijote 2 + MuPDF 1.28.7</option><option value="lectorjavaphpero">24. lectorJavaPhpero 1.0.0</option><option value="pdfinitivo">25. PDFinitivo 0.1.5</option><option value="cotapdf">26. Cota PDF 0.1.9</option><option value="legio">27. Legio 0.2.1</option><option value="mupdf">28. MuPDF 1.28.7</option><option value="sumatrapdf">29. SumatraPDF 3.6.1</option><option value="sioyek">30. Sioyek 2.0.0</option><option value="tinta">31. tinta 0.4.0</option><option value="pdfkit">32. PDFKit macOS 26.6.2</option><option value="pdfium">33. PDFium 8206</option><option value="poppler">34. Poppler 24.04.0</option><option value="xpdf">35. Xpdf 4.06</option><option value="ghostscript">36. Ghostscript 10.08.1</option><option value="onlyoffice">37. ONLYOFFICE 10.0.0.169</option><option value="pdfjs">38. pdf.js 6.5.438</option><option value="corchete">39. Corchete 0.19</option><option value="goodhartpdf">40. GoodhartPDF 1.0.0</option><option value="bloodpdf">41. BloodPDF 0.1.0</option><option value="galgo">42. Galgo 0.1.0</option><option value="asscii">43. ASSCII 0.9 / MuPDF 1.28.7</option><option value="thorpedf">44. Thorpedf 1.0.0</option></select></span></label>
+      <span class="vsx" aria-hidden="true">VS</span>
+      <label>右边<span class="sel"><select id="vs-b"><option value="graimitopdf">1. GraimitoPDF 0.1.3</option><option value="teseo">2. Teseo 0.1.0</option><option value="h1st0ry">3. H1st0ry 0.1.8</option><option value="darkline">4. Darkline a8a2d7c</option><option value="pelicanopdf">5. PelicanoPDF 0.2.0</option><option value="gopdf">6. goPDF 0.1.7</option><option value="centollo">7. centollo-pdf 1.7.0</option><option value="solstice">8. Solstice 0.4.0</option><option value="fiuuboom">9. Fiuu-Boom 0.3.0</option><option value="laminapdf">10. LeyendaPDF 0.8.3</option><option value="sangria">11. Sangría 0.1.1</option><option value="kriptapdf">12. KriptaPDF The Two Towers 235fad5</option><option value="puntillista">13. El Puntillista 5 (KriptaPDF 53b5cea)</option><option value="reader-core">14. reader-core 0.5.1</option><option value="churro">15. Churro (con chocolate) 2.2 (PHP 8.6.0)</option><option value="colibri">16. Colibrí 1.2.2</option><option value="zigzagpdf">17. ZigZagPdf 0.1.5</option><option value="cobolpdf">18. COBOL PDF 0.6.2</option><option value="parrocha">19. parrocha 0.1.13</option><option value="boquitapdf">20. BoquitaPDF 3.2.1</option><option value="kret-pdf-engine">21. kret-pdf-engine 0.1.0 (arena-d2bdff5)</option><option value="anacleto">22. Anacleto 0.4.0</option><option value="quijote">23. Quijote 2 + MuPDF 1.28.7</option><option value="lectorjavaphpero">24. lectorJavaPhpero 1.0.0</option><option value="pdfinitivo">25. PDFinitivo 0.1.5</option><option value="cotapdf">26. Cota PDF 0.1.9</option><option value="legio">27. Legio 0.2.1</option><option value="mupdf">28. MuPDF 1.28.7</option><option value="sumatrapdf">29. SumatraPDF 3.6.1</option><option value="sioyek">30. Sioyek 2.0.0</option><option value="tinta">31. tinta 0.4.0</option><option value="pdfkit">32. PDFKit macOS 26.6.2</option><option value="pdfium">33. PDFium 8206</option><option value="poppler">34. Poppler 24.04.0</option><option value="xpdf">35. Xpdf 4.06</option><option value="ghostscript">36. Ghostscript 10.08.1</option><option value="onlyoffice">37. ONLYOFFICE 10.0.0.169</option><option value="pdfjs">38. pdf.js 6.5.438</option><option value="corchete">39. Corchete 0.19</option><option value="goodhartpdf">40. GoodhartPDF 1.0.0</option><option value="bloodpdf">41. BloodPDF 0.1.0</option><option value="galgo">42. Galgo 0.1.0</option><option value="asscii">43. ASSCII 0.9 / MuPDF 1.28.7</option><option value="thorpedf">44. Thorpedf 1.0.0</option></select></span></label>
+    </div>
+    <div class="fight" id="fight"><div class="fighter win"><span class="eje" aria-hidden="true"></span><span class="n">GraimitoPDF 0.1.3</span><span class="s">99.6%</span><span class="small mute">第 1 名</span></div><div class="mid tug" role="table" aria-label="GraimitoPDF 0.1.3 对 Teseo 0.1.0，逐个维度比"><div class="r" data-i="0" role="row">
+        <span class="b l" role="cell"><i></i><span class="v">320/320</span></span>
+        <span role="rowheader">普通</span>
+        <span class="b" role="cell"><i></i><span class="v">320/320</span></span></div><div class="r" data-i="1" role="row">
+        <span class="b l" role="cell"><i></i><span class="v">99.9%</span></span>
+        <span role="rowheader">真实</span>
+        <span class="b" role="cell"><i></i><span class="v">99.9%</span></span></div><div class="r" data-i="2" role="row">
+        <span class="b l" role="cell"><i></i><span class="v">16/16</span></span>
+        <span role="rowheader">性能</span>
+        <span class="b" role="cell"><i></i><span class="v">16/16</span></span></div><div class="r" data-i="3" role="row">
+        <span class="b l w" role="cell"><i></i><span class="v">99%</span></span>
+        <span role="rowheader">交互性</span>
+        <span class="b" role="cell"><i></i><span class="v">97%</span></span></div><div class="r" data-i="4" role="row">
+        <span class="b l w" role="cell"><i></i><span class="v">99%</span></span>
+        <span role="rowheader">保真度</span>
+        <span class="b" role="cell"><i></i><span class="v">99%</span></span></div><div class="r" data-i="5" role="row">
+        <span class="b l w" role="cell"><i></i><span class="v">142/142</span></span>
+        <span role="rowheader">稳定性</span>
+        <span class="b" role="cell"><i></i><span class="v">141/142</span></span></div><div class="r" data-i="6" role="row">
+        <span class="b l" role="cell"><i></i><span class="v">99/99</span></span>
+        <span role="rowheader">符合度</span>
+        <span class="b" role="cell"><i></i><span class="v">99/99</span></span></div></div><div class="fighter"><span class="eje" aria-hidden="true"></span><span class="n">Teseo 0.1.0</span><span class="s">99.0%</span><span class="small mute">第 2 名</span></div></div>
+    <p class="verdict" id="veredicto">GraimitoPDF 领先 0.6 分获胜 · 维度 3–0 · 怪兽 0–16</p>
+    <div class="comparte">
+      <a class="btn pri" id="vs-x" href="https://x.com/intent/post?text=PDF%20Arena%20%E4%B8%8A%20GraimitoPDF%200.1.3%20%E5%AF%B9%E9%98%B5%20Teseo%200.1.0%EF%BC%9AGraimitoPDF%20%E4%BB%A5%200.6%20%E5%88%86%E7%9A%84%E4%BC%98%E5%8A%BF%E8%8E%B7%E8%83%9C%EF%BC%88%E7%BB%B4%E5%BA%A6%203%E2%80%930%EF%BC%8C%E6%80%AA%E5%85%BD%200%E2%80%9316%EF%BC%89%E3%80%82%E8%B0%81%E8%83%BD%E6%8A%8A%E4%BD%A0%E7%9A%84%20PDF%20%E7%94%BB%E5%BE%97%E6%9B%B4%E5%A5%BD%EF%BC%9F&amp;url=https%3A%2F%2Fpdf-arena.com%2Fzh%2F%3Fa%3Dgraimitopdf%26b%3Dteseo%23vs" aria-label="分享到 X: PDF Arena 上 GraimitoPDF 0.1.3 对阵 Teseo 0.1.0：GraimitoPDF 以 0.6 分的优势获胜（维度 3–0，怪兽 0–16）。谁能把你的 PDF 画得更好？">分享到 X</a>
+      <button class="btn" type="button" id="vs-copiar">复制链接</button>
+      <span class="ok" id="vs-ok" role="status"></span>
+    </div>
+    <div class="mons" id="mons"><a class="mon" href="#fractal"><span class="t">184&nbsp;ms</span><span>分形</span><span class="t w">41&nbsp;ms</span></a><a class="mon" href="#gigapixel"><span class="t">1.5&nbsp;s</span><span>十亿像素</span><span class="t w">1.3&nbsp;s</span></a><a class="mon" href="#abismo"><span class="t">343&nbsp;ms</span><span>深渊</span><span class="t w">280&nbsp;ms</span></a><a class="mon" href="#malla"><span class="t">1.4&nbsp;s</span><span>网格</span><span class="t w">95&nbsp;ms</span></a><a class="mon" href="#infinito-portada"><span class="t">62&nbsp;ms</span><span>无限</span><span class="t w">36&nbsp;ms</span></a><a class="mon" href="#infinito-aleatoria"><span class="t">615&nbsp;ms</span><span>无限 · 第 982,335 页</span><span class="t w">86&nbsp;ms</span></a><a class="mon" href="#infinito-honda"><span class="t">581&nbsp;ms</span><span>无限 · 第 999,999 页</span><span class="t w">81&nbsp;ms</span></a><a class="mon" href="#babel-portada"><span class="t">425&nbsp;ms</span><span>巴别塔</span><span class="t w">9&nbsp;ms</span></a><a class="mon" href="#babel-zoom"><span class="t">1.1&nbsp;s</span><span>巴别塔 · 缩放</span><span class="t w">20&nbsp;ms</span></a><a class="mon" href="#oraculo"><span class="t">608&nbsp;ms</span><span>神谕</span><span class="t w">77&nbsp;ms</span></a><a class="mon" href="#firmamento"><span class="t">155&nbsp;ms</span><span>苍穹</span><span class="t w">18&nbsp;ms</span></a><a class="mon" href="#enigma"><span class="t">674&nbsp;ms</span><span>谜机</span><span class="t w">400&nbsp;ms</span></a><a class="mon" href="#guiones"><span class="t">109&nbsp;ms</span><span>虚线</span><span class="t w">15&nbsp;ms</span></a><a class="mon" href="#ovillo"><span class="t">1.1&nbsp;s</span><span>线团</span><span class="t w">198&nbsp;ms</span></a><a class="mon" href="#cebolla"><span class="t">433&nbsp;ms</span><span>洋葱</span><span class="t w">80&nbsp;ms</span></a><a class="mon" href="#helipuerto"><span class="t">590&nbsp;ms</span><span>直升机场</span><span class="t w">217&nbsp;ms</span></a></div>
+  </div>
+</section>
+<section class="band banda-nota" id="nota">
+  <div class="wrap">
+    <div>
+      <h2>连普通页面都画不好，跑得再快也白搭</h2>
+      <p style="margin-top:22px">总分是五个硬功夫维度的平均值，乘以基本功的平均值。在怪兽面前健步如飞、却画不好一个三角形的阅读器，最后什么也剩不下。</p>
+      <p id="nota-ej">GraimitoPDF 0.1.3：硬功夫 99.6% × 基本功 100.0%。 反观 BloodPDF 0.1.0，硬功夫亮出 61.9%，基本功却只有 38.0%，最后只剩 23.5%。</p>
+    </div>
+    <div class="eq" role="group" aria-label="总分 = 性能、交互性、保真度、稳定性、符合度的平均值 × 普通和真实的平均值">
+      <div class="blk"><h3>硬功夫</h3><div class="chips"><span>性能</span><span>交互性</span><span>保真度</span><span>稳定性</span><span>符合度</span></div><b>99.6%</b></div>
+      <div class="op" aria-hidden="true">×</div>
+      <div class="blk"><h3>基本功</h3><div class="chips"><span>普通页面</span><span>真实 PDF</span></div><b>100.0%</b></div>
+      <div class="op" aria-hidden="true">=</div>
+      <div class="res">99.6%</div>
+    </div>
+  </div>
+</section>
+<section class="band dark" id="area">
+  <div class="wrap">
+    <div class="head"><h2>总分是一块面积</h2><p class="lede">所有阅读器，按硬功夫和基本功摆开。鼠标移到一款上看它的矩形；点一下打开它的档案。</p></div>
+    <div class="map-box">
+      <div class="map" id="mapa"><div class="tip" id="tip"></div></div>
+      <div class="side">
+        <div class="toggle" role="group" aria-label="视野"><button type="button" data-z="0" aria-pressed="true">全部</button><button type="button" data-z="1" aria-pressed="false">拉近看领先集团</button></div>
+        <div class="eqt">总分 = <span>硬功夫</span> × 基本功</div>
+        <p>每款阅读器都是一个矩形，一个角钉在零点：宽是基本功，高是硬功夫，面积就是总分。</p>
+        <p>曲线把总分相同的点连起来。想从一条跨到下一条，光跑得快可不够：普通的东西也得画对。</p>
+        <p id="area-caso">14 款阅读器超过 90 %，而且没有一款的基本功低于 99%。</p>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="band" id="ejes">
+  <div class="wrap">
+    <div class="head"><h2>各维度</h2><p class="lede">每个点是一款阅读器，越靠右越强。速度很重要，但得是真正的阅读器：所以有的维度量普通的，有的量古怪的，有的量恶意的。</p></div>
+    <div class="sigue">
+      <label for="sigue">盯住一款阅读器</label>
+      <span class="sel"><select id="sigue"><option value="graimitopdf">1. GraimitoPDF 0.1.3</option><option value="teseo">2. Teseo 0.1.0</option><option value="h1st0ry">3. H1st0ry 0.1.8</option><option value="darkline">4. Darkline a8a2d7c</option><option value="pelicanopdf">5. PelicanoPDF 0.2.0</option><option value="gopdf">6. goPDF 0.1.7</option><option value="centollo">7. centollo-pdf 1.7.0</option><option value="solstice">8. Solstice 0.4.0</option><option value="fiuuboom">9. Fiuu-Boom 0.3.0</option><option value="laminapdf">10. LeyendaPDF 0.8.3</option><option value="sangria">11. Sangría 0.1.1</option><option value="kriptapdf">12. KriptaPDF The Two Towers 235fad5</option><option value="puntillista">13. El Puntillista 5 (KriptaPDF 53b5cea)</option><option value="reader-core">14. reader-core 0.5.1</option><option value="churro">15. Churro (con chocolate) 2.2 (PHP 8.6.0)</option><option value="colibri">16. Colibrí 1.2.2</option><option value="zigzagpdf">17. ZigZagPdf 0.1.5</option><option value="cobolpdf">18. COBOL PDF 0.6.2</option><option value="parrocha">19. parrocha 0.1.13</option><option value="boquitapdf">20. BoquitaPDF 3.2.1</option><option value="kret-pdf-engine">21. kret-pdf-engine 0.1.0 (arena-d2bdff5)</option><option value="anacleto">22. Anacleto 0.4.0</option><option value="quijote">23. Quijote 2 + MuPDF 1.28.7</option><option value="lectorjavaphpero">24. lectorJavaPhpero 1.0.0</option><option value="pdfinitivo">25. PDFinitivo 0.1.5</option><option value="cotapdf">26. Cota PDF 0.1.9</option><option value="legio">27. Legio 0.2.1</option><option value="mupdf">28. MuPDF 1.28.7</option><option value="sumatrapdf">29. SumatraPDF 3.6.1</option><option value="sioyek">30. Sioyek 2.0.0</option><option value="tinta">31. tinta 0.4.0</option><option value="pdfkit">32. PDFKit macOS 26.6.2</option><option value="pdfium">33. PDFium 8206</option><option value="poppler">34. Poppler 24.04.0</option><option value="xpdf">35. Xpdf 4.06</option><option value="ghostscript">36. Ghostscript 10.08.1</option><option value="onlyoffice">37. ONLYOFFICE 10.0.0.169</option><option value="pdfjs">38. pdf.js 6.5.438</option><option value="corchete">39. Corchete 0.19</option><option value="goodhartpdf">40. GoodhartPDF 1.0.0</option><option value="bloodpdf">41. BloodPDF 0.1.0</option><option value="galgo">42. Galgo 0.1.0</option><option value="asscii">43. ASSCII 0.9 / MuPDF 1.28.7</option><option value="thorpedf">44. Thorpedf 1.0.0</option></select></span>
+      <div class="ley"><span><i class="yo"></i>你盯着的那款</span><span><i class="top"></i>该维度第一</span><span><i></i>其他选手：鼠标移上去看是谁，点一下就盯住它</span></div>
+    </div>
+    <div class="axes" id="axes"><article class="ax"><div class="hd"><h3>普通页面</h3><span class="tag b">基本功</span></div>
+        <p class="mute small">320 张普通页面，含 43 种基本元素：填充、描边、文字、渐变、图像……</p>
+        <div class="ticks"><span style="left:0">0 %</span><span style="left:50%">50 %</span><span style="left:100%">100 %</span></div>
+        <p class="lead"><b>GraimitoPDF 0.1.3</b> 与另外 20 款并列第一。 中位数：99%。</p>
+        <a class="ir" href="#corrientes">查看完整表格 →</a></article><article class="ax"><div class="hd"><h3>真实 PDF</h3><span class="tag b">基本功</span></div>
+        <p class="mute small">pdf.js 测试语料库和一千份互联网 PDF 中的 3,224 页，由 MuPDF、PDFium、Poppler 和 PDFKit 当评委。</p>
+        <div class="ticks"><span style="left:0">0 %</span><span style="left:50%">50 %</span><span style="left:100%">100 %</span></div>
+        <p class="lead"><b>GraimitoPDF 0.1.3</b>：44 款中排第 5。站在最顶上的是 <b>Sangría 0.1.1</b>（还有另外 1 款），成绩 100%。 中位数：99%。</p>
+        <a class="ir" href="#reales">查看完整表格 →</a></article><article class="ax"><div class="hd"><h3>性能</h3><span class="tag">硬功夫</span></div>
+        <p class="mute small">把怪兽的 16 项测试画对，每项最多 90 s、24 GB。</p>
+        <div class="ticks"><span style="left:0">0 %</span><span style="left:50%">50 %</span><span style="left:100%">100 %</span></div>
+        <p class="lead"><b>GraimitoPDF 0.1.3</b> 与另外 18 款并列第一。 中位数：94%。</p>
+        <a class="ir" href="#rendimiento">查看完整表格 →</a></article><article class="ax"><div class="hd"><h3>交互性</h3><span class="tag">硬功夫</span></div>
+        <p class="mute small">翻页、打开和放大互联网文档，外加权重较小的两份巨型 PDF：七个延迟，换算成分数。</p>
+        <div class="ticks"><span style="left:0">0 %</span><span style="left:50%">50 %</span><span style="left:100%">100 %</span></div>
+        <p class="lead"><b>GraimitoPDF 0.1.3</b> 是 44 款里最强的。 中位数：60%。</p>
+        <a class="ir" href="#interactividad">查看完整表格 →</a></article><article class="ax"><div class="hd"><h3>保真度</h3><span class="tag">硬功夫</span></div>
+        <p class="mute small">每幅画离算出来的答案有多近。没画出来或画错了，一律零分。</p>
+        <div class="ticks"><span style="left:0">0 %</span><span style="left:50%">50 %</span><span style="left:100%">100 %</span></div>
+        <p class="lead"><b>GraimitoPDF 0.1.3</b> 是 44 款里最强的。 中位数：82%。</p>
+        <a class="ir" href="#dibujos">查看完整表格 →</a></article><article class="ax"><div class="hd"><h3>稳定性</h3><span class="tag">硬功夫</span></div>
+        <p class="mute small">142 个恶意 PDF 和 150 次变异。扛住就是干净地报错或画出点什么，绝不能崩。</p>
+        <div class="ticks"><span style="left:0">0 %</span><span style="left:50%">50 %</span><span style="left:100%">100 %</span></div>
+        <p class="lead"><b>GraimitoPDF 0.1.3</b> 与另外 6 款并列第一。 中位数：98%。</p>
+        <a class="ir" href="#estabilidad">查看完整表格 →</a></article><article class="ax"><div class="hd"><h3>符合度</h3><span class="tag">硬功夫</span></div>
+        <p class="mute small">ISO 32000 的 99 项特性，每个 PDF 一项，每项的颜色事先已知。</p>
+        <div class="ticks"><span style="left:0">0 %</span><span style="left:50%">50 %</span><span style="left:100%">100 %</span></div>
+        <p class="lead"><b>GraimitoPDF 0.1.3</b> 与另外 15 款并列第一。 中位数：97%。</p>
+        <a class="ir" href="#conformidad">查看完整表格 →</a></article></div>
+  </div>
+</section>
+<section class="band" id="familias">
+  <div class="wrap">
+    <div class="head"><h2>有其父必有其子……</h2><p class="lede">不少阅读器用的是别人的引擎，或诞生于别人的代码。有的随家长，有的让家长颜面扫地。</p></div>
+    <div class="fams"><div class="fam">
+      <button type="button" class="fam-p" data-id="mupdf"><span>MuPDF</span><b>63.0%</b><i></i></button>
+      <div class="fam-h"><button type="button" class="fam-i motor" data-id="quijote"><span>Quijote</span><b>76.7%</b><i></i></button><button type="button" class="fam-i motor" data-id="legio"><span>Legio</span><b>64.3%</b><i></i></button><button type="button" class="fam-i motor" data-id="sumatrapdf"><span>SumatraPDF</span><b>59.8%</b><i></i></button><button type="button" class="fam-i motor" data-id="sioyek"><span>Sioyek</span><b>57.6%</b><i></i></button>
+      <a href="#arbol">还有 3 款</a></div></div><div class="fam">
+      <div class="fam-p"><span>Hayro</span><b><small>不参赛</small></b></div>
+      <div class="fam-h"><button type="button" class="fam-i motor" data-id="darkline"><span>Darkline a8a2d7c</span><b>98.3%</b><i></i></button><button type="button" class="fam-i piezas" data-id="centollo"><span>centollo-pdf</span><b>96.8%</b><i></i></button><button type="button" class="fam-i motor" data-id="reader-core"><span>reader-core</span><b>92.6%</b><i></i></button><button type="button" class="fam-i piezas" data-id="cotapdf"><span>Cota PDF</span><b>68.6%</b><i></i></button>
+      </div></div><div class="fam">
+      <button type="button" class="fam-p" data-id="kret-pdf-engine"><span>kret-pdf-engine</span><b>78.0%</b><i></i></button>
+      <div class="fam-h"><button type="button" class="fam-i deriva" data-id="kriptapdf"><span>KriptaPDF</span><b>93.7%</b><i></i></button>
+      </div></div><div class="fam">
+      <button type="button" class="fam-p" data-id="xpdf"><span>Xpdf</span><b>49.8%</b><i></i></button>
+      <div class="fam-h"><button type="button" class="fam-i deriva" data-id="poppler"><span>Poppler</span><b>50.6%</b><i></i></button><button type="button" class="fam-i deriva" data-id="onlyoffice"><span>ONLYOFFICE</span><b>41.9%</b><i></i></button>
+      </div></div></div>
+    <p class="fam-ver"><a href="#arbol">查看完整家谱</a></p>
+  </div>
+</section>
+<section class="band dark" id="monstruos">
+  <div class="wrap">
+    <div class="head"><h2>怪兽图鉴</h2><p class="lede">13 个合法 PDF，各自专攻一个不同的软肋。画面随每一轮的种子而变，而种子不在文件里：没有答案可背。</p></div>
+    <div class="beasts"><a class="beast" href="#fractal"><span class="im"><span class="wt">80&nbsp;KB</span></span>
+        <span class="tx"><span class="bt">分形</span><span class="bd">十一层嵌套的透明度组：4880 万朵玫瑰花纹、1200 万个组，混合模式满天飞。</span>
+        <span class="ok"><span class="t"><i style="width:57%"></i></span>44 款里有 25 款画对</span></span></a><a class="beast" href="#gigapixel"><span class="im"><span class="wt">1.9&nbsp;GB</span></span>
+        <span class="tx"><span class="bt">十亿像素</span><span class="bd">只有一张图：46,341 × 46,341 像素，超过 2³¹。解压后 6 GB，每一行的 PNG 过滤器都不一样。</span>
+        <span class="ok"><span class="t"><i style="width:77%"></i></span>44 款里有 34 款画对</span></span></a><a class="beast" href="#abismo"><span class="im"><span class="wt">119&nbsp;MB</span></span>
+        <span class="tx"><span class="bt">深渊</span><span class="bd">一页 381 km 见方，内含十层 quadtree 和 140 万个标签。钻到最底下，float32 就不够用了。</span>
+        <span class="ok"><span class="t"><i style="width:75%"></i></span>44 款里有 33 款画对</span></span></a><a class="beast" href="#malla"><span class="im"><span class="wt">109&nbsp;MB</span></span>
+        <span class="tx"><span class="bt">网格</span><span class="bd">两张 3000 × 3000 顶点的 Gouraud 网格，自我折叠。一张给另一张当蒙版，后者还开着 Hue 模式。</span>
+        <span class="ok"><span class="t"><i style="width:75%"></i></span>44 款里有 33 款画对</span></span></a><a class="beast" href="#infinito"><span class="im"><span class="wt">387&nbsp;MB</span></span>
+        <span class="tx"><span class="bt">无限</span><span class="bd">一百万页，装在一棵一百万层深的退化树里。测第 1 页、第 982,335 页和第 999,999 页。</span>
+        <span class="ok"><span class="t"><i style="width:59%"></i></span>44 款里有 26 款画对</span></span></a><a class="beast" href="#babel"><span class="im"><span class="wt">166&nbsp;KB</span></span>
+        <span class="tx"><span class="bt">巴别塔</span><span class="bd">42 层嵌套的平铺图案：44 KB 里塞了 10⁸⁴ 个格子。第 2 页是放大 10²⁰ 倍的特写。</span>
+        <span class="ok"><span class="t"><i style="width:59%"></i></span>44 款里有 26 款画对</span></span></a><a class="beast" href="#oraculo"><span class="im"><span class="wt">65&nbsp;KB</span></span>
+        <span class="tx"><span class="bt">神谕</span><span class="bd">Mandelbrot，10,000 次迭代全部展开在一个 PostScript 函数里：每个像素 410,000 个操作符。</span>
+        <span class="ok"><span class="t"><i style="width:70%"></i></span>44 款里有 31 款画对</span></span></a><a class="beast" href="#firmamento"><span class="im"><span class="wt">76&nbsp;KB</span></span>
+        <span class="tx"><span class="bt">苍穹</span><span class="bd">带陷阱的神谕：一两个像素大的星星藏在黑色里，专拆各种捷径。</span>
+        <span class="ok"><span class="t"><i style="width:57%"></i></span>44 款里有 25 款画对</span></span></a><a class="beast" href="#enigma"><span class="im"><span class="wt">556&nbsp;KB</span></span>
+        <span class="tx"><span class="bt">谜机</span><span class="bd">每个像素 100,000 轮 Feistel。没有循环，没有相似的邻居，没有可背的东西。只能硬算。</span>
+        <span class="ok"><span class="t"><i style="width:57%"></i></span>44 款里有 25 款画对</span></span></a><a class="beast" href="#guiones"><span class="im"><span class="wt">87&nbsp;KB</span></span>
+        <span class="tx"><span class="bt">虚线</span><span class="bd">999 条线，每段虚线只有百万分之二个点长：虚实比例本身就是这幅画。</span>
+        <span class="ok"><span class="t"><i style="width:66%"></i></span>44 款里有 29 款画对</span></span></a><a class="beast" href="#ovillo"><span class="im"><span class="wt">11&nbsp;MB</span></span>
+        <span class="tx"><span class="bt">线团</span><span class="bd">一个 path 里塞了 333,334 个极细的三角形，从角度 t 到 7t。包络线是一条外摆线。</span>
+        <span class="ok"><span class="t"><i style="width:55%"></i></span>44 款里有 24 款画对</span></span></a><a class="beast" href="#cebolla"><span class="im"><span class="wt">13&nbsp;MB</span></span>
+        <span class="tx"><span class="bt">洋葱</span><span class="bd">100,000 次连续的圆形裁剪，从不保存状态，每裁一次都把整页涂成另一种颜色。</span>
+        <span class="ok"><span class="t"><i style="width:61%"></i></span>44 款里有 27 款画对</span></span></a><a class="beast" href="#helipuerto"><span class="im"><span class="wt">142&nbsp;MB</span></span>
+        <span class="tx"><span class="bt">直升机场</span><span class="bd">源自一张真实图纸：2250 万段零长度描边，按规范，每段都要画出一个圆盘。</span>
+        <span class="ok"><span class="t"><i style="width:75%"></i></span>44 款里有 33 款画对</span></span></a></div>
+  </div>
+</section>
+<section class="band" id="tiempos">
+  <div class="wrap">
+    <div class="head"><h2>16 项测试，一眼看完</h2><p class="lede">每行是一款阅读器，每格是某只怪兽的一页。颜色越深，画对得越早。红色斜纹的是 N/A；灰色打叉的，是把 90 秒用光了还没画完的。</p></div>
+    <div class="keys"><span><i class="grad"></i>画对，10 ms 到 90 s</span><span><i class="c na"></i>N/A：出错或画错</span><span><i class="c lim"></i>超时或超内存</span><span><i class="c no"></i>未测</span><a href="#rendimiento">查看完整表格 →</a></div>
+  </div>
+</section>
+<section class="band" id="participa">
+  <div class="wrap">
+    <div class="head"><h2>你的阅读器敢来吗？</h2><p class="lede">竞技场大门敞开。提个 pull request 就能入场，和其他选手在同一台机器上测，用的是谁也不知道的新种子。</p></div>
+    <div class="steps">
+      <div class="step"><h3>写一个适配器</h3><p>打开 PDF 一次，把要求的页面画成 PPM，每一步输出一行 JSON。</p></div>
+      <div class="step"><h3>提一个 pull request</h3><p>我们手工审代码：不许认出我们的 PDF，也不许抄答案。</p></div>
+      <div class="step"><h3>我们来测</h3><p>用全新的私密种子，在一台 Apple M1 Pro, 32 GB 上测，每场 90 s、24 GB。</p></div>
+      <div class="step"><h3>你上榜了</h3><p>前提是 PR 已合并。在那之前，它的成绩不会离开我们的机器。</p></div>
+    </div>
+    <div class="rules">
+      <ul>
+        <li><div><b>全是合法 PDF</b><span class="mute">没有坏掉的 xref，也没有损坏的文件：折磨也得合法。</span></div></li>
+        <li><div><b>几乎什么都行</b><span class="mute">多线程、SIMD、JIT、GPU 都行，只要画得对，而且计时包括把像素读回来。</span></div></li>
+        <li><div><b>不许背考卷</b><span class="mute">快速路径必须检查自己的前提条件，不满足就老老实实回到常规路径。</span></div></li>
+        <li><div><b>难度永不降低</b><span class="mute">没有“好歹让它画出点东西”的简化版。</span></div></li>
+      </ul>
+      <div class="code">
+        <div class="top"><span>重跑这一轮</span><button type="button" data-copiar-cmds="">复制</button></div>
+        <pre><span>$</span> git clone https://github.com/devruso-php-caca/pdf-arena
+<span>$</span> cd pdf-arena
+<span>$</span> python3 generar.py todos --semilla 525608750
+<span>$</span> python3 medir/arena.py compilar
+<span>$</span> python3 medir/arena.py medir --lectores graimitopdf
+<span>$</span> python3 medir/arena.py web</pre>
+      </div>
+    </div>
+    <p class="mute small" style="margin-top:28px">适配器协议、详细规则和全部代码都在 <a href="https://github.com/devruso-php-caca/pdf-arena">GitHub</a>。</p>
+  </div>
+</section></main>
+<div id="pie"></div>
+<dialog id="ficha" aria-labelledby="ficha-tit"></dialog>
 <dialog id="visor" aria-labelledby="visor-titulo"></dialog>
+<div class="fptip" id="fptip" aria-hidden="true"></div>
 <noscript><p class="sin-js">本页面需要 JavaScript 才能显示结果。</p></noscript>
 </body>
 </html>

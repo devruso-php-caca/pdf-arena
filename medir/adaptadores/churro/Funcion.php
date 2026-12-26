@@ -60,7 +60,8 @@ final class Funcion {
             case 4:
                 $nout = intdiv(count($ran), 2);
                 $cuerpo = $pdf->decodificar($f);
-                $fn = self::compilar($cuerpo, $nin, $nout);
+                try { $fn = self::compilar($cuerpo, $nin, $nout); }
+                catch (RuntimeException) { $fn = self::interprete(self::leer($cuerpo), $nout); }    // la altura de la pila depende de los datos
                 return [function (array $in) use ($fn, $dom, $ran, $nin, $nout) {
                     for ($i = 0; $i < $nin; $i++) $in[$i] = min(max($in[$i], $dom[2 * $i]), $dom[2 * $i + 1]);
                     $o = $fn(...$in);
@@ -135,6 +136,52 @@ final class Funcion {
         return is_array($raiz) ? $raiz : [];
     }
 
+    /** Lo que no se puede compilar porque la pila no mide siempre lo mismo se ejecuta orden a orden. */
+    private static function interprete(array $cod, int $nout): callable {
+        $corre = function (array $cod, array &$p) use (&$corre): void {
+            foreach ($cod as $i => $t) {
+                if (is_array($t)) continue;
+                if (is_numeric($t)) { $p[] = (float)$t; continue; }
+                if ($t === 'if') { if (array_pop($p)) $corre($cod[$i - 1], $p); continue; }
+                if ($t === 'ifelse') { $corre($cod[array_pop($p) ? $i - 2 : $i - 1], $p); continue; }
+                $n = count($p);
+                switch ($t) {
+                    case 'true': $p[] = true; continue 2;
+                    case 'false': $p[] = false; continue 2;
+                    case 'pop': array_pop($p); continue 2;
+                    case 'dup': $p[] = $p[$n - 1] ?? 0.0; continue 2;
+                    case 'copy': $k = (int)array_pop($p); if ($k > 0) array_push($p, ...array_slice($p, -$k)); continue 2;
+                    case 'index': $k = (int)array_pop($p); $p[] = $p[$n - 2 - $k] ?? 0.0; continue 2;
+                    case 'roll':
+                        $j = (int)array_pop($p); $k = (int)array_pop($p);
+                        if ($k > 0 && $k <= count($p)) { $x = array_splice($p, -$k); $j = (($j % $k) + $k) % $k; array_push($p, ...array_slice($x, $k - $j), ...array_slice($x, 0, $k - $j)); }
+                        continue 2;
+                }
+                $b = array_pop($p) ?? 0.0;
+                $r = match ($t) {
+                    'neg' => -$b, 'abs' => abs($b), 'sqrt' => sqrt(max(0, $b)), 'floor' => floor($b), 'ceiling' => ceil($b), 'round' => floor($b + 0.5),
+                    'cvi', 'truncate' => (float)(int)$b, 'cvr' => (float)$b, 'ln' => log(max(1e-300, $b)), 'log' => log10(max(1e-300, $b)),
+                    'sin' => sin(deg2rad($b)), 'cos' => cos(deg2rad($b)), 'not' => is_bool($b) ? !$b : ~(int)$b, default => null };
+                if ($r !== null) { $p[] = $r; continue; }
+                $a = array_pop($p) ?? 0.0;
+                if ($t === 'exch') { $p[] = $b; $p[] = $a; continue; }
+                $p[] = match ($t) {
+                    'add' => $a + $b, 'sub' => $a - $b, 'mul' => $a * $b, 'div' => $b == 0 ? 0.0 : $a / $b, 'exp' => $a ** $b,
+                    'idiv' => (int)$b === 0 ? 0 : intdiv((int)$a, (int)$b), 'mod' => (int)$b === 0 ? 0 : (int)$a % (int)$b,
+                    'atan' => fmod(rad2deg(atan2($a, $b)) + 360.0, 360.0),
+                    'eq' => $a == $b, 'ne' => $a != $b, 'gt' => $a > $b, 'ge' => $a >= $b, 'lt' => $a < $b, 'le' => $a <= $b,
+                    'and' => is_bool($a) ? $a && $b : (int)$a & (int)$b, 'or' => is_bool($a) ? $a || $b : (int)$a | (int)$b, 'xor' => is_bool($a) ? $a xor $b : (int)$a ^ (int)$b,
+                    'bitshift' => $b >= 0 ? (int)$a << min(63, (int)$b) : (int)$a >> min(63, -(int)$b),
+                    default => throw new RuntimeException("operador PostScript desconocido: $t") };
+            }
+        };
+        return function (...$in) use ($cod, $nout, $corre): array {
+            $p = $in;
+            $corre($cod, $p);
+            return array_map('floatval', array_pad(array_slice($p, -$nout), -$nout, 0.0));
+        };
+    }
+
     public static function compilar(string $texto, int $nin, int $nout): callable {
         $cod = self::leer($texto);
         $cod = Simbolico::buscar($cod) ?? $cod;
@@ -153,6 +200,14 @@ final class Funcion {
         $args = implode(',', array_map(fn($i) => '$s' . $i, range(0, max(0, $nin - 1))));
         $src = 'return function(' . ($nin ? $args : '') . ') {' . implode("\n", $c->l) . ' return [' . implode(',', $ret) . '];};';
         return eval($src);
+    }
+
+    /** Un `roll` cuyos operandos no se conocen hasta ejecutarlo. */
+    public static function girar(array $p, int $n, int $j): array {
+        if ($n < 2 || $n > count($p)) return $p;
+        $a = array_splice($p, -$n);
+        $j = ($j % $n + $n) % $n;
+        return [...$p, ...array_slice($a, $n - $j), ...array_slice($a, 0, $n - $j)];
     }
 
     private static function lit(float|int $v): string {
@@ -188,14 +243,25 @@ final class Funcion {
                     for ($i = 0; $i < $n; $i++) self::empuja($c, '$s' . ($d - $n + $i), $c->b[$d - $n + $i], $c->k[$d - $n + $i]);
                     break;
                 case 'index':
-                    $n = $c->k[$d - 1]; if (!is_int($n)) throw new RuntimeException('index con n desconocido');
-                    $c->d--; $d--;
+                    $n = $c->k[$d - 1]; $c->d--; $d--;
+                    if (!is_int($n)) {      // el índice sale de las cuentas: se elige al ejecutar
+                        if ($d === 0) throw new RuntimeException('index con la pila vacía');
+                        $c->l[] = '$s' . $d . '=[' . implode(',', array_map(fn($i) => '$s' . ($d - 1 - $i), range(0, $d - 1))) . '][(int)$s' . $d . ']??0.0;';
+                        $c->k[$d] = null; $c->b[$d] = false; $c->d++;
+                        break;
+                    }
                     self::empuja($c, '$s' . ($d - 1 - $n), $c->b[$d - 1 - $n], $c->k[$d - 1 - $n]);
                     break;
                 case 'roll':
                     $j = $c->k[$d - 1]; $n = $c->k[$d - 2];
-                    if (!is_int($n) || !is_int($j)) throw new RuntimeException('roll con operandos desconocidos');
                     $c->d -= 2; $d -= 2;
+                    if (!is_int($n) || !is_int($j)) {
+                        if ($d < 1) break;
+                        $c->l[] = '[' . implode(',', array_map(fn($i) => '$s' . $i, range(0, $d - 1))) . ']=Funcion::girar(['
+                            . implode(',', array_map(fn($i) => '$s' . $i, range(0, $d - 1))) . '],(int)$s' . $d . ',(int)$s' . ($d + 1) . ');';
+                        for ($i = 0; $i < $d; $i++) { $c->k[$i] = null; $c->b[$i] = $c->b[$i] && !in_array(false, array_slice($c->b, 0, $d), true); }
+                        break;
+                    }
                     if ($n > 0) {
                         $j = (($j % $n) + $n) % $n;
                         if ($j) {
@@ -255,8 +321,8 @@ final class Funcion {
                     self::bloque($b, $c);
                     if ($c->d !== $d0) throw new RuntimeException('if con la pila desequilibrada');
                     $c->l[] = '}';
+                    for ($i = 0; $i < $d0; $i++) if ($c->k[$i] !== $k0[$i]) $k0[$i] = null;
                     $c->k = $k0; $c->b = $b0;
-                    for ($i = 0; $i < $d0; $i++) { $c->k[$i] = null; }
                     break;
                 case 'ifelse':
                     $b2 = array_pop($pend); $b1 = array_pop($pend);

@@ -3,5 +3,8 @@
   "orden": 22,
   "nota": "Desktop Editors y Docs",
   "repo": "https://github.com/ONLYOFFICE/core",
-  "comando": "estandar"
+  "comando": "estandar",
+  "parientes": [
+    {"de": "xpdf", "tipo": "deriva", "que": "lee los PDFs con un Xpdf con cambios propios", "prueba": "https://github.com/ONLYOFFICE/core/tree/v10.0.0.169/PdfFile/lib/xpdf"}
+  ]
 }

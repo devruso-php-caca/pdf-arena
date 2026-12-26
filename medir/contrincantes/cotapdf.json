@@ -4,5 +4,8 @@
   "nota": "motor propio en Rust, sin MuPDF ni PDFium",
   "autor": "robexe7",
   "repo": "https://github.com/robexe7/cotapdf",
-  "comando": "estandar"
+  "comando": "estandar",
+  "parientes": [
+    {"de": "hayro", "tipo": "piezas", "que": "el decodificador de JPEG 2000", "prueba": "https://github.com/robexe7/cotapdf/blob/v0.1.9/crates/motor/Cargo.toml"}
+  ]
 }

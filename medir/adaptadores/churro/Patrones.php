@@ -34,8 +34,10 @@ final class PintorPatron {
         $tw = $sx < 1.0 ? 1 : (int)min($sx > 768 ? 2048 : 1024, ceil($sx * self::SOBRE));
         $th = $sy < 1.0 ? 1 : (int)min($sy > 768 ? 2048 : 1024, ceil($sy * self::SOBRE));
         // una celda diminuta se dibuja mayor y se promedia: componer coberturas en un solo píxel no da el color medio
-        $tex = $in->patrones->reducida($this, $tw, $th, (int)max(1, ceil(self::MINIMO / $tw)), (int)max(1, ceil(self::MINIMO / $th)));
-        return new PintorTextura($tex, $inv, $this->bbox[0], $this->bbox[1], $this->xstep, $this->ystep);
+        $kx = (int)max(1, ceil(self::MINIMO / $tw)); $ky = (int)max(1, ceil(self::MINIMO / $th));
+        $o = Interp::$conCapas && $in->L->nat !== null ? $in->patrones->tesela($this, $tw, $th, $kx, $ky) : -1;
+        $tex = $o < 0 ? $in->patrones->reducida($this, $tw, $th, $kx, $ky) : null;
+        return new PintorTextura($tex, $inv, $this->bbox[0], $this->bbox[1], $this->xstep, $this->ystep, $tw, $th, $o, $in->L);
     }
 }
 
@@ -43,16 +45,29 @@ final class PintorTextura {
     private int $w; private int $h;
     private int $n;                 // muestras por lado en cada píxel: las que hagan falta para no saltarse texeles
     private array $du = [], $dv = [];
-    public function __construct(private Capa $t, private array $inv, private float $bx, private float $by, private float $xs, private float $ys) {
-        $this->w = $t->w; $this->h = $t->h;
-        $f = max(hypot($inv[0], $inv[2]) * $t->w / $xs, hypot($inv[1], $inv[3]) * $t->h / $ys);     // texeles por píxel
+    private ?array $ya = null;      // los píxeles que ha calculado el núcleo, si la tesela es suya: [R, G, B, A]
+    public function __construct(private ?Capa $t, private array $inv, private float $bx, private float $by, private float $xs, private float $ys,
+                                int $w, int $h, private int $o = -1, private ?Capa $L = null) {
+        $this->w = $w; $this->h = $h;
+        $f = max(hypot($inv[0], $inv[2]) * $w / $xs, hypot($inv[1], $inv[3]) * $h / $ys);     // texeles por píxel
         $n = $this->n = $f < 1.5 ? 1 : (int)min(8, ceil($f - 0.01));
         for ($j = 0; $j < $n; $j++) for ($i = 0; $i < $n; $i++) {
             $x = ($i + 0.5) / $n - 0.5; $y = ($j + 0.5) / $n - 0.5;
             $this->du[] = ($inv[0] * $x + $inv[2] * $y) / $xs; $this->dv[] = ($inv[1] * $x + $inv[3] * $y) / $ys;
         }
     }
+    /** Para que la muestree el núcleo; null si la tesela está en PHP. */
+    public function textura(): ?string { return $this->o < 0 ? null : Bloste::texMosaico($this->inv, $this->xs, $this->ys, $this->bx, $this->by, $this->w, $this->h, $this->o, $this->n); }
     public function at(int $x, int $y): array {
+        if ($this->o >= 0) {
+            $L = $this->L;
+            if ($this->ya === null) {
+                $s = Interp::$nucleo->sacaTextura($this->textura(), [$L->x0, $L->y0, $L->x0 + $L->w, $L->y0 + $L->h]); $k = $L->w * $L->h;
+                for ($c = 0; $c < 4; $c++) $this->ya[] = array_values(unpack("f$k", $s, $c * $k * 4));
+            }
+            $j = ($y - $L->y0) * $L->w + $x - $L->x0; $a = $this->ya[3][$j];
+            return $a > 0.0 ? [$this->ya[0][$j] / $a, $this->ya[1][$j] / $a, $this->ya[2][$j] / $a, $a] : [0.0, 0.0, 0.0, 0.0];
+        }
         $i = $this->inv;
         $px = $x + 0.5; $py = $y + 0.5;
         $u = ($i[0] * $px + $i[2] * $py + $i[4] - $this->bx) / $this->xs;
@@ -107,7 +122,7 @@ final class Patrones {
             return new PintorSombra($pdf->res($s['Shading'] ?? null), $m);
         }
         if (!$s instanceof Stm) return null;
-        if ((int)$pdf->res($s->d['PatternType'] ?? 0) !== 1) return null;
+        if ((int)$pdf->res($s->d['PatternType'] ?? 0) !== 1 || isset($this->in->abiertos[$s->off])) return null;   // ni mosaicos hechos de sí mismos
         Interp::afinar(2);
         $nums = fn($a, $def) => is_array($pdf->res($a)) ? array_map(fn($v) => (float)$pdf->res($v), $pdf->res($a)) : $def;
         $m = $nums($s->d['Matrix'] ?? null, [1.0, 0.0, 0.0, 1.0, 0.0, 0.0]);
@@ -141,13 +156,30 @@ final class Patrones {
         return $this->memoR[$k] = $o;
     }
 
+    private array $teselas = [];
+    /** La textura, pintada por el núcleo, que se la queda; -1 si no puede ser. */
+    public function tesela(PintorPatron $p, int $tw, int $th, int $kx, int $ky): int {
+        $k = "$p->num:$tw:$th" . ($p->color !== null ? ':' . implode(',', $p->color) : '');
+        if (isset($this->teselas[$k])) return $this->teselas[$k];
+        if ($this->nivel > 80) return -1;
+        $b = $this->in->L->nat;
+        $b->abreLienzo($tw * $kx, $th * $ky); $ko = $b->ponKo(false);
+        $this->dibuja($p, Capa::lienzo($b, $tw * $kx, $th * $ky));
+        $b->ponKo($ko);
+        return $this->teselas[$k] = $b->cierraTesela($kx, $ky);
+    }
+
     /** Textura del patrón en tw x th píxeles, con el origen del BBox en la esquina (0,0). */
     public function textura(PintorPatron $p, int $tw, int $th): Capa {
         $k = $p->num . ':' . $tw . 'x' . $th . ($p->color !== null ? ':' . implode(',', $p->color) : '');
         if (isset($this->memo[$k])) return $this->memo[$k];
-        $in = $this->in;
         $capa = new Capa(0, 0, $tw, $th);
-        if ($this->nivel > 80) return $capa;
+        if ($this->nivel <= 80) $this->dibuja($p, $capa);
+        return $this->memo[$k] = $capa;
+    }
+
+    private function dibuja(PintorPatron $p, Capa $capa): void {
+        $in = $this->in; $tw = $capa->w; $th = $capa->h;
         $ctm = [$tw / $p->xstep, 0.0, 0.0, $th / $p->ystep, -$p->bbox[0] * $tw / $p->xstep, -$p->bbox[1] * $th / $p->ystep];
         $s = $in->salvar();
         $base0 = $in->patronBase;
@@ -171,7 +203,6 @@ final class Patrones {
         $this->nivel--;
         $in->patronBase = $base0;
         $in->restaurar($s);
-        return $this->memo[$k] = $capa;
     }
 }
 

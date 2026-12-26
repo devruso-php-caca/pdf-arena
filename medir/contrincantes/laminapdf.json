@@ -1,7 +1,7 @@
 {
   "id": "laminapdf",
   "orden": 11,
-  "nota": "",
+  "nota": "motor propio en C++20; antes, LaminaPDF",
   "autor": "NachE",
   "repo": "https://github.com/SecureCMD/laminapdf",
   "comando": "estandar"

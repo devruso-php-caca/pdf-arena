@@ -4,5 +4,8 @@
   "nota": "motor propio en C, con MuPDF de reserva",
   "autor": "CarlosCaoLopez",
   "repo": "https://github.com/CarlosCaoLopez/legio",
-  "comando": "estandar"
+  "comando": "estandar",
+  "parientes": [
+    {"de": "mupdf", "tipo": "motor", "que": "MuPDF abre el fichero, pone las fuentes y dibuja lo que él no resuelve", "prueba": "https://github.com/CarlosCaoLopez/legio/blob/v0.2.1/NOTICE"}
+  ]
 }

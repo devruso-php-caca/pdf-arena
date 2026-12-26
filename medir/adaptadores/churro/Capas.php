@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 final class Capas {
     private ?array $off = null;       // número de objeto => apagado
+    private array $ya = [];           // expresiones ya calculadas, por número de objeto; null mientras se calculan (un ciclo)
     private bool $base = false;       // /BaseState /OFF: apagado salvo que esté en /ON
 
     public function __construct(private Pdf $pdf) {}
@@ -45,8 +46,13 @@ final class Capas {
         $op = $this->pdf->res($e[0] ?? null);
         $v = [];
         foreach (array_slice($e, 1) as $x) {
+            $n = $x instanceof Ref ? $x->n : null;
+            if ($n !== null && array_key_exists($n, $this->ya)) { if ($this->ya[$n] !== null) $v[] = $this->ya[$n]; continue; }
+            if ($n !== null) $this->ya[$n] = null;
             $y = $this->pdf->res($x);
-            $v[] = is_array($y) && array_is_list($y) ? $this->expresion($y, $prof + 1) : $this->visible($x, $prof + 1);
+            $q = is_array($y) && array_is_list($y) ? $this->expresion($y, $prof + 1) : $this->visible($x, $prof + 1);
+            if ($n !== null) $this->ya[$n] = $q;
+            $v[] = $q;
         }
         return match ($op) { 'And' => !in_array(false, $v, true), 'Or' => in_array(true, $v, true), 'Not' => !($v[0] ?? false), default => true };
     }

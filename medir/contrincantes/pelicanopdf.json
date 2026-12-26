@@ -1,0 +1,16 @@
+{
+  "id": "pelicanopdf",
+  "orden": 99,
+  "nota": "deriva de H1st0ry, en Rust; imágenes por filas y texto por trozos",
+  "autor": "byneur",
+  "repo": "https://github.com/byneur/pelicanopdf",
+  "comando": "estandar",
+  "parientes": [
+    {
+      "de": "h1st0ry",
+      "tipo": "deriva",
+      "que": "Parte de H1st0ry PDF 0.1.6: casi todo el motor; cambian el dibujo de imágenes, el reparto del texto y de los JPEG, y las instrucciones TrueType",
+      "prueba": "https://github.com/byneur/pelicanopdf/blob/8e7f7c4bd67a541785d618fc281b8e6da98c38c4/NOTICE.md"
+    }
+  ]
+}

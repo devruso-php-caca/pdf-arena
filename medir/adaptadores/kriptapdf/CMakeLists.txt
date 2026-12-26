@@ -10,7 +10,7 @@ cmake_minimum_required(VERSION 3.22)
 project(arena_kriptapdf C)
 
 set(KRIPTAPDF_GIT https://github.com/Kripta-Studios/KriptaPDF.git CACHE STRING "Repositorio de KriptaPDF")
-set(KRIPTAPDF_REF The_Fellowship_of_the_Ring CACHE STRING "Etiqueta o commit de KriptaPDF")
+set(KRIPTAPDF_REF The_Two_Towers_235fad5 CACHE STRING "Etiqueta o commit de KriptaPDF")
 set(KRIPTAPDF_FUENTE "" CACHE PATH "Código local de KriptaPDF (en lugar de descargarlo)")
 
 include(FetchContent)

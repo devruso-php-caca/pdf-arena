@@ -2,8 +2,13 @@
 """Arena de INTERACTIVIDAD: mide si cada lector va FLUIDO en un PDF grande, no si se cae ni cuánto tarda
 en abrir. Es el eje alineado con el objetivo del proyecto (scroll y zoom fluidos en PDFs gigantes).
 
-Cuatro subpruebas, cada una una latencia (ms) que se convierte en una nota de 0 a 1 (presupuesto en
-escala logarítmica); la Interactividad es la media de las cuatro notas:
+Desde el 25-12-2026, tres cuartas partes de la nota salen de documentos normales, los PDFs de internet de una lista
+pública: pasar páginas, abrir y ampliar (`pasar`, `abrir` y `ampliar`; las mide y las puntúa internet.py, frente al lector
+maduro más rápido en cada página). Antes solo contaban el pergamino y el abismo, y quien los tenía bien estudiados salía el
+más fluido aunque fuera más lento que MuPDF con cualquier otro PDF.
+
+El otro cuarto son las cuatro subpruebas de este fichero, cada una una latencia (ms) que se convierte en una nota de 0 a 1
+(presupuesto en escala logarítmica):
 
   scroll    pasar páginas: la mediana de la latencia por página al dibujar páginas seguidas del pergamino
             (un PDF SANO de 1000 páginas normales); lo que se siente al desplazarse de forma continua.
@@ -54,6 +59,12 @@ SUBPRUEBAS = {
     "zoom":    ("Ampliar (pergamino a 4000 px)", 15.0, 500.0),
     "gigante": ("Documento gigante (abismo a 1000 px)", 300.0, 15000.0),
 }
+DE_INTERNET = {     # las de internet.py
+    "pasar":   "Pasar páginas (24 documentos de internet, 24 páginas seguidas de cada uno)",
+    "abrir":   "Abrir un documento y dibujar una página cualquiera (60 documentos de internet)",
+    "ampliar": "Ampliar una página a 4000 px (60 documentos de internet)",
+}
+PESO_INTERNET = 0.75
 
 
 def nota(ms, bueno, malo):
@@ -121,7 +132,7 @@ def ejecutar_pasos(cmd, limite):
         except Exception:
             continue
         if d.get("paso") == "abrir" and "s" in d:
-            pasos["abrir"] = d["s"]
+            pasos["abrir"], pasos["paginas"] = d["s"], d.get("paginas")
         elif d.get("paso") == "pagina" and "s" in d:
             pasos[d["n"]] = d["s"]
     if sin_memoria.is_set():
@@ -135,33 +146,19 @@ def ejecutar_pasos(cmd, limite):
     return estado, pasos
 
 
-def limpiar_ppm(prefijo):
-    carpeta, base = os.path.dirname(prefijo), os.path.basename(prefijo)
-    try:
-        for f in os.listdir(carpeta):
-            if f.startswith(base) and f.endswith(".ppm"):
-                os.remove(os.path.join(carpeta, f))
-    except OSError:
-        pass
-
-
 def correr(lector, fichero, paginas, lado, limite, revisar=None):
     """Un proceso del adaptador a `lado` px; devuelve (estado, pasos), o (estado, pasos, lo que diga `revisar`) si se
-    da: una función del prefijo de los PPM, que se mira antes de borrarlos."""
+    da: una función del prefijo de los PPM, que se mira antes de borrarlos. Cada proceso escribe en una carpeta suya."""
     lado_previo = arena.LADO
     arena.LADO = lado
-    prefijo = os.path.join("/tmp", "interact_%s_%d" % (lector, lado))
-    cmd = arena.comando(lector, fichero, prefijo, paginas)
-    arena.LADO = lado_previo
-    if cmd is None:
-        return (None, {}) if revisar is None else (None, {}, None)
-    estado, pasos = ejecutar_pasos(cmd, limite)
-    if revisar is None:
-        limpiar_ppm(prefijo)
-        return estado, pasos
-    visto = revisar(prefijo)
-    limpiar_ppm(prefijo)
-    return estado, pasos, visto
+    with arena.carpeta_temporal(lector) as tmp:
+        prefijo = os.path.join(tmp, "p")
+        cmd = arena.comando(lector, fichero, prefijo, paginas)
+        arena.LADO = lado_previo
+        if cmd is None:
+            return (None, {}) if revisar is None else (None, {}, None)
+        estado, pasos = ejecutar_pasos(cmd, limite)
+        return (estado, pasos) if revisar is None else (estado, pasos, revisar(prefijo))
 
 
 def dif_pergamino(ppm, k, semilla, reducir=1):
@@ -190,7 +187,8 @@ def dif_pergamino(ppm, k, semilla, reducir=1):
 def medir_lector(lector, limite):
     """Las cuatro subpruebas de un lector. Devuelve el registro o None si no está disponible."""
     reg = {"fecha": arena.datetime.datetime.now().isoformat(timespec="seconds"), "maquina": arena.maquina(),
-           "lector": lector, "limite": limite, **arena.contexto(arena.comando(lector, PERGAMINO, "/tmp/x", [1]))}
+           "lector": lector, "limite": limite, **arena.contexto(arena.comando(lector, PERGAMINO, "x", [1])),
+           "ocupado": arena.esperar_libre()}
 
     sem_p, sem_a = arena.semilla_de_ruta(PERGAMINO), arena.semilla_de_ruta(ABISMO)
     reg["semilla"] = sem_p
@@ -270,16 +268,31 @@ def latencias(reg):
             "zoom": reg.get("zoom_ms"), "gigante": reg.get("gigante_ms")}
 
 
-def puntuar(reg):
-    """Notas 0..1 de cada subprueba y la media (Interactividad)."""
+def puntuar(reg, de_internet):
+    """Notas 0..1 de cada subprueba y la Interactividad. `de_internet`: lo que da internet.puntuar para ese lector."""
     med = latencias(reg)
     mal = reg.get("dibujo") or {}
     notas = {k: 0.0 if k in mal else nota(med[k], SUBPRUEBAS[k][1], SUBPRUEBAS[k][2]) for k in SUBPRUEBAS}
-    return notas, sum(notas.values()) / len(notas)
+    nuestras = sum(notas.values()) / len(notas)
+    ajenas = sum(de_internet[k]["nota"] for k in DE_INTERNET) / len(DE_INTERNET)
+    notas = {**{k: de_internet[k]["nota"] for k in DE_INTERNET}, **notas}
+    return notas, PESO_INTERNET * ajenas + (1 - PESO_INTERNET) * nuestras
+
+
+def con_internet():
+    """{lector: lo que da internet.puntuar} de los medidos."""
+    import internet
+    c = internet.corpus()
+    return {l: internet.puntuar(r, c) for l, r in internet.ultimos().items()}
+
+
+def _falta(lector):
+    raise SystemExit("%s: falta medirlo con los PDFs de internet: python3 medir/internet.py medir --lectores %s" % (lector, lector))
 
 
 def medir(args):
     arena.avisar_carga()
+    ajenas = con_internet()
     for lector in args.lectores:
         if not os.path.exists(PERGAMINO):
             raise SystemExit("falta %s: python3 generar.py pergamino --semilla <la de la ronda>" % PERGAMINO)
@@ -289,7 +302,7 @@ def medir(args):
             continue
         with open(RESULTADOS, "a") as f:
             f.write(json.dumps(reg, ensure_ascii=False) + "\n")
-        notas, inter = puntuar(reg)
+        inter = puntuar(reg, ajenas[lector])[1] if lector in ajenas else math.nan    # hasta pasar internet.py medir
         print("%-16s inter=%4.2f  scroll=%-8s salto=%-8s zoom=%-9s gigante=%-10s" % (
             lector, inter,
             _ms(reg["scroll_ms"]), _ms(latencias(reg)["salto"]), _ms(reg["zoom_ms"]), _ms(reg["gigante_ms"])),
@@ -314,18 +327,19 @@ def tabla(_args):
     datos = ultimos()
     if not datos:
         raise SystemExit("no hay %s: python3 medir/interactividad.py medir" % RESULTADOS)
-    filas = []
+    filas, ajenas = [], con_internet()
     for l in arena.LECTORES:
         if l not in datos:
             continue
-        notas, inter = puntuar(datos[l])
+        notas, inter = puntuar(datos[l], ajenas.get(l) or _falta(l))
         filas.append((inter, l, datos[l], notas))
     filas.sort(reverse=True)
-    print("  Interactividad (media de 4 notas 0..1; latencias en ms)\n")
-    print("  %-16s %5s | %-9s %-9s %-9s %-9s" % ("lector", "INTER", "scroll", "salto", "zoom", "gigante"))
+    print("  Interactividad (notas de 0 a 1 en los PDFs de internet; latencias en los nuestros)\n")
+    print("  %-16s %5s | %-6s %-6s %-7s | %-9s %-9s %-9s %-9s" % (
+        "lector", "INTER", *DE_INTERNET, "scroll", "salto", "zoom", "gigante"))
     for inter, l, r, notas in filas:
-        print("  %-16s %5.2f | %-9s %-9s %-9s %-9s" % (
-            l, inter, _ms(r["scroll_ms"]), _ms(latencias(r)["salto"]), _ms(r["zoom_ms"]), _ms(r["gigante_ms"])))
+        print("  %-16s %5.3f | %-6.2f %-6.2f %-7.2f | %-9s %-9s %-9s %-9s" % (
+            l, inter, *(notas[k] for k in DE_INTERNET), _ms(r["scroll_ms"]), _ms(latencias(r)["salto"]), _ms(r["zoom_ms"]), _ms(r["gigante_ms"])))
 
 
 def web(_args):
@@ -334,26 +348,31 @@ def web(_args):
     if not datos:
         raise SystemExit("no hay resultados: python3 medir/interactividad.py medir")
     reg_nombres = arena.ultimos()
-    subpruebas = [{"id": k, "desc": SUBPRUEBAS[k][0], "bueno": SUBPRUEBAS[k][1], "malo": SUBPRUEBAS[k][2]}
-                  for k in SUBPRUEBAS]
+    import internet
+    subpruebas = [{"id": k, "desc": d, "internet": True} for k, d in DE_INTERNET.items()] + [
+        {"id": k, "desc": SUBPRUEBAS[k][0], "bueno": SUBPRUEBAS[k][1], "malo": SUBPRUEBAS[k][2]} for k in SUBPRUEBAS]
+    ajenas = con_internet()
     lectores, resultados = [], {}
     for l in arena.LECTORES:
         if l not in datos:
             continue
         r = datos[l]
-        notas, inter = puntuar(r)
+        suya = ajenas.get(l) or _falta(l)
+        notas, inter = puntuar(r, suya)
         lectores.append({"id": l, "nombre": arena.nombre_motor(reg_nombres, l) or l, "nota": arena.LECTORES.get(l),
                          "autor": arena.AUTORES.get(l), "emoji": arena.EMOJI.get(l)})
         resultados[l] = {
             "inter": round(inter, 4),
-            "ms": latencias(r),
-            "notas": {k: round(notas[k], 4) for k in SUBPRUEBAS},
+            "ms": {**{k: suya[k]["mediana"] for k in DE_INTERNET}, **latencias(r)},
+            "p90": {k: suya[k]["p90"] for k in DE_INTERNET},
+            "malas": {k: [suya[k]["mal"], suya[k]["paginas"]] for k in DE_INTERNET},
+            "notas": {k: round(n, 4) for k, n in notas.items()},
             "abrir": r.get("abrir"), "zoom1000": r.get("zoom1000_ms"),
             "estados": {"scroll": r.get("scroll_estado"), "zoom": r.get("zoom_estado"), "gigante": r.get("gigante_estado")},
             "dibujo": r.get("dibujo") or {},
         }
     salida = {"generado": max((r["fecha"] for r in datos.values()), default="")[:10], "maquina": arena.maquina(),
-              "repo": arena.REPO, "limite": LIMITE, "memoria_gb": arena.MEMORIA_GB, "umbral_dibujo": UMBRAL_DIBUJO,
+              "repo": arena.REPO, "lista": internet.URL_LISTA, "limite": LIMITE, "memoria_gb": arena.MEMORIA_GB, "umbral_dibujo": UMBRAL_DIBUJO,
               "subpruebas": subpruebas, "lectores": lectores, "resultados": resultados}
     with open(os.path.join(DOCS, "interactividad.js"), "w") as f:
         f.write("// Generado por medir/interactividad.py web: no editar a mano.\nwindow.ARENA_INTERACTIVIDAD = ")

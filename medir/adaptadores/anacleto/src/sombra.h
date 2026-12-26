@@ -73,6 +73,8 @@ typedef struct {
     int vertices_parche; // tipos 6 y 7: VerticesPerPatch (12 o 16)
     int alinear_filas;   // tipo 5: cada fila empieza en un byte (por defecto 1)
     FuncEvalLote fn_lote; // opcional: evaluador por lotes para el tipo 1
+    int hay_fondo;       // 1 si /Background se pinta antes (patrones de sombreado)
+    float fondo[3];      // color RGB [0..1] de /Background
 } SombraDef;
 
 // Sombreado preparado: copia validada de una definición para dibujarla varias

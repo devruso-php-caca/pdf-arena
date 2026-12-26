@@ -93,17 +93,17 @@ final class Malla {
     }
 
     /** Los pintores de una malla del tipo que sea sobre la ventana dada. */
-    public static function pintor(Pdf $pdf, Stm $s, array $ctm, int $x0, int $y0, int $w, int $h, EspacioColor $cs): PintorCache {
+    public static function pintor(Pdf $pdf, Stm $s, array $ctm, int $x0, int $y0, int $w, int $h, EspacioColor $cs, ?array $inv = null): PintorCache|PintorMalla {
         $d = $s->d;
         if ((int)$pdf->res($d['ShadingType'] ?? 0) === 5 && !isset($d['Function']) && in_array($cs->t, ['Gray', 'RGB'], true)
             && in_array($pdf->res($d['BitsPerCoordinate'] ?? 0), [8, 16, 24, 32], true) && in_array($pdf->res($d['BitsPerComponent'] ?? 0), [8, 16], true)
             && $s->len > 4096) {
             return self::crear($pdf, $s, $ctm, $x0, $y0, $w, $h, $cs->n);
         }
-        return self::general($pdf, $s, $ctm, $x0, $y0, $w, $h, $cs);
+        return self::general($pdf, $s, $ctm, $x0, $y0, $w, $h, $cs, $inv);
     }
 
-    private static function general(Pdf $pdf, Stm $s, array $ctm, int $x0, int $y0, int $w, int $h, EspacioColor $cs): PintorCache {
+    private static function general(Pdf $pdf, Stm $s, array $ctm, int $x0, int $y0, int $w, int $h, EspacioColor $cs, ?array $inv): PintorCache|PintorMalla {
         $d = $s->d;
         $tipo = (int)$pdf->res($d['ShadingType'] ?? 0);
         $bc = (int)$pdf->res($d['BitsPerCoordinate'] ?? 0); $bk = (int)$pdf->res($d['BitsPerComponent'] ?? 0); $bf = $tipo === 5 ? 0 : (int)$pdf->res($d['BitsPerFlag'] ?? 8);
@@ -139,8 +139,13 @@ final class Malla {
             $o = $cs->rgb($v);
             return [255.0 * $o[0], 255.0 * $o[1], 255.0 * $o[2]];
         };
-        $buf = array_fill(0, $SW * $SH, 0);
-        $tri = function (array $p, array $q, array $r) use (&$buf, $SW, $SH): void {
+        $buf = $inv === null ? array_fill(0, $SW * $SH, 0) : [];
+        // con $inv, los triángulos solo se apuntan: los pinta el núcleo
+        $van = []; $nt = 0;
+        $tri = $inv !== null ? function (array $p, array $q, array $r) use (&$van, &$nt, $SW, $SH): void {
+            if (max($p[1], $q[1], $r[1]) < 0.0 || min($p[1], $q[1], $r[1]) > $SH || max($p[0], $q[0], $r[0]) < 0.0 || min($p[0], $q[0], $r[0]) > $SW) return;
+            $van[] = pack('d15', $p[0], $p[1], $p[2], $p[3], $p[4], $q[0], $q[1], $q[2], $q[3], $q[4], $r[0], $r[1], $r[2], $r[3], $r[4]); $nt++;
+        } : function (array $p, array $q, array $r) use (&$buf, $SW, $SH): void {
             self::triangulo($buf, $SW, $SH, $p[0], $p[1], $p[2], $p[3], $p[4], $q[0], $q[1], $q[2], $q[3], $q[4], $r[0], $r[1], $r[2], $r[3], $r[4]);
         };
         $vert = function () use ($punto, $color, &$bp): array { $v = [...$punto(), ...$color()]; $bp = ($bp + 7) & ~7; return $v; };
@@ -196,6 +201,7 @@ final class Malla {
             $lut = [];
             for ($i = 0; $i < 256; $i++) { $q = $cs->rgb($fn([$t0 + $i / 255 * ($t1 - $t0)])); $lut[] = [255.0 * $q[0], 255.0 * $q[1], 255.0 * $q[2]]; }
         }
+        if ($inv !== null) return new PintorMalla(Bloste::texMalla($inv, $x0, $y0, $w, $h, $nt, implode('', $van), $lut === null ? '' : pack('f*', ...array_merge(...$lut))), [$x0, $y0, $w, $h]);
         $filas = [];
         for ($y = 0; $y < $h; $y++) {
             $suma = array_fill(0, $w * 4, 0.0);
@@ -398,5 +404,19 @@ final class Malla {
                 }
             }
         }
+    }
+}
+
+/** Una malla que pinta el núcleo. */
+final class PintorMalla {
+    private ?array $ya = null;       // los píxeles, si alguien los pide de uno en uno
+    public function __construct(private string $tex, private array $v) {}
+    public function textura(): string { return $this->tex; }
+    public function at(int $x, int $y): array {
+        [$x0, $y0, $w, $h] = $this->v; $x -= $x0; $y -= $y0;
+        if ($x < 0 || $y < 0 || $x >= $w || $y >= $h) return [0.0, 0.0, 0.0, 0.0];
+        $this->ya ??= array_values(unpack('f*', Interp::$nucleo->sacaTextura($this->tex, [$x0, $y0, $x0 + $w, $y0 + $h])));
+        $j = $y * $w + $x; $n = $w * $h; $a = $this->ya[3 * $n + $j];
+        return $a > 0.0 ? [$this->ya[$j] / $a, $this->ya[$n + $j] / $a, $this->ya[2 * $n + $j] / $a, $a] : [0.0, 0.0, 0.0, 0.0];
     }
 }
