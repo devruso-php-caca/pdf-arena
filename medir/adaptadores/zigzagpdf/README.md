@@ -46,7 +46,12 @@ geometría y el dibujo; el PPM se escribe fuera.
   sobre la marcha la forma de cada registro (los operadores y dónde van las cifras) y reconoce por
   vectores los que la repiten con otros números; lo que no encaja va por el lector normal. No hay
   formas fijadas de antemano ni se omite nada: se dibujan todos los registros.
-- **Fuentes sin incrustar** (los rótulos de Helvetica del abismo): usa las del sistema (Arial,
-  Times New Roman y Courier New de `/System/Library/Fonts/Supplemental` en macOS; en Linux, las de
-  `msttcorefonts` o Liberation).
+- **Lo que se aproxima**: en los trazados enormes (más de 16.000 tramos) de líneas de menos de un cuarto
+  de píxel cruzadas en múltiples ángulos, la cobertura es una estimación, `1 - exp(-tinta)`; en tramas
+  ordenadas y en los demás trazos finos, su área. Los mosaicos con celdas de hasta un píxel se pintan con
+  su color medio. Los polígonos y textos de menos de un píxel dejan su área en los píxeles que tocan.
+- **Fuentes sin incrustar** (los rótulos de Helvetica del abismo y fuentes CJK con CMap Unicode):
+  usa las del sistema (Times, Helvetica, Courier, Arial, Times New Roman, Courier New y fuentes
+  TrueType CJK como PingFang/Songti/Arial Unicode en macOS; `msttcorefonts`/Liberation/Noto en
+  Linux).
 - Variables de entorno: `ZPDF_THREADS=N` fija el número de hilos; `ZPDF_NOJIT=1` desactiva el JIT.
