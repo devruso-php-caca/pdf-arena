@@ -1,0 +1,11 @@
+{
+  "id": "emipdf",
+  "orden": 99,
+  "nota": "motor propio en C, con MuPDF de reserva",
+  "autor": "emidevv",
+  "repo": "https://github.com/emidevv/emipdf",
+  "comando": "estandar",
+  "parientes": [
+    {"de": "mupdf", "tipo": "motor", "que": "MuPDF pone las fuentes estándar y dibuja lo que él no resuelve", "prueba": "https://github.com/emidevv/emipdf/blob/v1.0.0/NOTICE"}
+  ]
+}
