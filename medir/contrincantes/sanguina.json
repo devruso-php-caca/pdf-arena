@@ -1,0 +1,8 @@
+{
+  "id": "sanguina",
+  "orden": 99,
+  "nota": "motor propio en Blood, sin dependencias",
+  "autor": "rafadc",
+  "repo": "https://github.com/rafadc/sanguina",
+  "comando": "estandar"
+}
