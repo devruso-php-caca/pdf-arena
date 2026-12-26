@@ -1,7 +1,7 @@
 {
   "id": "pelicanopdf",
   "orden": 99,
-  "nota": "deriva de H1st0ry, en Rust; imágenes por filas y texto por trozos",
+  "nota": "deriva de H1st0ry, en Rust; fotos, patrones y JPEG repartidos entre núcleos",
   "autor": "byneur",
   "repo": "https://github.com/byneur/pelicanopdf",
   "comando": "estandar",
@@ -9,8 +9,8 @@
     {
       "de": "h1st0ry",
       "tipo": "deriva",
-      "que": "Parte de H1st0ry PDF 0.1.6: casi todo el motor; cambian el dibujo de imágenes, el reparto del texto y de los JPEG, y las instrucciones TrueType",
-      "prueba": "https://github.com/byneur/pelicanopdf/blob/8e7f7c4bd67a541785d618fc281b8e6da98c38c4/NOTICE.md"
+      "que": "Parte de H1st0ry PDF 0.1.8: casi todo el motor; cambian el dibujo de imágenes, patrones y máscaras y el reparto de los JPEG",
+      "prueba": "https://github.com/byneur/pelicanopdf/blob/8aff06d0d3f4c95ef18005fd7d140754d6a6bd3f/NOTICE"
     }
   ]
 }
