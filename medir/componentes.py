@@ -44,7 +44,7 @@ CATEGORIAS = {"fuente": "texto", "filtro": "imagenes", "JBIG2": "imagenes", "col
               "transparencia": "transparencia", "capas": "documento", "base": "trazos"}
 # Las de «estructura» son de todo un poco: por cómo empieza su nombre, y las demás, del documento.
 TRAZOS = ("guiones", "lineas", "cajitas", "uniones", "punto", "remate", "recorte", "poligono", "cierre", "borde", "rellenos",
-          "triangulos", "tiras", "peine", "tinta", "vueltas")
+          "triangulos", "tiras", "peine", "tinta", "vueltas", "trazos", "relleno_", "puntos", "agujas", "guion_")
 
 
 def componente(prueba, categoria):

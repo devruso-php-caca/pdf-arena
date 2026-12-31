@@ -1,0 +1,11 @@
+{
+  "id": "fangpdf",
+  "orden": 99,
+  "nota": "derivado de Sangría, en Blood",
+  "autor": "JorgeAV-ai",
+  "repo": "https://github.com/JorgeAV-ai/FangPDF",
+  "comando": "estandar",
+  "parientes": [
+    {"de": "sangria", "tipo": "deriva", "que": "casi todo el motor, el de la versión 0.1.1", "prueba": "https://github.com/JorgeAV-ai/FangPDF/blob/v0.1.1/engine/UPSTREAM.md"}
+  ]
+}

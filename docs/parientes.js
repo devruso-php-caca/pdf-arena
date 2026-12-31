@@ -56,13 +56,19 @@ window.ARENA_PARIENTES = {
     "de": "kret-pdf-engine",
     "tipo": "deriva",
     "que": "el de la versión 0.1.0, y lo declara en su NOTICE",
-    "prueba": "https://github.com/Kripta-Studios/KriptaPDF/blob/The_Two_Towers_235fad5/NOTICE"
+    "prueba": "https://github.com/Kripta-Studios/KriptaPDF/blob/The_Return_of_the_King/NOTICE"
    },
    {
     "de": "quijote",
     "tipo": "piezas",
     "que": "el Deflate continuo de la imagen gigante",
-    "prueba": "https://github.com/Kripta-Studios/KriptaPDF/blob/The_Two_Towers_235fad5/NOTICE"
+    "prueba": "https://github.com/Kripta-Studios/KriptaPDF/blob/The_Return_of_the_King/NOTICE"
+   },
+   {
+    "de": "graimitopdf",
+    "tipo": "piezas",
+    "que": "la preparación de la memoria de salida en macOS",
+    "prueba": "https://github.com/Kripta-Studios/KriptaPDF/blob/The_Return_of_the_King/NOTICE"
    }
   ],
   "quijote": [
@@ -158,7 +164,7 @@ window.ARENA_PARIENTES = {
     "de": "hayro",
     "tipo": "piezas",
     "que": "los decodificadores de JBIG2 y JPEG 2000",
-    "prueba": "https://github.com/fgabriel78/Azahar-PDF-Reader/blob/76a098649c01a19367d576289952ec4931621015/crates/azahar-engine/Cargo.toml"
+    "prueba": "https://github.com/fgabriel78/Azahar-PDF-Reader/blob/bb19ecade268b6b06016ff7cc84ce31a229b4597/crates/azahar-engine/Cargo.toml"
    }
   ],
   "bloodpdf": [
@@ -197,12 +203,42 @@ window.ARENA_PARIENTES = {
     "prueba": "https://github.com/emidevv/emipdf/blob/v1.0.0/NOTICE"
    }
   ],
+  "fangpdf": [
+   {
+    "de": "sangria",
+    "tipo": "deriva",
+    "que": "casi todo el motor, el de la versión 0.1.1",
+    "prueba": "https://github.com/JorgeAV-ai/FangPDF/blob/v0.1.1/engine/UPSTREAM.md"
+   }
+  ],
+  "pedefeitor": [
+   {
+    "de": "hayro",
+    "tipo": "piezas",
+    "que": "los decodificadores de JBIG2 y JPEG 2000",
+    "prueba": "https://github.com/pedefeitor/pedefeitor/blob/2695850144cb18baab0be84e0c6be9d92ed48144df97b41c173f429e573bd179/crates/pedefeitor-codec/Cargo.toml"
+   }
+  ],
   "pelicanopdf": [
    {
     "de": "h1st0ry",
     "tipo": "deriva",
     "que": "Parte de H1st0ry PDF 0.1.8, con los sombreados por función y los grupos de copias de la 0.1.10 y la 0.1.11: todo el motor menos el dibujo de imágenes, patrones y máscaras, los sellos de las letras, lo que se guarda entre páginas y el reparto entre núcleos",
     "prueba": "https://github.com/byneur/pelicanopdf/blob/3e537c40ce96a9783191c5be0d73cfdb896c4967/NOTICE"
+   }
+  ],
+  "pugarte7pdf": [
+   {
+    "de": "gopdf",
+    "tipo": "deriva",
+    "que": "casi todo el motor, el de la versión 0.1.10",
+    "prueba": "https://github.com/pugarte7/pugarte7PDF/blob/v1.0.2/NOTICE"
+   },
+   {
+    "de": "nova",
+    "tipo": "piezas",
+    "que": "la cuenta que deshace una tras otra las dos matrices de un sombreado",
+    "prueba": "https://github.com/pugarte7/pugarte7PDF/blob/v1.0.2/NOTICE"
    }
   ],
   "tizona": [

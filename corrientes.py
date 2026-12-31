@@ -1976,7 +1976,7 @@ class Escena:
             for y in (-55, 0, 55):
                 lineas.append([(-78, red(y + r.uniform(-8, 8))), (78, red(y + r.uniform(-8, 8)))])
                 for t in partir_guiones(aplica(mb, lineas[-1]), [0.001 * k, a * k, b * k, a * k], 0):
-                    corto = float(np.hypot(*(t[-1] - t[0]))) < 0.5 * b * k
+                    corto = float(np.hypot(*(t[-1] - t[0]))) < 0.01 * b * k     # el punto, y no una raya cortada por el final (issue 189)
                     otros[corto] += [_disco(t[0], ancho * k / 2)] if corto else contorno_trazo(t, ancho * k, 1, 1)
             extra = f"[0 {nums(a, b, a)}] 0 d "
             txt = " ".join(self._path_lineas(l)[:-2] for l in lineas)

@@ -1,0 +1,9 @@
+{
+  "id": "pdf-common",
+  "orden": 99,
+  "nota": "motor propio en Rust, sin dependencias externas",
+  "autor": "megabyte0x",
+  "repo": "https://github.com/megabyte0x/pdf-common",
+  "web": "https://pdfc.megabyte.sh/",
+  "comando": "estandar"
+}

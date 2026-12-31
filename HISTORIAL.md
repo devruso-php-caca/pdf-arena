@@ -885,6 +885,42 @@ Los contornos están en `fuentes/unicode.npz` (Noto y Noto Emoji), y los CIDs qu
 
 **Lo que dijo** (los 54, semilla 980886247; sin contar a los cuatro que fallan casi todo): 172 la fallan 41; el chino alto con CMaps de Adobe, 26; los CMaps de Adobe raros, 24; los que llaman a otros, 21; la negrita de Word en caracteres cargados, 11. Los símbolos y los emojis los dibujan bien casi todos. Aciertan las 33 reader-core, PelicanoPDF, H1st0ry y Centollo.
 
+### La Ö de la Times negrita (31-12-2026)
+
+ZigZagPdf 0.2.6, goPDF 0.1.12 y emiPDF 1.5.0 fallaban la misma letra de la misma página, la 133 («Helvetica y Times con acentos»), y la dibujaban bien. En `ANCHOS` (`letras.py`) la «Ö» de Times-Bold medía 722 milésimas, y mide 778: las casillas de lo que venía detrás se corrían 1,4 px por cada «Ö», y con la semilla 647351059, que pone tres antes de la última «é», su acento se quedaba fuera. El resto de la tabla, cotejado con las medidas de pdf.js, está bien. El PDF no cambia (la anchura no se escribe), solo la respuesta: se volvió a juzgar la página de todos los lectores con los dibujos guardados, y solo aprueban de más esos tres.
+
 ### Lo básico multiplica por separado (30-12-2026)
 
 Al ver que esas 33 páginas solo quitaban una o dos décimas, el usuario pidió que el texto pesara más. Una página de Texto valía 0,19 puntos, porque Texto era un tercio de una media. Se le propuso sacar solo Texto de la media y dejar juntos Corrientes y Reales, porque multiplicar los tres castigaba mucho a quien falla en ellos; él preguntó si no era esa la idea del benchmark, y lo era. Desde entonces la nota es la media de los cuatro ejes difíciles × Corrientes × Texto × Reales: una página de Texto cuesta 0,56, y ninguna prueba básica tapa a otra. Los diez primeros no cambian de orden. Suben los que hacen bien lo normal sin brillar en los monstruos (Cove, del 21 al 13; Poppler, del 43 al 36; MuPDF, del 33 al 29) y caen PDFinitivo (del 37 al 47), Anacleto (del 23 al 30) y Parrocha (del 24 al 31). El historial de las fichas se rehízo entero con la fórmula nueva.
+
+## Los fallos de la segunda cola de PRs (31-12-2026)
+
+Los PRs n.º 176 a 202 se revisaron y publicaron de uno en uno, y lo que se vio en ellos se apuntó en una lista única. Al cerrar la cola entró todo junto, como manda la regla del 29-12-2026.
+
+### Dos pruebas nuestras estaban mal
+
+- **`type3_modo` (Conformidad) iba al revés** (issue 186, de Kripta-Studios). Con `3 Tr` el texto no se pinta, tampoco el de una fuente Type 3: la excepción que recordábamos es la de los modos de trazo, no la del invisible (ISO 32000-1, 9.3.6). Suspendía a quien lo hacía bien y premiaba a quien pintaba la letra; Solstice llegó a cambiar su dibujo para aprobarla y perdió con ello dos PDFs reales (`issue5421` y `type3_advance`), que estaban bien juzgados. Se corrige la respuesta y se vuelve a medir a todos.
+- **`e_cruce` (Páginas corrientes) calculaba mal el final de la línea cuando caía en una raya cortada** (issue 189, también de Kripta-Studios). El PDF no cambia, solo la respuesta; en las páginas de las semillas en uso sale la misma, así que no cambia ninguna nota.
+
+### Conformidad: de 239 a 353
+
+- **114 pruebas en `conforme_fallos.py`**, de `forms_y_otro` a `notdef_en_differences`. Vuelven a ser, sobre todo, topes que callan: la máscara número cien, el trazo número seiscientos, el mosaico número sesenta o la imagen en línea número veinte, que desaparecen sin que el lector diga nada.
+- **Lo que se hereda y lo que se recuerda** es la otra familia: Forms guardados en una caché que se usan otra vez con otro color, otros guiones, otra capa u otro `/DefaultRGB`. Se ven con dos usos del mismo objeto, o con dos páginas.
+- **Tres sondas que parecían fallos y no lo eran**: la caja girada de un sombreado, el parche plegado y las letras translúcidas al revés. Ahí se equivocan MuPDF y PDFium, y lo correcto es lo que dice la norma (8.7.4.5.1, 8.7.4.5.7 y 9.3.8). Son `sombreado_caja_girada`, `parche_doblado` y `letra_del_reves`.
+
+### Estabilidad: de 277 a 288
+
+- **Once casos en `hostil_fallos.py`**: `recorte_repetido`, `forms_desde_forms`, `letras_translucidas`, `mallas_translucidas`, `rellenos_hue`, `tintas_treinta_y_dos`, `jpeg_mienten`, `type3_capas`, `emojis_enormes`, `recortes_sin_soltar` y `colores_a_la_vez`.
+- **El último nace de una caída al azar**: pedefeitor pinta con varios hilos que comparten una tabla sin protegerla, y con un contenido corriente se caía seis veces de cada cuarenta. Con cuatro mil espacios de color en la página tarda más en mirarla y se cae siempre (20 de 20), así que la suerte ya no decide.
+
+### La medición
+
+- **Los 58 lectores, solo con lo nuevo y lo corregido**: 115 pruebas de Conformidad (las 114 y `type3_modo`) y 11 casos de Estabilidad, de una en una. Nada acabó en los segundos de gracia.
+- **Con ASan y UBSan**, los once casos en los quince motores que se compilan así: solo Thorpedf cae en uno más (`forms_desde_forms`).
+- **Lo que decidía la semilla.** Varias pruebas recién escritas aprobaban o suspendían al mismo lector según los colores que tocaran, porque la política de dibujo legítima (engordar una línea fina, ajustar un borde al píxel) se alejaba más o menos de la respuesta. `prueba` acepta ahora `contraste=(mín, máx)`, que fija cuánto se separan los dos colores que se mezclan. Pasarlas todas con otra semilla sacó siete más, y seis que iban justas:
+  - medidas que caían justo en un corte: una celda de 1/16 de píxel, otra de medio, Forms de un tamaño que CotaPDF guarda o no según el lado, un número de copias en el tope de GoodhartPDF;
+  - tiempos al filo: las máscaras suaves de `mascaras_seiscientas` son 800, para que nadie quede cerca de los 30 s;
+  - **`borde_multiply` miraba un cuarto**: el relleno solo ocupaba esa parte de la zona juzgada, y una docena de lectores aprobaba multiplicando dos veces. Ahora la ocupa toda.
+
+  Se comprobaron con cuatro semillas y los dos lados, y solo ASSCII, que dibuja con letras, cambia de una a otra.
+- **Los núcleos lentos mienten.** Las sondas sueltas de las revisiones iban con `taskpolicy -b`, para no estorbar a las mediciones, y con 65 s de tope daban por colgado lo que a velocidad normal acaba en unos segundos. Así se escribió, y se publicó, que a Teseo, Fiuu-Boom, emiPDF, Vitela, Haydee, BloodPDF y otros se les atragantaban documentos que en realidad dibujan en 1 a 7 s. Se repitieron todas a velocidad normal y se corrigieron las notas y las fichas. Las mediciones de verdad no tenían ese problema.

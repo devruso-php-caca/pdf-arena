@@ -1,0 +1,12 @@
+{
+  "id": "pugarte7pdf",
+  "orden": 99,
+  "nota": "motor en Go puro, derivado de goPDF",
+  "autor": "pugarte7",
+  "repo": "https://github.com/pugarte7/pugarte7PDF",
+  "comando": "estandar",
+  "parientes": [
+    {"de": "gopdf", "tipo": "deriva", "que": "casi todo el motor, el de la versión 0.1.10", "prueba": "https://github.com/pugarte7/pugarte7PDF/blob/v1.0.2/NOTICE"},
+    {"de": "nova", "tipo": "piezas", "que": "la cuenta que deshace una tras otra las dos matrices de un sombreado", "prueba": "https://github.com/pugarte7/pugarte7PDF/blob/v1.0.2/NOTICE"}
+  ]
+}

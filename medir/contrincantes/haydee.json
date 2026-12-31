@@ -1,0 +1,8 @@
+{
+  "id": "haydee",
+  "orden": 100,
+  "nota": "motor propio en Odin puro, sin dependencias externas (solo core: de Odin)",
+  "autor": "yabirgb",
+  "repo": "https://github.com/yabirgb/haydee",
+  "comando": "estandar"
+}

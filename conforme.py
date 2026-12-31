@@ -985,14 +985,14 @@ def _cs2_caja():
             + bytes([14]))                       # endchar
 
 
-def fuente_cff_caja():
+def fuente_cff_caja(cs=None):
     """Un programa CFF (Type1C) con 2 glifos: .notdef vacío y 'box' (la caja). charset formato 0 (GID1->SID
     391 = 'box'). Offsets del Top DICT en 5 bytes fijos para no recalcular tamaños."""
     header = bytes([1, 0, 4, 1])
     nameidx = _cff_index([b"Caja"])
     stridx = _cff_index([b"box"])                 # SID 391
     gsubr = _cff_index([])
-    charstrings = _cff_index([bytes([14]), _cs2_caja()])   # .notdef = endchar
+    charstrings = _cff_index([bytes([14]), cs or _cs2_caja()])   # .notdef = endchar
     charset = bytes([0]) + struct.pack(">H", 391)          # formato 0: SID de GID1
     private = _cff_num(1000) + bytes([20]) + _cff_num(0) + bytes([21])   # defaultWidthX, nominalWidthX
 

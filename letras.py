@@ -66,7 +66,7 @@ ALIAS = {"ArialMT": "Helvetica", "Arial-BoldMT": "Helvetica-Bold", "Arial-Italic
          "TimesNewRomanPSMT": "Times-Roman", "TimesNewRomanPS-BoldMT": "Times-Bold", "CourierNewPSMT": "Courier", "CourierNewPS-BoldMT": "Courier-Bold"}
 ACENTUADAS = "áéñüçÀÉÖÑÜÅßøæ"
 for _f, _t in (("Helvetica", "556 556 556 556 500 667 667 778 722 722 667 611 611 889"), ("Helvetica-Bold", "556 556 611 611 556 722 667 778 722 722 722 611 611 889"),
-               ("Times-Roman", "444 444 500 500 444 722 611 722 722 722 722 500 500 667"), ("Times-Bold", "500 444 556 556 444 722 667 722 722 722 722 556 500 722")):
+               ("Times-Roman", "444 444 500 500 444 722 611 722 722 722 722 500 500 667"), ("Times-Bold", "500 444 556 556 444 722 667 778 722 722 722 556 500 722")):
     ANCHOS[_f].update(zip(ACENTUADAS, map(int, _t.split())))
 SIN_ACENTO = dict(zip(ACENTUADAS, "aenucAEONUABoe"))
 NOMBRES_ACENTO = dict(zip(ACENTUADAS, "aacute eacute ntilde udieresis ccedilla Agrave Eacute Odieresis Ntilde Udieresis Aring germandbls oslash ae".split()))

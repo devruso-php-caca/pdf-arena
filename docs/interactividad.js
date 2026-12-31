@@ -141,14 +141,14 @@ window.ARENA_INTERACTIVIDAD = {
   },
   {
    "id": "boquitapdf",
-   "nombre": "BoquitaPDF 3.2.1",
+   "nombre": "BoquitaPDF 3.3.0",
    "nota": "",
    "autor": "AlekJulM",
    "emoji": null
   },
   {
    "id": "kriptapdf",
-   "nombre": "KriptaPDF The Two Towers 235fad5",
+   "nombre": "KriptaPDF The Return of the King",
    "nota": "derivado de kret-pdf-engine",
    "autor": "Kripta-Studios",
    "emoji": null
@@ -232,7 +232,7 @@ window.ARENA_INTERACTIVIDAD = {
   },
   {
    "id": "gopdf",
-   "nombre": "goPDF 0.1.8",
+   "nombre": "goPDF 0.1.12",
    "nota": "motor propio en Go puro, sin cgo",
    "autor": "antooro",
    "emoji": null
@@ -267,7 +267,7 @@ window.ARENA_INTERACTIVIDAD = {
   },
   {
    "id": "zigzagpdf",
-   "nombre": "ZigZagPdf 0.2.5",
+   "nombre": "ZigZagPdf 0.2.6",
    "nota": "motor propio en Zig",
    "autor": "Somaliadreams",
    "emoji": null
@@ -281,7 +281,7 @@ window.ARENA_INTERACTIVIDAD = {
   },
   {
    "id": "solstice",
-   "nombre": "Solstice 0.9.0",
+   "nombre": "Solstice 0.13.0",
    "nota": "motor propio en Rust, sin dependencias",
    "autor": "cavearr",
    "emoji": null
@@ -302,7 +302,7 @@ window.ARENA_INTERACTIVIDAD = {
   },
   {
    "id": "azahar",
-   "nombre": "Azahar PDF Reader 0.3.0",
+   "nombre": "Azahar PDF Reader 0.4.2",
    "nota": "motor propio en Rust puro (MIT), en paralelo con Rayon",
    "autor": "fgabriel78",
    "emoji": null
@@ -337,21 +337,28 @@ window.ARENA_INTERACTIVIDAD = {
   },
   {
    "id": "emipdf",
-   "nombre": "emiPDF 1.2.0",
+   "nombre": "emiPDF 1.6.0",
    "nota": "motor propio en C, con MuPDF de reserva",
    "autor": "emidevv",
    "emoji": null
   },
   {
+   "id": "fangpdf",
+   "nombre": "FangPDF 0.1.1",
+   "nota": "derivado de Sangría, en Blood",
+   "autor": "JorgeAV-ai",
+   "emoji": null
+  },
+  {
    "id": "fiuuboom",
-   "nombre": "Fiuu-Boom 0.5.0",
+   "nombre": "Fiuu-Boom 0.8.0",
    "nota": "BobMaxxing y gracias Claude por hacer que RPG funcione en Mac",
    "autor": "javieratomic",
    "emoji": null
   },
   {
    "id": "graimitopdf",
-   "nombre": "GraimitoPDF 0.1.6",
+   "nombre": "GraimitoPDF 0.1.7",
    "nota": "motor propio en Rust, sin dependencias",
    "autor": "frank-graimito",
    "emoji": null
@@ -392,6 +399,13 @@ window.ARENA_INTERACTIVIDAD = {
    "emoji": null
   },
   {
+   "id": "pdf-common",
+   "nombre": "pdf-common 0.2.0",
+   "nota": "motor propio en Rust, sin dependencias externas",
+   "autor": "megabyte0x",
+   "emoji": null
+  },
+  {
    "id": "pdfcer",
    "nombre": "pdfcer 0.208.0",
    "nota": "motor propio en Rust (MIT), sin MuPDF ni PDFium",
@@ -399,10 +413,24 @@ window.ARENA_INTERACTIVIDAD = {
    "emoji": null
   },
   {
+   "id": "pedefeitor",
+   "nombre": "pedefeitor 0.1.0-rc.1",
+   "nota": "motor propio en Rust puro (MIT), pipeline Zero-IR y rasterizador analítico en CPU",
+   "autor": "DamiaPoquet",
+   "emoji": null
+  },
+  {
    "id": "pelicanopdf",
    "nombre": "PelicanoPDF 0.6.1",
    "nota": "deriva de H1st0ry, en Rust; cada letra una vez, y todo repartido entre núcleos",
    "autor": "byneur",
+   "emoji": null
+  },
+  {
+   "id": "pugarte7pdf",
+   "nombre": "pugarte7PDF 1.0.2",
+   "nota": "motor en Go puro, derivado de goPDF",
+   "autor": "pugarte7",
    "emoji": null
   },
   {
@@ -414,7 +442,7 @@ window.ARENA_INTERACTIVIDAD = {
   },
   {
    "id": "sanguina",
-   "nombre": "sanguina 0.1.9",
+   "nombre": "sanguina 0.3.0",
    "nota": "motor propio en Blood, sin dependencias",
    "autor": "rafadc",
    "emoji": null
@@ -435,9 +463,16 @@ window.ARENA_INTERACTIVIDAD = {
   },
   {
    "id": "vitela",
-   "nombre": "Vitela 0.4.0",
+   "nombre": "Vitela 0.5.0",
    "nota": "motor propio en Go puro, sin dependencias",
    "autor": "edeb-dev",
+   "emoji": null
+  },
+  {
+   "id": "haydee",
+   "nombre": "Haydee 0.2.0",
+   "nota": "motor propio en Odin puro, sin dependencias externas (solo core: de Odin)",
+   "autor": "yabirgb",
    "emoji": null
   }
  ],
@@ -1035,24 +1070,24 @@ window.ARENA_INTERACTIVIDAD = {
    "dibujo": {}
   },
   "boquitapdf": {
-   "inter": 0.6658,
+   "inter": 0.9935,
    "ms": {
-    "pasar": 22.43,
-    "abrir": 16.18,
-    "ampliar": 46.9,
-    "scroll": 2.07,
-    "salto": 3.69,
-    "zoom": 11.87,
-    "gigante": 1223.25
+    "pasar": 1.78,
+    "abrir": 4.32,
+    "ampliar": 7.05,
+    "scroll": 2.28,
+    "salto": 3.8,
+    "zoom": 6.79,
+    "gigante": 494.46
    },
    "p90": {
-    "pasar": 144.94,
-    "abrir": 81.65,
-    "ampliar": 566.95
+    "pasar": 7.25,
+    "abrir": 12.34,
+    "ampliar": 24.88
    },
    "malas": {
     "pasar": [
-     28,
+     0,
      575
     ],
     "abrir": [
@@ -1060,21 +1095,21 @@ window.ARENA_INTERACTIVIDAD = {
      57
     ],
     "ampliar": [
-     2,
+     0,
      60
     ]
    },
    "notas": {
-    "pasar": 0.3643,
-    "abrir": 0.9307,
-    "ampliar": 0.3851,
+    "pasar": 0.9739,
+    "abrir": 1.0,
+    "ampliar": 1.0,
     "scroll": 1.0,
     "salto": 1.0,
     "zoom": 1.0,
-    "gigante": 0.9327
+    "gigante": 1.0
    },
-   "abrir": 0.53,
-   "zoom1000": 3.69,
+   "abrir": 1.46,
+   "zoom1000": 3.8,
    "estados": {
     "scroll": "ok",
     "zoom": "ok",
@@ -1083,20 +1118,20 @@ window.ARENA_INTERACTIVIDAD = {
    "dibujo": {}
   },
   "kriptapdf": {
-   "inter": 0.8499,
+   "inter": 0.9989,
    "ms": {
-    "pasar": 7.49,
-    "abrir": 8.67,
-    "ampliar": 40.76,
-    "scroll": 1.26,
-    "salto": 5.34,
-    "zoom": 6.99,
-    "gigante": 219.03
+    "pasar": 1.6,
+    "abrir": 2.71,
+    "ampliar": 5.0,
+    "scroll": 1.15,
+    "salto": 3.54,
+    "zoom": 5.55,
+    "gigante": 159.39
    },
    "p90": {
-    "pasar": 20.82,
-    "abrir": 32.95,
-    "ampliar": 143.58
+    "pasar": 4.65,
+    "abrir": 9.66,
+    "ampliar": 17.88
    },
    "malas": {
     "pasar": [
@@ -1104,25 +1139,25 @@ window.ARENA_INTERACTIVIDAD = {
      575
     ],
     "abrir": [
-     1,
+     0,
      57
     ],
     "ampliar": [
-     2,
+     0,
      60
     ]
    },
    "notas": {
-    "pasar": 0.8789,
-    "abrir": 0.9079,
-    "ampliar": 0.6127,
+    "pasar": 0.9956,
+    "abrir": 1.0,
+    "ampliar": 1.0,
     "scroll": 1.0,
     "salto": 1.0,
     "zoom": 1.0,
     "gigante": 1.0
    },
-   "abrir": 0.58,
-   "zoom1000": 5.06,
+   "abrir": 1.86,
+   "zoom1000": 3.0,
    "estados": {
     "scroll": "ok",
     "zoom": "ok",
@@ -1615,20 +1650,20 @@ window.ARENA_INTERACTIVIDAD = {
    "dibujo": {}
   },
   "teseo": {
-   "inter": 0.9939,
+   "inter": 0.9938,
    "ms": {
-    "pasar": 2.44,
-    "abrir": 4.02,
-    "ampliar": 7.27,
-    "scroll": 1.61,
-    "salto": 2.43,
-    "zoom": 4.76,
-    "gigante": 270.28
+    "pasar": 2.54,
+    "abrir": 4.06,
+    "ampliar": 7.52,
+    "scroll": 1.42,
+    "salto": 2.37,
+    "zoom": 4.81,
+    "gigante": 274.64
    },
    "p90": {
-    "pasar": 5.39,
-    "abrir": 13.76,
-    "ampliar": 19.76
+    "pasar": 5.67,
+    "abrir": 14.2,
+    "ampliar": 20.42
    },
    "malas": {
     "pasar": [
@@ -1645,7 +1680,7 @@ window.ARENA_INTERACTIVIDAD = {
     ]
    },
    "notas": {
-    "pasar": 0.989,
+    "pasar": 0.9887,
     "abrir": 1.0,
     "ampliar": 0.9866,
     "scroll": 1.0,
@@ -1653,8 +1688,8 @@ window.ARENA_INTERACTIVIDAD = {
     "zoom": 1.0,
     "gigante": 1.0
    },
-   "abrir": 6.27,
-   "zoom1000": 2.32,
+   "abrir": 7.62,
+   "zoom1000": 2.33,
    "estados": {
     "scroll": "ok",
     "zoom": "ok",
@@ -1663,20 +1698,20 @@ window.ARENA_INTERACTIVIDAD = {
    "dibujo": {}
   },
   "gopdf": {
-   "inter": 0.9979,
+   "inter": 0.9982,
    "ms": {
-    "pasar": 1.95,
-    "abrir": 3.75,
-    "ampliar": 6.2,
-    "scroll": 1.68,
-    "salto": 2.28,
-    "zoom": 8.37,
-    "gigante": 267.46
+    "pasar": 1.97,
+    "abrir": 3.82,
+    "ampliar": 6.37,
+    "scroll": 1.66,
+    "salto": 2.3,
+    "zoom": 8.62,
+    "gigante": 249.55
    },
    "p90": {
-    "pasar": 4.95,
-    "abrir": 10.43,
-    "ampliar": 24.22
+    "pasar": 4.93,
+    "abrir": 10.35,
+    "ampliar": 22.75
    },
    "malas": {
     "pasar": [
@@ -1693,7 +1728,7 @@ window.ARENA_INTERACTIVIDAD = {
     ]
    },
    "notas": {
-    "pasar": 0.9916,
+    "pasar": 0.9927,
     "abrir": 1.0,
     "ampliar": 1.0,
     "scroll": 1.0,
@@ -1701,8 +1736,8 @@ window.ARENA_INTERACTIVIDAD = {
     "zoom": 1.0,
     "gigante": 1.0
    },
-   "abrir": 1.32,
-   "zoom1000": 2.13,
+   "abrir": 1.16,
+   "zoom1000": 2.26,
    "estados": {
     "scroll": "ok",
     "zoom": "ok",
@@ -1907,20 +1942,20 @@ window.ARENA_INTERACTIVIDAD = {
    "dibujo": {}
   },
   "zigzagpdf": {
-   "inter": 0.9977,
+   "inter": 0.9978,
    "ms": {
-    "pasar": 1.86,
-    "abrir": 4.41,
-    "ampliar": 7.27,
-    "scroll": 2.98,
-    "salto": 3.75,
-    "zoom": 11.45,
-    "gigante": 241.65
+    "pasar": 1.87,
+    "abrir": 4.42,
+    "ampliar": 7.12,
+    "scroll": 3.12,
+    "salto": 3.79,
+    "zoom": 12.72,
+    "gigante": 287.12
    },
    "p90": {
     "pasar": 6.33,
-    "abrir": 9.45,
-    "ampliar": 27.08
+    "abrir": 9.32,
+    "ampliar": 25.19
    },
    "malas": {
     "pasar": [
@@ -1937,7 +1972,7 @@ window.ARENA_INTERACTIVIDAD = {
     ]
    },
    "notas": {
-    "pasar": 0.9907,
+    "pasar": 0.9911,
     "abrir": 1.0,
     "ampliar": 1.0,
     "scroll": 1.0,
@@ -1945,8 +1980,8 @@ window.ARENA_INTERACTIVIDAD = {
     "zoom": 1.0,
     "gigante": 1.0
    },
-   "abrir": 1.38,
-   "zoom1000": 3.66,
+   "abrir": 1.32,
+   "zoom1000": 3.79,
    "estados": {
     "scroll": "ok",
     "zoom": "ok",
@@ -2003,20 +2038,20 @@ window.ARENA_INTERACTIVIDAD = {
    "dibujo": {}
   },
   "solstice": {
-   "inter": 0.9814,
+   "inter": 0.9817,
    "ms": {
-    "pasar": 1.79,
-    "abrir": 5.17,
-    "ampliar": 10.57,
-    "scroll": 1.16,
-    "salto": 4.38,
-    "zoom": 8.27,
-    "gigante": 546.48
+    "pasar": 1.57,
+    "abrir": 3.51,
+    "ampliar": 6.7,
+    "scroll": 1.09,
+    "salto": 4.2,
+    "zoom": 6.94,
+    "gigante": 2095.92
    },
    "p90": {
-    "pasar": 9.38,
-    "abrir": 13.56,
-    "ampliar": 33.37
+    "pasar": 5.81,
+    "abrir": 7.67,
+    "ampliar": 24.98
    },
    "malas": {
     "pasar": [
@@ -2033,16 +2068,16 @@ window.ARENA_INTERACTIVIDAD = {
     ]
    },
    "notas": {
-    "pasar": 0.9544,
+    "pasar": 0.9894,
     "abrir": 1.0,
-    "ampliar": 0.9711,
+    "ampliar": 0.9993,
     "scroll": 1.0,
     "salto": 1.0,
     "zoom": 1.0,
-    "gigante": 1.0
+    "gigante": 0.753
    },
-   "abrir": 1.52,
-   "zoom1000": 4.38,
+   "abrir": 1.25,
+   "zoom1000": 4.18,
    "estados": {
     "scroll": "ok",
     "zoom": "ok",
@@ -2151,20 +2186,20 @@ window.ARENA_INTERACTIVIDAD = {
    }
   },
   "azahar": {
-   "inter": 0.8625,
+   "inter": 0.9321,
    "ms": {
-    "pasar": 3.0,
-    "abrir": 6.65,
-    "ampliar": 16.88,
-    "scroll": 2.54,
-    "salto": 7.37,
-    "zoom": 14.84,
-    "gigante": 1574.22
+    "pasar": 2.74,
+    "abrir": 6.72,
+    "ampliar": 16.43,
+    "scroll": 2.75,
+    "salto": 7.19,
+    "zoom": 20.45,
+    "gigante": 1272.34
    },
    "p90": {
-    "pasar": 34.7,
-    "abrir": 44.46,
-    "ampliar": 100.51
+    "pasar": 16.17,
+    "abrir": 37.35,
+    "ampliar": 46.6
    },
    "malas": {
     "pasar": [
@@ -2181,16 +2216,16 @@ window.ARENA_INTERACTIVIDAD = {
     ]
    },
    "notas": {
-    "pasar": 0.7575,
-    "abrir": 0.9369,
-    "ampliar": 0.7934,
+    "pasar": 0.8844,
+    "abrir": 0.9958,
+    "ampliar": 0.8683,
     "scroll": 1.0,
     "salto": 1.0,
     "zoom": 1.0,
-    "gigante": 0.8485
+    "gigante": 0.9196
    },
-   "abrir": 1.17,
-   "zoom1000": 7.37,
+   "abrir": 3.66,
+   "zoom1000": 7.19,
    "estados": {
     "scroll": "ok",
     "zoom": "ok",
@@ -2391,20 +2426,20 @@ window.ARENA_INTERACTIVIDAD = {
    "dibujo": {}
   },
   "emipdf": {
-   "inter": 0.9994,
+   "inter": 0.9992,
    "ms": {
-    "pasar": 1.18,
-    "abrir": 2.48,
-    "ampliar": 4.62,
-    "scroll": 1.62,
-    "salto": 1.62,
-    "zoom": 3.39,
-    "gigante": 355.48
+    "pasar": 1.21,
+    "abrir": 2.51,
+    "ampliar": 5.05,
+    "scroll": 1.67,
+    "salto": 1.85,
+    "zoom": 4.18,
+    "gigante": 276.87
    },
    "p90": {
-    "pasar": 3.76,
-    "abrir": 7.24,
-    "ampliar": 14.23
+    "pasar": 4.01,
+    "abrir": 7.35,
+    "ampliar": 14.89
    },
    "malas": {
     "pasar": [
@@ -2421,7 +2456,7 @@ window.ARENA_INTERACTIVIDAD = {
     ]
    },
    "notas": {
-    "pasar": 0.9976,
+    "pasar": 0.997,
     "abrir": 1.0,
     "ampliar": 1.0,
     "scroll": 1.0,
@@ -2429,8 +2464,56 @@ window.ARENA_INTERACTIVIDAD = {
     "zoom": 1.0,
     "gigante": 1.0
    },
-   "abrir": 0.68,
-   "zoom1000": 1.57,
+   "abrir": 0.72,
+   "zoom1000": 1.85,
+   "estados": {
+    "scroll": "ok",
+    "zoom": "ok",
+    "gigante": "ok"
+   },
+   "dibujo": {}
+  },
+  "fangpdf": {
+   "inter": 0.9999,
+   "ms": {
+    "pasar": 1.46,
+    "abrir": 2.67,
+    "ampliar": 4.53,
+    "scroll": 1.19,
+    "salto": 2.05,
+    "zoom": 4.2,
+    "gigante": 323.5
+   },
+   "p90": {
+    "pasar": 3.9,
+    "abrir": 6.31,
+    "ampliar": 11.79
+   },
+   "malas": {
+    "pasar": [
+     0,
+     575
+    ],
+    "abrir": [
+     0,
+     57
+    ],
+    "ampliar": [
+     0,
+     60
+    ]
+   },
+   "notas": {
+    "pasar": 0.9994,
+    "abrir": 1.0,
+    "ampliar": 1.0,
+    "scroll": 1.0,
+    "salto": 1.0,
+    "zoom": 1.0,
+    "gigante": 1.0
+   },
+   "abrir": 1.38,
+   "zoom1000": 2.05,
    "estados": {
     "scroll": "ok",
     "zoom": "ok",
@@ -2439,20 +2522,20 @@ window.ARENA_INTERACTIVIDAD = {
    "dibujo": {}
   },
   "fiuuboom": {
-   "inter": 0.9985,
+   "inter": 0.9983,
    "ms": {
-    "pasar": 1.65,
-    "abrir": 3.13,
-    "ampliar": 6.03,
-    "scroll": 1.81,
-    "salto": 2.22,
-    "zoom": 5.6,
-    "gigante": 303.66
+    "pasar": 1.8,
+    "abrir": 3.34,
+    "ampliar": 6.21,
+    "scroll": 1.42,
+    "salto": 2.23,
+    "zoom": 6.05,
+    "gigante": 313.41
    },
    "p90": {
-    "pasar": 5.15,
-    "abrir": 7.43,
-    "ampliar": 22.9
+    "pasar": 5.29,
+    "abrir": 7.9,
+    "ampliar": 24.14
    },
    "malas": {
     "pasar": [
@@ -2469,7 +2552,7 @@ window.ARENA_INTERACTIVIDAD = {
     ]
    },
    "notas": {
-    "pasar": 0.9941,
+    "pasar": 0.9932,
     "abrir": 1.0,
     "ampliar": 1.0,
     "scroll": 1.0,
@@ -2477,8 +2560,8 @@ window.ARENA_INTERACTIVIDAD = {
     "zoom": 1.0,
     "gigante": 1.0
    },
-   "abrir": 0.9,
-   "zoom1000": 2.22,
+   "abrir": 1.64,
+   "zoom1000": 2.15,
    "estados": {
     "scroll": "ok",
     "zoom": "ok",
@@ -2487,20 +2570,20 @@ window.ARENA_INTERACTIVIDAD = {
    "dibujo": {}
   },
   "graimitopdf": {
-   "inter": 0.9988,
+   "inter": 0.9989,
    "ms": {
-    "pasar": 2.1,
-    "abrir": 3.85,
-    "ampliar": 5.63,
-    "scroll": 1.76,
-    "salto": 2.62,
-    "zoom": 5.56,
-    "gigante": 347.94
+    "pasar": 2.12,
+    "abrir": 3.8,
+    "ampliar": 5.65,
+    "scroll": 1.48,
+    "salto": 2.57,
+    "zoom": 6.2,
+    "gigante": 353.21
    },
    "p90": {
-    "pasar": 5.58,
-    "abrir": 7.26,
-    "ampliar": 17.83
+    "pasar": 5.55,
+    "abrir": 7.52,
+    "ampliar": 17.87
    },
    "malas": {
     "pasar": [
@@ -2517,7 +2600,7 @@ window.ARENA_INTERACTIVIDAD = {
     ]
    },
    "notas": {
-    "pasar": 0.9952,
+    "pasar": 0.9955,
     "abrir": 1.0,
     "ampliar": 1.0,
     "scroll": 1.0,
@@ -2525,8 +2608,8 @@ window.ARENA_INTERACTIVIDAD = {
     "zoom": 1.0,
     "gigante": 1.0
    },
-   "abrir": 0.98,
-   "zoom1000": 2.56,
+   "abrir": 0.81,
+   "zoom1000": 2.54,
    "estados": {
     "scroll": "ok",
     "zoom": "ok",
@@ -2774,6 +2857,54 @@ window.ARENA_INTERACTIVIDAD = {
    },
    "dibujo": {}
   },
+  "pdf-common": {
+   "inter": 0.9997,
+   "ms": {
+    "pasar": 1.08,
+    "abrir": 2.81,
+    "ampliar": 5.45,
+    "scroll": 1.09,
+    "salto": 2.68,
+    "zoom": 5.4,
+    "gigante": 363.89
+   },
+   "p90": {
+    "pasar": 3.1,
+    "abrir": 5.96,
+    "ampliar": 10.17
+   },
+   "malas": {
+    "pasar": [
+     0,
+     575
+    ],
+    "abrir": [
+     0,
+     57
+    ],
+    "ampliar": [
+     0,
+     60
+    ]
+   },
+   "notas": {
+    "pasar": 0.9987,
+    "abrir": 1.0,
+    "ampliar": 1.0,
+    "scroll": 1.0,
+    "salto": 1.0,
+    "zoom": 1.0,
+    "gigante": 1.0
+   },
+   "abrir": 7.72,
+   "zoom1000": 2.68,
+   "estados": {
+    "scroll": "ok",
+    "zoom": "ok",
+    "gigante": "ok"
+   },
+   "dibujo": {}
+  },
   "pdfcer": {
    "inter": 0.6803,
    "ms": {
@@ -2826,6 +2957,54 @@ window.ARENA_INTERACTIVIDAD = {
     }
    }
   },
+  "pedefeitor": {
+   "inter": 0.9203,
+   "ms": {
+    "pasar": 2.07,
+    "abrir": 6.12,
+    "ampliar": 8.8,
+    "scroll": 2.39,
+    "salto": 3.23,
+    "zoom": 8.33,
+    "gigante": 6049.92
+   },
+   "p90": {
+    "pasar": 6.46,
+    "abrir": 12.64,
+    "ampliar": 20.28
+   },
+   "malas": {
+    "pasar": [
+     0,
+     575
+    ],
+    "abrir": [
+     0,
+     57
+    ],
+    "ampliar": [
+     1,
+     60
+    ]
+   },
+   "notas": {
+    "pasar": 0.9856,
+    "abrir": 1.0,
+    "ampliar": 0.846,
+    "scroll": 1.0,
+    "salto": 1.0,
+    "zoom": 1.0,
+    "gigante": 0.3991
+   },
+   "abrir": 1.81,
+   "zoom1000": 3.23,
+   "estados": {
+    "scroll": "ok",
+    "zoom": "ok",
+    "gigante": "ok"
+   },
+   "dibujo": {}
+  },
   "pelicanopdf": {
    "inter": 0.9981,
    "ms": {
@@ -2867,6 +3046,54 @@ window.ARENA_INTERACTIVIDAD = {
    },
    "abrir": 0.64,
    "zoom1000": 2.27,
+   "estados": {
+    "scroll": "ok",
+    "zoom": "ok",
+    "gigante": "ok"
+   },
+   "dibujo": {}
+  },
+  "pugarte7pdf": {
+   "inter": 0.9894,
+   "ms": {
+    "pasar": 1.99,
+    "abrir": 3.58,
+    "ampliar": 6.54,
+    "scroll": 2.18,
+    "salto": 3.25,
+    "zoom": 13.45,
+    "gigante": 463.08
+   },
+   "p90": {
+    "pasar": 5.17,
+    "abrir": 9.11,
+    "ampliar": 22.11
+   },
+   "malas": {
+    "pasar": [
+     0,
+     575
+    ],
+    "abrir": [
+     0,
+     57
+    ],
+    "ampliar": [
+     0,
+     60
+    ]
+   },
+   "notas": {
+    "pasar": 0.9963,
+    "abrir": 1.0,
+    "ampliar": 0.9613,
+    "scroll": 1.0,
+    "salto": 1.0,
+    "zoom": 1.0,
+    "gigante": 1.0
+   },
+   "abrir": 1.47,
+   "zoom1000": 3.25,
    "estados": {
     "scroll": "ok",
     "zoom": "ok",
@@ -2923,20 +3150,20 @@ window.ARENA_INTERACTIVIDAD = {
    "dibujo": {}
   },
   "sanguina": {
-   "inter": 0.9993,
+   "inter": 0.9992,
    "ms": {
-    "pasar": 1.7,
-    "abrir": 3.27,
-    "ampliar": 5.68,
-    "scroll": 1.46,
-    "salto": 1.65,
-    "zoom": 4.19,
-    "gigante": 681.5
+    "pasar": 1.85,
+    "abrir": 3.17,
+    "ampliar": 5.52,
+    "scroll": 1.43,
+    "salto": 1.73,
+    "zoom": 3.87,
+    "gigante": 550.54
    },
    "p90": {
-    "pasar": 4.91,
-    "abrir": 8.9,
-    "ampliar": 13.03
+    "pasar": 5.11,
+    "abrir": 8.26,
+    "ampliar": 13.15
    },
    "malas": {
     "pasar": [
@@ -2953,7 +3180,7 @@ window.ARENA_INTERACTIVIDAD = {
     ]
    },
    "notas": {
-    "pasar": 0.9972,
+    "pasar": 0.997,
     "abrir": 1.0,
     "ampliar": 1.0,
     "scroll": 1.0,
@@ -2961,7 +3188,7 @@ window.ARENA_INTERACTIVIDAD = {
     "zoom": 1.0,
     "gigante": 1.0
    },
-   "abrir": 39.36,
+   "abrir": 101.29,
    "zoom1000": 1.65,
    "estados": {
     "scroll": "ok",
@@ -3067,20 +3294,20 @@ window.ARENA_INTERACTIVIDAD = {
    "dibujo": {}
   },
   "vitela": {
-   "inter": 0.9013,
+   "inter": 0.9001,
    "ms": {
-    "pasar": 2.74,
-    "abrir": 6.7,
-    "ampliar": 14.45,
-    "scroll": 3.61,
-    "salto": 4.96,
-    "zoom": 14.37,
-    "gigante": 11323.16
+    "pasar": 2.81,
+    "abrir": 6.76,
+    "ampliar": 14.23,
+    "scroll": 3.32,
+    "salto": 4.5,
+    "zoom": 11.99,
+    "gigante": 11084.36
    },
    "p90": {
     "pasar": 10.05,
-    "abrir": 27.3,
-    "ampliar": 46.44
+    "abrir": 28.25,
+    "ampliar": 44.42
    },
    "malas": {
     "pasar": [
@@ -3097,22 +3324,74 @@ window.ARENA_INTERACTIVIDAD = {
     ]
    },
    "notas": {
-    "pasar": 0.9518,
+    "pasar": 0.9349,
     "abrir": 1.0,
-    "ampliar": 0.856,
+    "ampliar": 0.8661,
     "scroll": 1.0,
     "salto": 1.0,
     "zoom": 1.0,
-    "gigante": 0.1899
+    "gigante": 0.197
    },
-   "abrir": 9.42,
-   "zoom1000": 4.96,
+   "abrir": 13.69,
+   "zoom1000": 4.5,
    "estados": {
     "scroll": "ok",
     "zoom": "ok",
     "gigante": "ok"
    },
    "dibujo": {}
+  },
+  "haydee": {
+   "inter": 0.4479,
+   "ms": {
+    "pasar": 9.69,
+    "abrir": 9.35,
+    "ampliar": 29.68,
+    "scroll": 5.59,
+    "salto": 6.34,
+    "zoom": 43.62,
+    "gigante": 6237.26
+   },
+   "p90": {
+    "pasar": 145.02,
+    "abrir": 64.13,
+    "ampliar": 190.33
+   },
+   "malas": {
+    "pasar": [
+     159,
+     575
+    ],
+    "abrir": [
+     15,
+     57
+    ],
+    "ampliar": [
+     10,
+     60
+    ]
+   },
+   "notas": {
+    "pasar": 0.2958,
+    "abrir": 0.3675,
+    "ampliar": 0.3782,
+    "scroll": 1.0,
+    "salto": 1.0,
+    "zoom": 1.0,
+    "gigante": 0.0
+   },
+   "abrir": 1.4,
+   "zoom1000": 6.29,
+   "estados": {
+    "scroll": "ok",
+    "zoom": "ok",
+    "gigante": "ok"
+   },
+   "dibujo": {
+    "gigante": {
+     "motivo": "La manzana más grande no sale con sus guiones en su sitio (bien en 0 de 56 tramos): no hace caso del patrón de guiones o deforma los lados"
+    }
+   }
   }
  }
 };

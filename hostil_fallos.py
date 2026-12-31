@@ -592,8 +592,8 @@ def jpeg_cortado():
     return H._con_jpeg(t + m + b[:len(b) // 2], 1024, 1024)
 
 
-@caso("imagen", "JBIG2 con treinta tablas de símbolos, cada una dos veces la anterior (2^30 símbolos; Lince).", n=entre(28, 34))
-def jbig2_dobles(n):
+@caso("imagen", "JBIG2 con treinta tablas de símbolos, cada una dos veces la anterior (2^30 símbolos; Lince).", n=entre(28, 31))
+def jbig2_dobles(n):  # hasta 31: el número de símbolos va en 32 bits
     lado = 512
     b1 = lambda v: "0" + format(v, "04b") if v < 16 else "10" + format(v - 16, "08b") if v < 272 else \
         "110" + format(v - 272, "016b") if v < 65808 else "111" + format(v - 65808, "032b")
@@ -672,3 +672,130 @@ def ondulado(n):
 @caso("interprete", "PDF válido: una función PostScript con cincuenta mil `if`, uno dentro de otro (BoquitaPDF).", n=cerca(50000))
 def ps4_hondo(n):
     return H._sombreado(b"{ pop dup " + b"true { " * n + b"} if " * n + b"dup }")
+
+
+# --------------------------------------------------------------------------------------------- los de la cola de PRs n.º 176 a 202 (31-12-2026)
+
+@caso("interprete", "PDF válido: un recorte de trescientos mil rectángulos iguales y un relleno (TartesoPDF, Poppler, Ghostscript).", n=mas(300000))
+def recorte_repetido(n):
+    return _una(b"50 50 400 400 re " * n + b"W n 0 0 1 rg 0 0 500 500 re f")
+
+
+@caso("interprete", "PDF válido: setenta mil Forms diminutos llamados desde un Form dentro de otro.", n=cerca(70000))
+def forms_desde_forms(n):
+    f = lambda c, r=b"": _form(c, r)
+    return _una(b"/F0 Do", _xo(5), f(b"/F0 Do", _xo(6)),
+                f(b"".join(b"q 1 0 0 1 %.2f %.2f cm /F0 Do Q " % (i % 280 * 1.785, i // 280 * 2) for i in range(n)), _xo(7)),
+                _form(b"0 0 1 rg 0 0 2 2 re f", lado=2))
+
+
+@caso("interprete", "PDF válido: mil quinientas letras translúcidas y enormes en un solo objeto de texto, de dos colores (goPDF).", n=cerca(1500))
+def letras_translucidas(n):
+    return _una(b"/G gs BT /F 500 Tf " + b"".join(b"%s rg 1 0 0 1 %.2f 75 Tm (M) Tj " % (b"1 0 0" if i % 2 else b"0 0 1", 50 + i % 7 * 2.5) for i in range(n)) + b"ET",
+                _MEDIA + b"/Font << /F << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >> >> ")
+
+
+@caso("interprete", "PDF válido: ochenta mallas de página entera casi transparentes.", n=cerca(80))
+def mallas_translucidas(n):
+    v = b"".join(bytes([x, y, *c]) for x, y, c in ((0, 0, (255, 0, 0)), (255, 0, (0, 0, 255)), (0, 255, (0, 0, 255)), (255, 255, (255, 0, 0))))
+    return _una(b"/G gs " + b"".join(b"q 1 0 0 1 %.4f 0 cm /S sh Q " % (-i / 1e4) for i in range(n)) + b"/N gs 0 g 50 50 100 100 re f",
+                b"/ExtGState << /G << /ca .05 >> /N << /ca 1 >> >> /Shading << /S 5 0 R >> ",
+                H.flujo(v, b"/ShadingType 5 /ColorSpace /DeviceRGB /VerticesPerRow 2 /BitsPerCoordinate 8 /BitsPerComponent 8 /Decode [0 501 0 501 0 1 0 1 0 1] "))
+
+
+@caso("interprete", "PDF válido: trescientos rellenos de página entera en modo Hue (PDFium).", n=cerca(300))
+def rellenos_hue(n):
+    r = random.Random(n)
+    return _una(b"1 .2 .2 rg 0 0 500 500 re f /H gs " + b"".join(b"%.3f %.3f .5 rg 0 0 500 500 re f " % (r.random(), r.random()) for _ in range(n))
+                + b"/N gs 0 g 50 50 100 100 re f", b"/ExtGState << /H << /BM /Hue >> /N << /BM /Normal >> >> ")
+
+
+@caso("imagen", "PDF válido: una imagen y una malla de treinta y dos tintas, el tope de la norma (OrwinkPDF, que solo guarda sitio para dieciséis).")
+def tintas_treinta_y_dos():
+    esp = b"[/DeviceN [%s] /DeviceRGB 7 0 R]" % b" ".join(b"/t%d" % i for i in range(32))
+    return _una(b"q 400 0 0 400 50 50 cm /I0 Do Q /S sh", _xo(5, 1, b"I") + b"/Shading << /S 6 0 R >> ",
+                _imagen(bytes(range(256)) * 8, 8, 8, b"/BitsPerComponent 8 /ColorSpace " + esp + b" "),
+                H.flujo(b"".join(bytes([x, y]) + bytes(range(1, 33)) for x, y in ((0, 0), (99, 0), (0, 99), (99, 99))),
+                        b"/ShadingType 5 /VerticesPerRow 2 /BitsPerCoordinate 8 /BitsPerComponent 8 /Decode [0 255 0 255 %s] /ColorSpace %s " % (b"0 1 " * 32, esp)),
+                H.flujo(b"{ 32 3 roll " + b"pop " * 29 + b"}", b"/FunctionType 4 /Domain [%s] /Range [0 1 0 1 0 1] " % (b"0 1 " * 32)))
+
+
+@caso("imagen", "Cuarenta JPEG de 6.000 píxeles de lado que, según el PDF, miden uno (memoria; Cove).", n=cerca(40))
+def jpeg_mienten(n):
+    un = H._JPEG_TABLAS + H._marco_jpeg(0xC2, 6000, 6000, [0x11]) + H._seg_jpeg(0xDA, b"\1\1\0\0\0\0") + bytes(70400) + b"\xff\xd9"
+    return _una(b"".join(b"q 60 0 0 60 %d %d cm /I%d Do Q " % (i % 8 * 60, i // 8 * 60, i) for i in range(n)), _xo(5, n, b"I"),
+                *[_imagen(un, 1, 1, b"/ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /DCTDecode ") for _ in range(n)])
+
+
+def _tablas_caja(letras):
+    """Las tablas de la fuente de la caja, con la caja en las letras de A en adelante (glifos 1 a `letras`)."""
+    import conforme
+    ttf, t = conforme.fuente_ttf_caja(), {}
+    for k in range(struct.unpack(">H", ttf[4:6])[0]):
+        nombre, _, pos, largo = struct.unpack(">4sIII", ttf[12 + 16 * k:28 + 16 * k])
+        t[nombre] = ttf[pos:pos + largo]
+    caja = t[b"glyf"][:struct.unpack(">3I", t[b"loca"][:12])[2]]
+    caja += b"\0" * (-len(caja) % 4)
+    m = letras + 1
+    t[b"glyf"], t[b"loca"] = caja * letras, struct.pack(">%dI" % (m + 1), 0, *range(0, len(caja) * m, len(caja)))
+    t[b"maxp"] = t[b"maxp"][:4] + struct.pack(">H", m) + t[b"maxp"][6:]
+    t[b"hhea"] = t[b"hhea"][:-2] + struct.pack(">H", m)
+    t[b"hmtx"] = struct.pack(">Hh", 1000, -200) * m
+    t[b"cmap"] = struct.pack(">HHHHI", 0, 1, 3, 1, 12) + struct.pack(">HHHHHHH", 4, 32, 0, 4, 4, 1, 0) + struct.pack(
+        ">HHHHHhHHH", 64 + letras, 0xFFFF, 0, 65, 0xFFFF, 1 - 65, 1, 0, 0)
+    return t
+
+
+def _fuente_de(t, n):
+    """Una TrueType simple con esas tablas: tres objetos desde el `n`."""
+    import conforme
+    prog = conforme._sfnt(t)
+    return [b"<< /Type /Font /Subtype /TrueType /BaseFont /Caja /FirstChar 65 /LastChar 90 /Widths [%s] /Encoding /WinAnsiEncoding /FontDescriptor %d 0 R >>"
+            % (b"1000 " * 26, n + 1),
+            b"<< /Type /FontDescriptor /FontName /Caja /Flags 32 /FontBBox [-200 -300 1200 1200] /ItalicAngle 0 /Ascent 1200 /Descent -300 "
+            b"/CapHeight 1000 /StemV 80 /FontFile2 %d 0 R >>" % (n + 2),
+            H.flujo_flate(zlib.compress(prog, 9), b"/Length1 %d " % len(prog))]
+
+
+@caso("fuente", "PDF válido: letras Type3 escritas con una fuente de color, de emojis, con hasta doscientas capas por letra (Haydee).", n=entre(150, 200))
+def type3_capas(n):
+    t, capas = _tablas_caja(26), [min(n, 7 + 8 * i) for i in range(26)]
+    bases = b"".join(struct.pack(">HHH", 1 + i, sum(capas[:i]), c) for i, c in enumerate(capas))
+    t[b"COLR"] = struct.pack(">HHIIH", 0, 26, 14, 14 + len(bases), sum(capas)) + bases + b"".join(
+        struct.pack(">HH", 1 + (i + k) % 26, k % 4) for i, c in enumerate(capas) for k in range(c))
+    t[b"CPAL"] = struct.pack(">HHHHIH", 0, 4, 1, 4, 14, 0) + bytes([255, 0, 0, 255, 0, 255, 0, 255, 0, 0, 255, 255, 0, 255, 255, 255])
+    letras = bytes(range(65, 91))
+    return _una(b"0 0 1 rg BT /T 40 Tf " + b"".join(b"1 0 0 1 %d %d Tm (%c) Tj " % (20 + i % 7 * 65, 20 + i // 7 * 65, c) for i, c in enumerate(letras * 2)) + b"ET",
+                b"/Font << /T 5 0 R >> ",
+                b"<< /Type /Font /Subtype /Type3 /FontBBox [0 0 1000 1000] /FontMatrix [.001 0 0 .001 0 0] /FirstChar 65 /LastChar 90 /Widths [%s] /Encoding << "
+                b"/Differences [65 %s] >> /CharProcs << %s >> /Resources << /Font << /F 6 0 R >> >> >>"
+                % (b"1000 " * 26, b" ".join(b"/g%d" % i for i in range(26)), b" ".join(b"/g%d %d 0 R" % (i, 9 + i) for i in range(26))),
+                *_fuente_de(t, 6), *[H.flujo(b"1000 0 d0 BT /F 700 Tf 1 0 0 rg (%c%c) Tj ET" % (c, letras[25 - i])) for i, c in enumerate(letras)])
+
+
+@caso("fuente", "PDF válido: una fuente con veintiséis emojis de 64 megapíxeles cada uno (memoria).", lado=cerca(8000))
+def emojis_enormes(lado):
+    t = _tablas_caja(26)
+    trozo = lambda tipo, d: struct.pack(">I", len(d)) + tipo + d + struct.pack(">I", zlib.crc32(tipo + d))
+    c = zlib.compressobj(9)
+    filas = b"".join(c.compress(b"\0" + b"\x55" * ((lado + 3) // 4)) for _ in range(lado)) + c.flush()
+    png = b"\x89PNG\r\n\x1a\n" + trozo(b"IHDR", struct.pack(">IIBBBBB", lado, lado, 2, 3, 0, 0, 0)) + trozo(b"PLTE", bytes([255, 0, 0, 0, 0, 255])) + trozo(b"IDAT", filas) + trozo(b"IEND", b"")
+    un = struct.pack(">hh", 0, 0) + b"png " + png
+    un += b"\0" * (-len(un) % 4)
+    sitios = [4 + 4 * 28] * 2 + [4 + 4 * 28 + len(un) * (i + 1) for i in range(26)]
+    t[b"sbix"] = struct.pack(">HHII", 1, 1, 1, 12) + struct.pack(">HH", 160, 72) + struct.pack(">28I", *sitios) + un * 26
+    return _una(b"0 0 1 rg BT /F 40 Tf " + b"".join(b"1 0 0 1 %d %d Tm (%c) Tj " % (20 + i % 7 * 65, 20 + i // 7 * 65, 65 + i) for i in range(26)) + b"ET",
+                b"/Font << /F 5 0 R >> ", *_fuente_de(t, 5))
+
+
+@caso("interprete", "PDF válido: cinco mil recortes seguidos sin `Q`, con un relleno de página entera entre uno y otro (memoria; BoquitaPDF).", n=cerca(5000))
+def recortes_sin_soltar(n):
+    return _una(b"".join(b"%.3f 0 500 500 re W n 0 %.3f 1 rg 0 0 500 500 re f " % (i / 200, i / n) for i in range(n)))
+
+
+@caso("interprete", "PDF válido: veinte mil rectángulos, cada uno de su color, en una página con cuatro mil espacios de color (pedefeitor, cuyos hilos se los pisan).", n=cerca(20000))
+def colores_a_la_vez(n):
+    r = random.Random(n)
+    return _una(b"".join(b"%.3f %.3f %.3f rg %.2f %.2f %.2f %.2f re f\n" % (r.random(), r.random(), r.random(), r.random() * 490, r.random() * 490,
+                                                                           1 + r.random() * 5, 1 + r.random() * 5) for _ in range(n)),
+                b"/ColorSpace 5 0 R ", b"<< " + b" ".join(b"/N%d [/Indexed /DeviceRGB 1 <%012x>]" % (i, i) for i in range(4000)) + b" >>")
