@@ -1690,7 +1690,7 @@ window.ARENA_ESTABILIDAD = {
   },
   {
    "id": "zigzagpdf",
-   "nombre": "ZigZagPdf 0.2.6",
+   "nombre": "ZigZagPdf 0.2.10",
    "nota": "motor propio en Zig",
    "autor": "Somaliadreams",
    "emoji": null,
@@ -1706,7 +1706,7 @@ window.ARENA_ESTABILIDAD = {
   },
   {
    "id": "solstice",
-   "nombre": "Solstice 0.13.0",
+   "nombre": "Solstice 0.14.0",
    "nota": "motor propio en Rust, sin dependencias",
    "autor": "cavearr",
    "emoji": null,
@@ -1778,7 +1778,7 @@ window.ARENA_ESTABILIDAD = {
   },
   {
    "id": "fangpdf",
-   "nombre": "FangPDF 0.1.1",
+   "nombre": "FangPDF 0.1.2",
    "nota": "derivado de Sangría, en Blood",
    "autor": "JorgeAV-ai",
    "emoji": null,
@@ -1826,7 +1826,7 @@ window.ARENA_ESTABILIDAD = {
   },
   {
    "id": "nova",
-   "nombre": "Nova 0.6.0",
+   "nombre": "Nova 0.7.0",
    "nota": "motor propio en Rust puro (std, sin dependencias ni unsafe)",
    "autor": "alvarosh15",
    "emoji": null,
@@ -1850,7 +1850,7 @@ window.ARENA_ESTABILIDAD = {
   },
   {
    "id": "pdfcer",
-   "nombre": "pdfcer 0.208.0",
+   "nombre": "pdfcer 0.209.0",
    "nota": "motor propio en Rust (MIT), sin MuPDF ni PDFium",
    "autor": "KenM76",
    "emoji": null,
@@ -1890,7 +1890,7 @@ window.ARENA_ESTABILIDAD = {
   },
   {
    "id": "sanguina",
-   "nombre": "sanguina 0.3.0",
+   "nombre": "sanguina 0.3.1",
    "nota": "motor propio en Blood, sin dependencias",
    "autor": "rafadc",
    "emoji": null,
@@ -78027,7 +78027,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.008,
+    "real": 0.006,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -78040,7 +78040,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.037,
+    "real": 0.025,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -78053,7 +78053,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.012,
+    "real": 0.003,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -78079,7 +78079,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.004,
+    "real": 0.003,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -78092,7 +78092,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.004,
+    "real": 0.003,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -78105,7 +78105,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.004,
+    "real": 0.003,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -78118,7 +78118,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.004,
+    "real": 0.003,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -78131,7 +78131,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.028,
+    "real": 0.874,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -78157,7 +78157,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.005,
+    "real": 0.004,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -78170,7 +78170,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.026,
+    "real": 0.028,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -78183,7 +78183,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.005,
+    "real": 0.003,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -78248,7 +78248,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.009,
+    "real": 0.008,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -78300,7 +78300,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.013,
+    "real": 0.012,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -78313,7 +78313,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.006,
+    "real": 0.004,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -78326,7 +78326,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.02,
+    "real": 0.004,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -78339,7 +78339,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.004,
+    "real": 0.003,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -78352,7 +78352,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.667,
+    "real": 0.581,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -78365,7 +78365,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.005,
+    "real": 0.004,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -78404,7 +78404,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.005,
+    "real": 0.004,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -78417,7 +78417,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.006,
+    "real": 0.005,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -78430,7 +78430,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.005,
+    "real": 0.004,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -78456,7 +78456,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.031,
+    "real": 0.025,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -78469,7 +78469,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.005,
+    "real": 0.004,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -78482,7 +78482,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.005,
+    "real": 0.004,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -78495,7 +78495,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.008,
+    "real": 0.006,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -78508,7 +78508,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.048,
+    "real": 0.041,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -78521,7 +78521,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.787,
+    "real": 0.727,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -78534,7 +78534,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.054,
+    "real": 0.039,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -78547,7 +78547,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.07,
+    "real": 0.06,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -78560,7 +78560,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.008,
+    "real": 0.004,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -78573,7 +78573,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.008,
+    "real": 0.003,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -78586,7 +78586,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.007,
+    "real": 0.003,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -78599,7 +78599,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.007,
+    "real": 0.003,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -78612,7 +78612,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.004,
+    "real": 0.003,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -78625,7 +78625,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.011,
+    "real": 0.004,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -78638,7 +78638,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.013,
+    "real": 0.004,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -78651,7 +78651,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.012,
+    "real": 0.011,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -78664,7 +78664,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.005,
+    "real": 0.004,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -78677,7 +78677,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.004,
+    "real": 0.003,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -78690,7 +78690,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.006,
+    "real": 0.004,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -78703,7 +78703,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.016,
+    "real": 0.015,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -78716,7 +78716,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.005,
+    "real": 0.004,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -78729,7 +78729,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.006,
+    "real": 0.005,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -78742,7 +78742,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.009,
+    "real": 0.004,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -78768,7 +78768,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.022,
+    "real": 0.015,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -78781,7 +78781,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.008,
+    "real": 0.004,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -78794,7 +78794,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.008,
+    "real": 0.004,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -78807,7 +78807,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.005,
+    "real": 0.004,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -78846,7 +78846,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.004,
+    "real": 0.003,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -78859,7 +78859,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.013,
+    "real": 0.01,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -78872,7 +78872,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.005,
+    "real": 0.004,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -78885,7 +78885,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.005,
+    "real": 0.004,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -78898,7 +78898,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.005,
+    "real": 0.003,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -78911,7 +78911,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.005,
+    "real": 0.004,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -78924,7 +78924,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.024,
+    "real": 0.022,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -78950,7 +78950,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.084,
+    "real": 0.076,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -78963,7 +78963,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.043,
+    "real": 0.042,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -78989,7 +78989,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.004,
+    "real": 0.003,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -79028,7 +79028,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.004,
+    "real": 0.003,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -79054,7 +79054,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.006,
+    "real": 0.004,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -79080,7 +79080,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.021,
+    "real": 0.027,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -79093,7 +79093,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.004,
+    "real": 0.008,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -79119,7 +79119,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.006,
+    "real": 0.005,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -79132,7 +79132,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.004,
+    "real": 0.003,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -79158,7 +79158,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.007,
+    "real": 0.006,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -79171,7 +79171,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.067,
+    "real": 0.021,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -79184,7 +79184,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.012,
+    "real": 0.01,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -79210,7 +79210,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.037,
+    "real": 0.039,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -79223,7 +79223,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.134,
+    "real": 0.147,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -79236,7 +79236,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.938,
+    "real": 2.379,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -79262,7 +79262,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.005,
+    "real": 0.003,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -79275,7 +79275,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.005,
+    "real": 0.003,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -79301,7 +79301,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.005,
+    "real": 0.003,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -79314,7 +79314,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.005,
+    "real": 0.004,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -79353,7 +79353,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.061,
+    "real": 0.053,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -79366,7 +79366,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.012,
+    "real": 0.011,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -79379,7 +79379,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.006,
+    "real": 0.005,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -79392,7 +79392,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.011,
+    "real": 0.01,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -79405,7 +79405,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.006,
+    "real": 0.005,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -79418,7 +79418,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.006,
+    "real": 0.005,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -79457,7 +79457,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.005,
+    "real": 0.003,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -79470,7 +79470,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.007,
+    "real": 0.006,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -79483,7 +79483,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.007,
+    "real": 0.006,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -79496,7 +79496,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.008,
+    "real": 0.007,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -79509,7 +79509,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.005,
+    "real": 0.004,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -79522,7 +79522,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.008,
+    "real": 0.004,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -79535,7 +79535,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.018,
+    "real": 0.004,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -79561,7 +79561,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.051,
+    "real": 0.049,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -79574,7 +79574,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.722,
+    "real": 0.731,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -79587,7 +79587,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.197,
+    "real": 0.193,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -79600,7 +79600,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.007,
+    "real": 0.005,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -79613,7 +79613,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.017,
+    "real": 0.014,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -79639,7 +79639,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.025,
+    "real": 0.024,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -79665,7 +79665,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.19,
+    "real": 0.183,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -79678,7 +79678,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.087,
+    "real": 0.085,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -79691,7 +79691,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.017,
+    "real": 0.013,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -79704,7 +79704,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.006,
+    "real": 0.005,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -79717,7 +79717,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.015,
+    "real": 0.016,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -79730,7 +79730,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.036,
+    "real": 0.035,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -79756,7 +79756,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.119,
+    "real": 0.118,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -79782,7 +79782,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.005,
+    "real": 0.004,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -79834,7 +79834,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.005,
+    "real": 0.004,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -79847,7 +79847,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.007,
+    "real": 0.006,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -79860,7 +79860,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.005,
+    "real": 0.004,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -79873,7 +79873,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.009,
+    "real": 0.008,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -79886,7 +79886,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.009,
+    "real": 0.005,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -79899,7 +79899,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.012,
+    "real": 0.003,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -79938,7 +79938,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.005,
+    "real": 0.004,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -79951,7 +79951,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.004,
+    "real": 0.003,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -79964,7 +79964,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.014,
+    "real": 0.013,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -79977,7 +79977,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.011,
+    "real": 0.007,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -79990,7 +79990,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.005,
+    "real": 0.004,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -80003,7 +80003,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.022,
+    "real": 0.02,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -80016,7 +80016,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.027,
+    "real": 0.026,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -80029,7 +80029,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.009,
+    "real": 0.008,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -80042,7 +80042,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 1.333,
+    "real": 1.322,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -80055,7 +80055,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.005,
+    "real": 0.004,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -80081,7 +80081,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.005,
+    "real": 0.004,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -80094,7 +80094,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.006,
+    "real": 0.005,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -80107,7 +80107,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.006,
+    "real": 0.005,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -80120,7 +80120,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.004,
+    "real": 0.003,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -80133,7 +80133,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.005,
+    "real": 0.003,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -80146,7 +80146,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.005,
+    "real": 0.004,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -80159,7 +80159,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 1.217,
+    "real": 1.199,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -80185,7 +80185,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.004,
+    "real": 0.003,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -80211,7 +80211,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.027,
+    "real": 0.024,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -80224,7 +80224,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.026,
+    "real": 0.077,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -80237,7 +80237,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.368,
+    "real": 0.37,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -80250,7 +80250,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.005,
+    "real": 0.004,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -80276,7 +80276,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.005,
+    "real": 0.004,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -80289,7 +80289,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 1.976,
+    "real": 4.01,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -80302,7 +80302,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.019,
+    "real": 0.016,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -80315,7 +80315,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 3.321,
+    "real": 3.455,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -80328,7 +80328,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.19,
+    "real": 0.181,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -80341,7 +80341,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.364,
+    "real": 0.362,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -80354,7 +80354,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.87,
+    "real": 0.882,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -80367,7 +80367,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.112,
+    "real": 0.108,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -80380,7 +80380,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.045,
+    "real": 0.042,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -80393,7 +80393,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.016,
+    "real": 0.017,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -80406,7 +80406,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.051,
+    "real": 0.083,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -80432,7 +80432,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 2.107,
+    "real": 2.075,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -80471,7 +80471,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.02,
+    "real": 0.018,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -80484,7 +80484,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.005,
+    "real": 0.004,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -80497,7 +80497,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.005,
+    "real": 0.003,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -80510,7 +80510,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.155,
+    "real": 0.148,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -80536,7 +80536,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.014,
+    "real": 0.011,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -80549,7 +80549,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.005,
+    "real": 0.004,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -80588,7 +80588,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.006,
+    "real": 0.004,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -80601,7 +80601,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.023,
+    "real": 0.021,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -80614,7 +80614,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 4.852,
+    "real": 5.449,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -80627,7 +80627,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 2.27,
+    "real": 2.144,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -80653,7 +80653,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.095,
+    "real": 0.105,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -80666,7 +80666,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.088,
+    "real": 0.091,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -80692,7 +80692,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.005,
+    "real": 0.004,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -80705,7 +80705,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.011,
+    "real": 0.01,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -80718,7 +80718,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.015,
+    "real": 0.014,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -80731,7 +80731,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.006,
+    "real": 0.005,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -80744,7 +80744,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.027,
+    "real": 0.018,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -80770,7 +80770,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.807,
+    "real": 0.809,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -80783,7 +80783,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.434,
+    "real": 0.424,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -80796,7 +80796,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.599,
+    "real": 0.628,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -80809,7 +80809,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.049,
+    "real": 0.331,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -80822,7 +80822,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.017,
+    "real": 0.015,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -80835,7 +80835,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.009,
+    "real": 0.006,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -80848,7 +80848,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.013,
+    "real": 0.012,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -80861,7 +80861,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.804,
+    "real": 0.724,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -80887,7 +80887,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.047,
+    "real": 0.046,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -80900,7 +80900,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.12,
+    "real": 0.128,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -80913,7 +80913,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.015,
+    "real": 0.012,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -80926,7 +80926,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.076,
+    "real": 0.072,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -80939,7 +80939,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.007,
+    "real": 0.006,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -80952,7 +80952,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.063,
+    "real": 0.186,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -80965,7 +80965,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.257,
+    "real": 0.25,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -81004,7 +81004,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.331,
+    "real": 0.287,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -81017,7 +81017,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.025,
+    "real": 0.031,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -81030,7 +81030,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.143,
+    "real": 0.146,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -81043,7 +81043,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.036,
+    "real": 0.037,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -81056,7 +81056,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.927,
+    "real": 0.955,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -81069,7 +81069,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 2.861,
+    "real": 4.253,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -81082,7 +81082,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 2.979,
+    "real": 4.384,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -81095,7 +81095,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 2.651,
+    "real": 2.538,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -81121,7 +81121,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.03,
+    "real": 0.031,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -81134,7 +81134,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.013,
+    "real": 0.014,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -81147,7 +81147,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.005,
+    "real": 0.004,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -81160,7 +81160,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.75,
+    "real": 0.765,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -81173,7 +81173,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.006,
+    "real": 0.005,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -81186,7 +81186,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.006,
+    "real": 0.004,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -81199,7 +81199,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 1.439,
+    "real": 1.447,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -81212,7 +81212,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.097,
+    "real": 0.09,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -81238,7 +81238,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.292,
+    "real": 0.272,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -81251,7 +81251,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.011,
+    "real": 0.01,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -81264,7 +81264,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 10.197,
+    "real": 9.852,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -81277,7 +81277,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.007,
+    "real": 0.006,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -81290,7 +81290,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.006,
+    "real": 0.005,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -81316,7 +81316,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.101,
+    "real": 0.128,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -81329,7 +81329,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.005,
+    "real": 0.004,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -81355,7 +81355,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 2.749,
+    "real": 2.83,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -81368,7 +81368,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 1.988,
+    "real": 1.43,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -81394,7 +81394,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 1.675,
+    "real": 1.756,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -81407,7 +81407,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.005,
+    "real": 0.004,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -81433,7 +81433,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.006,
+    "real": 0.005,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -81459,7 +81459,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.049,
+    "real": 0.048,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -81472,7 +81472,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.008,
+    "real": 0.007,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -81498,7 +81498,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.197,
+    "real": 0.196,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -81511,7 +81511,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.157,
+    "real": 0.152,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -81524,7 +81524,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.005,
+    "real": 0.004,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -81537,7 +81537,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 4.768,
+    "real": 4.662,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -81550,7 +81550,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.408,
+    "real": 0.387,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -81563,7 +81563,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.06,
+    "real": 0.057,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -81589,7 +81589,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.342,
+    "real": 0.338,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -81602,7 +81602,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.062,
+    "real": 0.059,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -81615,7 +81615,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.005,
+    "real": 0.004,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -81628,7 +81628,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.955,
+    "real": 0.938,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -81641,7 +81641,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.055,
+    "real": 0.06,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -81654,7 +81654,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.269,
+    "real": 0.282,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -81667,7 +81667,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.136,
+    "real": 0.132,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -81680,7 +81680,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.243,
+    "real": 0.268,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -81706,7 +81706,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 1.136,
+    "real": 1.05,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -81719,7 +81719,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.005,
+    "real": 0.004,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -81732,7 +81732,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.005,
+    "real": 0.006,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -81745,7 +81745,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.222,
+    "real": 0.213,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -81758,7 +81758,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.011,
+    "real": 0.012,
     "stderr": "",
     "asan": {
      "estado": "aguanta",
@@ -85519,28 +85519,28 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.007,
+    "real": 0.006,
     "stderr": ""
    },
    "arbol_hondo": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.022,
+    "real": 0.018,
     "stderr": ""
    },
    "prev_bucle": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.006,
+    "real": 0.005,
     "stderr": ""
    },
    "xrefstm_bucle": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.007,
+    "real": 0.005,
     "stderr": ""
    },
    "indice_desborde": {
@@ -85554,28 +85554,28 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.006,
+    "real": 0.005,
     "stderr": ""
    },
    "objeto_circular": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.006,
+    "real": 0.005,
     "stderr": ""
    },
    "ancho_gigante": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.006,
+    "real": 0.005,
     "stderr": ""
    },
    "bomba_flate": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.213,
+    "real": 0.212,
     "stderr": ""
    },
    "flate_roto": {
@@ -85589,35 +85589,35 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.01,
+    "real": 0.009,
     "stderr": ""
    },
    "clip_hondo": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.03,
+    "real": 0.027,
     "stderr": ""
    },
    "contenidos_pegados": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.006,
+    "real": 0.005,
     "stderr": ""
    },
    "nombre_largo": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.006,
+    "real": 0.005,
     "stderr": ""
    },
    "xobject_recursivo": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.006,
+    "real": 0.005,
     "stderr": ""
    },
    "indice_signo": {
@@ -85631,7 +85631,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.011,
+    "real": 0.01,
     "stderr": ""
    },
    "funcion_enorme": {
@@ -85645,7 +85645,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.008,
+    "real": 0.005,
     "stderr": ""
    },
    "jpeg_sin_huffman": {
@@ -85666,7 +85666,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.018,
+    "real": 0.017,
     "stderr": ""
    },
    "longitud_propia": {
@@ -85680,21 +85680,21 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.01,
+    "real": 0.005,
     "stderr": ""
    },
    "type3_anidado": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.01,
+    "real": 0.005,
     "stderr": ""
    },
    "contenidos_miles": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.449,
+    "real": 0.406,
     "stderr": ""
    },
    "nombre_hex": {
@@ -85708,21 +85708,21 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.047,
+    "real": 0.05,
     "stderr": ""
    },
    "fuente_directa": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.165,
+    "real": 0.16,
     "stderr": ""
    },
    "punto_guion": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.007,
+    "real": 0.006,
     "stderr": ""
    },
    "smask_recursiva": {
@@ -85743,14 +85743,14 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.211,
+    "real": 0.21,
     "stderr": ""
    },
    "ps4_negada": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.108,
+    "real": 0.103,
     "stderr": ""
    },
    "fase_guion": {
@@ -85771,35 +85771,35 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.011,
+    "real": 0.01,
     "stderr": ""
    },
    "contenido_inflado": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.382,
+    "real": 0.332,
     "stderr": ""
    },
    "puntos_grosor": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.159,
+    "real": 0.202,
     "stderr": ""
    },
    "diccionario_ancho": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.19,
+    "real": 0.165,
     "stderr": ""
    },
    "fuentes_alias": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.162,
+    "real": 0.16,
     "stderr": ""
    },
    "jbig2_ciclo": {
@@ -85827,21 +85827,21 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.006,
+    "real": 0.005,
     "stderr": ""
    },
    "jpx_caja_corta": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.006,
+    "real": 0.005,
     "stderr": ""
    },
    "glifo_uni": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.007,
+    "real": 0.006,
     "stderr": ""
    },
    "indexed_ciclo": {
@@ -85855,49 +85855,49 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.018,
+    "real": 0.015,
     "stderr": ""
    },
    "ccitt_tramos_cero": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.009,
+    "real": 0.007,
     "stderr": ""
    },
    "cff_indice_desordenado": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.007,
+    "real": 0.006,
     "stderr": ""
    },
    "malla_fila_enorme": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.007,
+    "real": 0.005,
     "stderr": ""
    },
    "ps4_cuadrados": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.055,
+    "real": 0.054,
     "stderr": ""
    },
    "jpx_componentes": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.006,
+    "real": 0.016,
     "stderr": ""
    },
    "funciones_lista": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.008,
+    "real": 0.007,
     "stderr": ""
    },
    "espacio_propio": {
@@ -85925,7 +85925,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.006,
+    "real": 0.005,
     "stderr": ""
    },
    "guion_nulo": {
@@ -85939,14 +85939,14 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.01,
+    "real": 0.006,
     "stderr": ""
    },
    "xref_salto": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.016,
+    "real": 0.005,
     "stderr": ""
    },
    "arbol_ciclo_ancho": {
@@ -85960,28 +85960,28 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.006,
+    "real": 0.005,
     "stderr": ""
    },
    "trailer_miles": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.015,
+    "real": 0.012,
     "stderr": ""
    },
    "ancho_negativo": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.007,
+    "real": 0.006,
     "stderr": ""
    },
    "indexed_hival": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.006,
+    "real": 0.005,
     "stderr": ""
    },
    "form_doble": {
@@ -86016,21 +86016,21 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.384,
+    "real": 0.385,
     "stderr": ""
    },
    "recursos_cadena": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.344,
+    "real": 0.35,
     "stderr": ""
    },
    "bbox_referencias": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.011,
+    "real": 0.01,
     "stderr": ""
    },
    "dominio_ancho": {
@@ -86072,35 +86072,35 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.005,
+    "real": 0.01,
     "stderr": ""
    },
    "lista_honda": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.01,
+    "real": 0.008,
     "stderr": ""
    },
    "xref_ancho_cero": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.006,
+    "real": 0.005,
     "stderr": ""
    },
    "objstm_n_enorme": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.005,
+    "real": 0.009,
     "stderr": ""
    },
    "predictor_columnas": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.006,
+    "real": 0.005,
     "stderr": ""
    },
    "final_blancos": {
@@ -86135,42 +86135,42 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.556,
+    "real": 0.285,
     "stderr": ""
    },
    "icc_alterno": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.016,
+    "real": 0.015,
     "stderr": ""
    },
    "curva_enorme": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.006,
+    "real": 0.005,
     "stderr": ""
    },
    "sc_vacio": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.056,
+    "real": 0.052,
     "stderr": ""
    },
    "tj_diminuto": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.053,
+    "real": 0.051,
     "stderr": ""
    },
    "flujo_repetido": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.173,
+    "real": 0.179,
     "stderr": ""
    },
    "jpx_tesela_vacia": {
@@ -86184,21 +86184,21 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.006,
+    "real": 0.005,
     "stderr": ""
    },
    "jpx_bloques": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.01,
+    "real": 0.014,
     "stderr": ""
    },
    "jpx_submuestreo": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.006,
+    "real": 0.005,
     "stderr": ""
    },
    "jbig2_region_enorme": {
@@ -86212,28 +86212,28 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.006,
+    "real": 0.005,
     "stderr": ""
    },
    "tounicode_largo": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.006,
+    "real": 0.005,
     "stderr": ""
    },
    "ps4_copia_doble": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.424,
+    "real": 0.426,
     "stderr": ""
    },
    "sin_endstream": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.021,
+    "real": 0.019,
     "stderr": ""
    },
    "costura_pesada": {
@@ -86247,7 +86247,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.008,
+    "real": 0.007,
     "stderr": ""
    },
    "mosaico_piezas": {
@@ -86261,7 +86261,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.064,
+    "real": 0.006,
     "stderr": ""
    },
    "funciones_abanico": {
@@ -86275,7 +86275,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.006,
+    "real": 0.005,
     "stderr": ""
    },
    "jpx_teselas": {
@@ -86296,7 +86296,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.009,
+    "real": 0.011,
     "stderr": ""
    },
    "imagen_cruzada": {
@@ -86310,14 +86310,14 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.007,
+    "real": 0.006,
     "stderr": ""
    },
    "indice_menos_cinco": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.006,
+    "real": 0.005,
     "stderr": ""
    },
    "mosaico_inmenso": {
@@ -86331,28 +86331,28 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.022,
+    "real": 0.021,
     "stderr": ""
    },
    "cifrado_abanico": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.163,
+    "real": 0.159,
     "stderr": ""
    },
    "sin_endobj": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.019,
+    "real": 0.018,
     "stderr": ""
    },
    "form_rejilla": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.931,
+    "real": 0.929,
     "stderr": ""
    },
    "guiones_gruesos": {
@@ -86366,49 +86366,49 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.018,
+    "real": 0.016,
     "stderr": ""
    },
    "bbox_repetida": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.022,
+    "real": 0.021,
     "stderr": ""
    },
    "funciones_listas": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.006,
+    "real": 0.005,
     "stderr": ""
    },
    "color_largo": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.013,
+    "real": 0.012,
     "stderr": ""
    },
    "guiones_mosaico": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.008,
+    "real": 0.007,
     "stderr": ""
    },
    "marcas_abiertas": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.293,
+    "real": 0.269,
     "stderr": ""
    },
    "jpx_niveles": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.023,
+    "real": 0.022,
     "stderr": ""
    },
    "bbox_nombre": {
@@ -86422,14 +86422,14 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.006,
+    "real": 0.005,
     "stderr": ""
    },
    "icc_repetido": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.035,
+    "real": 0.034,
     "stderr": ""
    },
    "runlength_cuatro": {
@@ -86450,49 +86450,49 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.146,
+    "real": 0.144,
     "stderr": ""
    },
    "ccitt_filas": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.006,
+    "real": 0.005,
     "stderr": ""
    },
    "jbig2_exporta_nada": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.007,
+    "real": 0.005,
     "stderr": ""
    },
    "jbig2_region_lejos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.006,
+    "real": 0.005,
     "stderr": ""
    },
    "type1_subrs": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.007,
+    "real": 0.006,
     "stderr": ""
    },
    "tt_prep_bucle": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.011,
+    "real": 0.008,
     "stderr": ""
    },
    "un_bloque": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.018,
+    "real": 0.015,
     "stderr": ""
    },
    "tinta_dominio": {
@@ -86506,14 +86506,14 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.006,
+    "real": 0.005,
     "stderr": ""
    },
    "tt_compuesto_bucle": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.018,
+    "real": 0.039,
     "stderr": ""
    },
    "forms_cruzados": {
@@ -86527,21 +86527,21 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.006,
+    "real": 0.005,
     "stderr": ""
    },
    "jpeg_muestreo": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.006,
+    "real": 0.005,
     "stderr": ""
    },
    "a85_zetas": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.079,
+    "real": 0.078,
     "stderr": ""
    },
    "predictor_desborda": {
@@ -86549,27 +86549,27 @@ window.ARENA_ESTABILIDAD = {
     "senal": null,
     "sanitizer": false,
     "real": 0.005,
-    "stderr": "note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    "stderr": ""
    },
    "objeto_da_la_vuelta": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.005,
+    "real": 0.006,
     "stderr": ""
    },
    "jbig2_mmr_quieto": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.01,
+    "real": 0.009,
     "stderr": ""
    },
    "ocmd_cadena": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.012,
+    "real": 0.01,
     "stderr": ""
    },
    "jbig2_citado": {
@@ -86590,35 +86590,35 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.559,
+    "real": 0.558,
     "stderr": ""
    },
    "cff_experta": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.007,
+    "real": 0.008,
     "stderr": ""
    },
    "trazos_tenues": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 7.155,
+    "real": 7.338,
     "stderr": ""
    },
    "patrones_formularios": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.008,
+    "real": 0.009,
     "stderr": ""
    },
    "t1_othersubr": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.005,
+    "real": 0.006,
     "stderr": ""
    },
    "tt_tabla_lejos": {
@@ -86653,7 +86653,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.006,
+    "real": 0.005,
     "stderr": ""
    },
    "jpeg_espectro": {
@@ -86667,21 +86667,21 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.445,
+    "real": 0.442,
     "stderr": ""
    },
    "icc_lejos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.007,
+    "real": 0.005,
     "stderr": ""
    },
    "icc_alternativa": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.006,
+    "real": 0.005,
     "stderr": ""
    },
    "w2_tope": {
@@ -86695,21 +86695,21 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.022,
+    "real": 0.021,
     "stderr": ""
    },
    "smask_ramas": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.041,
+    "real": 0.042,
     "stderr": ""
    },
    "smask_miles": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 1.789,
+    "real": 1.752,
     "stderr": ""
    },
    "smask_fuera": {
@@ -86730,14 +86730,14 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.006,
+    "real": 0.005,
     "stderr": ""
    },
    "recursos_repetidos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.081,
+    "real": 0.095,
     "stderr": ""
    },
    "forms_diez_nombres": {
@@ -86751,105 +86751,105 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 2.113,
+    "real": 2.257,
     "stderr": ""
    },
    "ida_y_vuelta": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.192,
+    "real": 0.191,
     "stderr": ""
    },
    "triangulos_largos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.22,
+    "real": 0.222,
     "stderr": ""
    },
    "recorte_miles": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.024,
+    "real": 0.025,
     "stderr": ""
    },
    "recorte_bajo_cero": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.087,
+    "real": 0.09,
     "stderr": ""
    },
    "capas_mosaico": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.062,
+    "real": 0.059,
     "stderr": ""
    },
    "bi_repetido": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.031,
+    "real": 0.032,
     "stderr": ""
    },
    "bi_admiraciones": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 5.478,
+    "real": 5.209,
     "stderr": ""
    },
    "rayas_finas": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.479,
+    "real": 0.46,
     "stderr": ""
    },
    "runlength_gigante": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.006,
+    "real": 0.005,
     "stderr": ""
    },
    "ccitt_ampliado": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.006,
+    "real": 0.005,
     "stderr": ""
    },
    "gs_lista_larga": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 2.065,
+    "real": 3.675,
     "stderr": ""
    },
    "ps4_larga": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.278,
+    "real": 0.288,
     "stderr": ""
    },
    "ps4_llaves": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.006,
+    "real": 0.005,
     "stderr": ""
    },
    "ps4_if_suelto": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.006,
+    "real": 0.005,
     "stderr": ""
    },
    "funciones_cosidas": {
@@ -86870,21 +86870,21 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.012,
+    "real": 0.01,
     "stderr": ""
    },
    "jbig2_refinado_vacio": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.006,
+    "real": 0.005,
     "stderr": ""
    },
    "jbig2_delgado": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.006,
+    "real": 0.005,
     "stderr": ""
    },
    "ve_ramas": {
@@ -86912,35 +86912,35 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 1.483,
+    "real": 1.578,
     "stderr": ""
    },
    "recortes_curvos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.06,
+    "real": 0.058,
     "stderr": ""
    },
    "patrones_sin_color": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.009,
+    "real": 0.006,
     "stderr": ""
    },
    "guiones_minimos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.134,
+    "real": 0.15,
     "stderr": ""
    },
    "objeto_sin_cerrar": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.008,
+    "real": 0.007,
     "stderr": ""
    },
    "predictor_vacio": {
@@ -86954,21 +86954,21 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.006,
+    "real": 0.005,
     "stderr": ""
    },
    "recursos_heredados": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.04,
+    "real": 0.041,
     "stderr": ""
    },
    "xref_al_mismo": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.025,
+    "real": 0.021,
     "stderr": ""
    },
    "mosaico_sin_paso": {
@@ -86989,84 +86989,84 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.022,
+    "real": 0.025,
     "stderr": ""
    },
    "patrones_triangulo": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.307,
+    "real": 0.352,
     "stderr": ""
    },
    "patrones_trazo": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.334,
+    "real": 0.261,
     "stderr": ""
    },
    "patrones_plantilla": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.185,
+    "real": 0.191,
     "stderr": ""
    },
    "patrones_dobles": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 1.533,
+    "real": 1.76,
     "stderr": ""
    },
    "celda_grupos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.012,
+    "real": 0.011,
     "stderr": ""
    },
    "mascara_texturas": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.014,
+    "real": 0.013,
     "stderr": ""
    },
    "grupos_diminutos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.069,
+    "real": 0.066,
     "stderr": ""
    },
    "grupo_trazos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 6.82,
+    "real": 6.534,
     "stderr": ""
    },
    "mosaico_solapado": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.034,
+    "real": 0.059,
     "stderr": ""
    },
    "grupo_trescientas": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.668,
+    "real": 0.689,
     "stderr": ""
    },
    "grupo_multiplicado": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 1.284,
+    "real": 1.325,
     "stderr": ""
    },
    "grupo_colocado": {
@@ -87080,7 +87080,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.082,
+    "real": 0.046,
     "stderr": ""
    },
    "copias_distintas": {
@@ -87094,105 +87094,105 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.139,
+    "real": 0.129,
     "stderr": ""
    },
    "lineas_en_grupo": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.549,
+    "real": 0.537,
     "stderr": ""
    },
    "copias_colores": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.033,
+    "real": 0.036,
     "stderr": ""
    },
    "recortes_mascara": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.02,
+    "real": 0.04,
     "stderr": ""
    },
    "forms_diez_veces": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.107,
+    "real": 1.331,
     "stderr": ""
    },
    "forms_curva": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 4.543,
+    "real": 35.268,
     "stderr": ""
    },
    "forms_fusion": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.665,
+    "real": 5.051,
     "stderr": ""
    },
    "forms_cuartos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.101,
+    "real": 1.364,
     "stderr": ""
    },
    "do_millon": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 3.788,
+    "real": 6.645,
     "stderr": ""
    },
    "form_blancos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 4.252,
+    "real": 4.292,
     "stderr": ""
    },
    "form_blancos_flate": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 5.304,
+    "real": 5.046,
     "stderr": ""
    },
    "ocmd_miles": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 6.756,
+    "real": 6.558,
     "stderr": ""
    },
    "ocmd_not": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.006,
+    "real": 0.005,
     "stderr": ""
    },
    "fuentes_miles": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.159,
+    "real": 0.247,
     "stderr": ""
    },
    "forms_todos_con_todos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.135,
+    "real": 0.148,
     "stderr": ""
    },
    "devicen_cuarenta": {
@@ -87206,7 +87206,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 6.161,
+    "real": 6.366,
     "stderr": ""
    },
    "funciones_cien": {
@@ -87227,28 +87227,28 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.802,
+    "real": 0.757,
     "stderr": ""
    },
    "trazos_doblados": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.055,
+    "real": 0.047,
     "stderr": ""
    },
    "trazos_anchos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 8.291,
+    "real": 9.143,
     "stderr": ""
    },
    "trazo_lejano": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.604,
+    "real": 0.538,
     "stderr": ""
    },
    "guiones_cruzados": {
@@ -87262,21 +87262,21 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 4.464,
+    "real": 4.467,
     "stderr": ""
    },
    "tinta_repetida": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.017,
+    "real": 0.016,
     "stderr": ""
    },
    "tinta_guiones": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.018,
+    "real": 0.017,
     "stderr": ""
    },
    "en_linea_ei": {
@@ -87290,7 +87290,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.088,
+    "real": 0.097,
     "stderr": ""
    },
    "endstream_repetido": {
@@ -87311,35 +87311,35 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.771,
+    "real": 0.775,
     "stderr": ""
    },
    "objstm_cien": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 3.348,
+    "real": 3.089,
     "stderr": ""
    },
    "cff_fdselect": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.006,
+    "real": 0.005,
     "stderr": ""
    },
    "cid_glifos_vacios": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 1.17,
+    "real": 1.088,
     "stderr": ""
    },
    "type1_exponente": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.007,
+    "real": 0.006,
     "stderr": ""
    },
    "type1_largo": {
@@ -87353,49 +87353,49 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.008,
+    "real": 0.007,
     "stderr": ""
    },
    "fuentes_infladas": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.248,
+    "real": 0.225,
     "stderr": ""
    },
    "differences_enorme": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.282,
+    "real": 0.327,
     "stderr": ""
    },
    "jpeg_rellenos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.011,
+    "real": 0.01,
     "stderr": ""
    },
    "jpeg_cortado": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.022,
+    "real": 0.008,
     "stderr": ""
    },
    "jbig2_dobles": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.049,
+    "real": 0.048,
     "stderr": ""
    },
    "jpx_tramos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.015,
+    "real": 0.013,
     "stderr": ""
    },
    "ocmd_ramas": {
@@ -87409,21 +87409,21 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 8.147,
+    "real": 7.622,
     "stderr": ""
    },
    "letras_en_su_sitio": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 3.836,
+    "real": 8.859,
     "stderr": ""
    },
    "flate_dos_veces": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.41,
+    "real": 0.399,
     "stderr": ""
    },
    "ccitt_ancho": {
@@ -87437,7 +87437,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.008,
+    "real": 0.009,
     "stderr": ""
    },
    "ondulado": {
@@ -87458,42 +87458,42 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.254,
+    "real": 0.25,
     "stderr": ""
    },
    "forms_desde_forms": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.122,
+    "real": 0.4,
     "stderr": ""
    },
    "letras_translucidas": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 4.2,
+    "real": 4.375,
     "stderr": ""
    },
    "mallas_translucidas": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.545,
+    "real": 0.551,
     "stderr": ""
    },
    "rellenos_hue": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.664,
+    "real": 0.726,
     "stderr": ""
    },
    "tintas_treinta_y_dos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.037,
+    "real": 0.007,
     "stderr": ""
    },
    "jpeg_mienten": {
@@ -87507,28 +87507,28 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.008,
+    "real": 0.007,
     "stderr": ""
    },
    "emojis_enormes": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.009,
+    "real": 0.007,
     "stderr": ""
    },
    "recortes_sin_soltar": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.338,
+    "real": 0.319,
     "stderr": ""
    },
    "colores_a_la_vez": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.017,
+    "real": 0.018,
     "stderr": ""
    }
   },
@@ -107144,7 +107144,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.034,
+    "real": 0.037,
     "stderr": ""
    },
    "prev_bucle": {
@@ -107214,7 +107214,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.085,
+    "real": 0.09,
     "stderr": ""
    },
    "contenidos_pegados": {
@@ -107249,7 +107249,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.022,
+    "real": 0.021,
     "stderr": ""
    },
    "funcion_enorme": {
@@ -107263,7 +107263,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.045,
+    "real": 0.046,
     "stderr": ""
    },
    "jpeg_sin_huffman": {
@@ -107284,14 +107284,14 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.017,
+    "real": 0.012,
     "stderr": ""
    },
    "longitud_propia": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.014,
+    "real": 0.004,
     "stderr": ""
    },
    "xref_negativa": {
@@ -107312,35 +107312,35 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.244,
+    "real": 0.249,
     "stderr": ""
    },
    "nombre_hex": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.005,
+    "real": 0.006,
     "stderr": ""
    },
    "motas_colores": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.062,
+    "real": 0.058,
     "stderr": ""
    },
    "fuente_directa": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.126,
+    "real": 0.127,
     "stderr": ""
    },
    "punto_guion": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.014,
+    "real": 0.013,
     "stderr": ""
    },
    "smask_recursiva": {
@@ -107361,7 +107361,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.021,
+    "real": 0.022,
     "stderr": ""
    },
    "ps4_negada": {
@@ -107396,28 +107396,28 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.072,
+    "real": 0.077,
     "stderr": ""
    },
    "puntos_grosor": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.084,
+    "real": 0.09,
     "stderr": ""
    },
    "diccionario_ancho": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.057,
+    "real": 0.061,
     "stderr": ""
    },
    "fuentes_alias": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.144,
+    "real": 0.146,
     "stderr": ""
    },
    "jbig2_ciclo": {
@@ -107445,7 +107445,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.007,
+    "real": 0.006,
     "stderr": ""
    },
    "jpx_caja_corta": {
@@ -107459,7 +107459,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.004,
+    "real": 0.003,
     "stderr": ""
    },
    "indexed_ciclo": {
@@ -107480,14 +107480,14 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.005,
+    "real": 0.009,
     "stderr": ""
    },
    "cff_indice_desordenado": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.004,
+    "real": 0.007,
     "stderr": ""
    },
    "malla_fila_enorme": {
@@ -107501,7 +107501,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.017,
+    "real": 0.018,
     "stderr": ""
    },
    "jpx_componentes": {
@@ -107515,7 +107515,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.006,
+    "real": 0.005,
     "stderr": ""
    },
    "espacio_propio": {
@@ -107536,7 +107536,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.026,
+    "real": 0.023,
     "stderr": ""
    },
    "predictor_colores": {
@@ -107550,14 +107550,14 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.014,
+    "real": 0.01,
     "stderr": ""
    },
    "guion_absurdo": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.006,
+    "real": 0.004,
     "stderr": ""
    },
    "xref_salto": {
@@ -107620,7 +107620,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.044,
+    "real": 0.045,
     "stderr": ""
    },
    "glifo_compuesto": {
@@ -107634,14 +107634,14 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.084,
+    "real": 0.07,
     "stderr": ""
    },
    "recursos_cadena": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.069,
+    "real": 0.071,
     "stderr": ""
    },
    "bbox_referencias": {
@@ -107669,14 +107669,14 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.004,
+    "real": 0.003,
     "stderr": ""
    },
    "cosida_propia": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.005,
+    "real": 0.003,
     "stderr": ""
    },
    "exponente_enorme": {
@@ -107746,14 +107746,14 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.006,
+    "real": 0.007,
     "stderr": ""
    },
    "knockout_anidado": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.058,
+    "real": 0.06,
     "stderr": ""
    },
    "icc_alterno": {
@@ -107767,14 +107767,14 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.005,
+    "real": 0.004,
     "stderr": ""
    },
    "sc_vacio": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.099,
+    "real": 0.103,
     "stderr": ""
    },
    "tj_diminuto": {
@@ -107788,7 +107788,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.01,
+    "real": 0.009,
     "stderr": ""
    },
    "jpx_tesela_vacia": {
@@ -107809,28 +107809,28 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.005,
+    "real": 0.004,
     "stderr": ""
    },
    "jpx_submuestreo": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.062,
+    "real": 0.066,
     "stderr": ""
    },
    "jbig2_region_enorme": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.051,
+    "real": 0.045,
     "stderr": ""
    },
    "jbig2_simbolos_miles": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.007,
+    "real": 0.006,
     "stderr": ""
    },
    "tounicode_largo": {
@@ -107844,21 +107844,21 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.003,
+    "real": 0.004,
     "stderr": ""
    },
    "sin_endstream": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.034,
+    "real": 0.031,
     "stderr": ""
    },
    "costura_pesada": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.009,
+    "real": 0.012,
     "stderr": ""
    },
    "mosaico_capas": {
@@ -107872,7 +107872,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.018,
+    "real": 0.019,
     "stderr": ""
    },
    "mosaico_estirado": {
@@ -107886,7 +107886,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.025,
+    "real": 0.007,
     "stderr": ""
    },
    "jpx_lado_enorme": {
@@ -107907,7 +107907,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.074,
+    "real": 0.08,
     "stderr": ""
    },
    "tounicode_rango": {
@@ -107928,28 +107928,28 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.012,
+    "real": 0.011,
     "stderr": ""
    },
    "indice_menos_cinco": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.004,
+    "real": 0.007,
     "stderr": ""
    },
    "mosaico_inmenso": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.005,
+    "real": 0.006,
     "stderr": ""
    },
    "tinta_falla": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.005,
+    "real": 0.006,
     "stderr": ""
    },
    "cifrado_abanico": {
@@ -107963,7 +107963,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.028,
+    "real": 0.03,
     "stderr": ""
    },
    "form_rejilla": {
@@ -107984,21 +107984,21 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.007,
+    "real": 0.008,
     "stderr": ""
    },
    "bbox_repetida": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.025,
+    "real": 0.028,
     "stderr": ""
    },
    "funciones_listas": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.004,
+    "real": 0.005,
     "stderr": ""
    },
    "color_largo": {
@@ -108019,21 +108019,21 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.244,
+    "real": 0.225,
     "stderr": ""
    },
    "jpx_niveles": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.015,
+    "real": 0.016,
     "stderr": ""
    },
    "bbox_nombre": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.023,
+    "real": 0.025,
     "stderr": ""
    },
    "funciones_rangos": {
@@ -108047,7 +108047,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.028,
+    "real": 0.029,
     "stderr": ""
    },
    "runlength_cuatro": {
@@ -108075,7 +108075,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.013,
+    "real": 0.005,
     "stderr": ""
    },
    "jbig2_exporta_nada": {
@@ -108159,14 +108159,14 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.134,
+    "real": 0.136,
     "stderr": ""
    },
    "predictor_desborda": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.006,
+    "real": 0.005,
     "stderr": ""
    },
    "objeto_da_la_vuelta": {
@@ -108187,28 +108187,28 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.004,
+    "real": 0.005,
     "stderr": ""
    },
    "jbig2_citado": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.006,
+    "real": 0.007,
     "stderr": ""
    },
    "jpeg_de_mas": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.005,
+    "real": 0.006,
     "stderr": ""
    },
    "blancos_dobles": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.036,
+    "real": 0.037,
     "stderr": ""
    },
    "cff_experta": {
@@ -108222,21 +108222,21 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 8.166,
+    "real": 0.033,
     "stderr": ""
    },
    "patrones_formularios": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.006,
+    "real": 0.007,
     "stderr": ""
    },
    "t1_othersubr": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.003,
+    "real": 0.004,
     "stderr": ""
    },
    "tt_tabla_lejos": {
@@ -108278,7 +108278,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.004,
+    "real": 0.005,
     "stderr": ""
    },
    "jpeg_progresivos": {
@@ -108306,28 +108306,28 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.009,
+    "real": 0.006,
     "stderr": ""
    },
    "codigos_rangos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.055,
+    "real": 0.056,
     "stderr": ""
    },
    "smask_ramas": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 2.989,
+    "real": 0.009,
     "stderr": ""
    },
    "smask_miles": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.048,
+    "real": 0.03,
     "stderr": ""
    },
    "smask_fuera": {
@@ -108355,7 +108355,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.031,
+    "real": 0.032,
     "stderr": ""
    },
    "forms_diez_nombres": {
@@ -108369,21 +108369,21 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.471,
+    "real": 0.525,
     "stderr": ""
    },
    "ida_y_vuelta": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.776,
+    "real": 0.411,
     "stderr": ""
    },
    "triangulos_largos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.421,
+    "real": 0.377,
     "stderr": ""
    },
    "recorte_miles": {
@@ -108397,14 +108397,14 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.076,
+    "real": 0.079,
     "stderr": ""
    },
    "capas_mosaico": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 1.602,
+    "real": 0.009,
     "stderr": ""
    },
    "bi_repetido": {
@@ -108418,7 +108418,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 2.924,
+    "real": 0.062,
     "stderr": ""
    },
    "rayas_finas": {
@@ -108432,7 +108432,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.233,
+    "real": 0.245,
     "stderr": ""
    },
    "ccitt_ampliado": {
@@ -108446,21 +108446,21 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.007,
+    "real": 0.006,
     "stderr": ""
    },
    "ps4_larga": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.012,
+    "real": 0.006,
     "stderr": ""
    },
    "ps4_llaves": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.012,
+    "real": 0.004,
     "stderr": ""
    },
    "ps4_if_suelto": {
@@ -108474,7 +108474,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.515,
+    "real": 0.178,
     "stderr": ""
    },
    "devicen_veinte": {
@@ -108516,21 +108516,21 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.224,
+    "real": 0.227,
     "stderr": ""
    },
    "xref_cadena": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.04,
+    "real": 0.038,
     "stderr": ""
    },
    "recortes_texto": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.02,
+    "real": 0.021,
     "stderr": ""
    },
    "recortes_curvos": {
@@ -108551,21 +108551,21 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.085,
+    "real": 0.013,
     "stderr": ""
    },
    "objeto_sin_cerrar": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.009,
+    "real": 0.01,
     "stderr": ""
    },
    "predictor_vacio": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.005,
+    "real": 0.004,
     "stderr": ""
    },
    "contenidos_ramas": {
@@ -108586,7 +108586,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.005,
+    "real": 0.004,
     "stderr": ""
    },
    "mosaico_sin_paso": {
@@ -108607,35 +108607,35 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.014,
+    "real": 0.008,
     "stderr": ""
    },
    "patrones_triangulo": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.016,
+    "real": 0.018,
     "stderr": ""
    },
    "patrones_trazo": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.011,
+    "real": 0.01,
     "stderr": ""
    },
    "patrones_plantilla": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.013,
+    "real": 0.015,
     "stderr": ""
    },
    "patrones_dobles": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.328,
+    "real": 0.094,
     "stderr": ""
    },
    "celda_grupos": {
@@ -108656,49 +108656,49 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.016,
+    "real": 0.015,
     "stderr": ""
    },
    "grupo_trazos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.105,
+    "real": 0.113,
     "stderr": ""
    },
    "mosaico_solapado": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.019,
+    "real": 0.013,
     "stderr": ""
    },
    "grupo_trescientas": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.113,
+    "real": 0.015,
     "stderr": ""
    },
    "grupo_multiplicado": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.186,
+    "real": 0.187,
     "stderr": ""
    },
    "grupo_colocado": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.006,
+    "real": 0.005,
     "stderr": ""
    },
    "grupos_multiplicados": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.025,
+    "real": 0.024,
     "stderr": ""
    },
    "copias_distintas": {
@@ -108712,7 +108712,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.014,
+    "real": 0.01,
     "stderr": ""
    },
    "lineas_en_grupo": {
@@ -108726,49 +108726,49 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.071,
+    "real": 0.068,
     "stderr": ""
    },
    "recortes_mascara": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.014,
+    "real": 0.007,
     "stderr": ""
    },
    "forms_diez_veces": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.011,
+    "real": 0.01,
     "stderr": ""
    },
    "forms_curva": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.179,
+    "real": 0.012,
     "stderr": ""
    },
    "forms_fusion": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.018,
+    "real": 0.016,
     "stderr": ""
    },
    "forms_cuartos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.01,
+    "real": 0.011,
     "stderr": ""
    },
    "do_millon": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.161,
+    "real": 0.18,
     "stderr": ""
    },
    "form_blancos": {
@@ -108782,14 +108782,14 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.034,
+    "real": 0.03,
     "stderr": ""
    },
    "ocmd_miles": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.006,
+    "real": 0.005,
     "stderr": ""
    },
    "ocmd_not": {
@@ -108803,70 +108803,70 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.02,
+    "real": 0.019,
     "stderr": ""
    },
    "forms_todos_con_todos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.007,
+    "real": 0.005,
     "stderr": ""
    },
    "devicen_cuarenta": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.006,
+    "real": 0.004,
     "stderr": ""
    },
    "devicen_muestras": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 8.62,
+    "real": 0.408,
     "stderr": ""
    },
    "funciones_cien": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.071,
+    "real": 0.014,
     "stderr": ""
    },
    "rango_al_reves": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.005,
+    "real": 0.004,
     "stderr": ""
    },
    "mallas_miles": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.037,
+    "real": 0.038,
     "stderr": ""
    },
    "trazos_doblados": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.019,
+    "real": 0.021,
     "stderr": ""
    },
    "trazos_anchos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 1.474,
+    "real": 0.016,
     "stderr": ""
    },
    "trazo_lejano": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.566,
+    "real": 0.576,
     "stderr": ""
    },
    "guiones_cruzados": {
@@ -108880,21 +108880,21 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 5.661,
+    "real": 6.014,
     "stderr": ""
    },
    "tinta_repetida": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.467,
+    "real": 0.473,
     "stderr": ""
    },
    "tinta_guiones": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.157,
+    "real": 0.114,
     "stderr": ""
    },
    "en_linea_ei": {
@@ -108908,7 +108908,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.039,
+    "real": 0.04,
     "stderr": ""
    },
    "endstream_repetido": {
@@ -108922,21 +108922,21 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.018,
+    "real": 0.019,
     "stderr": ""
    },
    "objstm_doce": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 1.253,
+    "real": 1.267,
     "stderr": ""
    },
    "objstm_cien": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.095,
+    "real": 0.094,
     "stderr": ""
    },
    "cff_fdselect": {
@@ -108950,7 +108950,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 2.805,
+    "real": 2.806,
     "stderr": ""
    },
    "type1_exponente": {
@@ -108978,21 +108978,21 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 1.04,
+    "real": 0.231,
     "stderr": ""
    },
    "differences_enorme": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.037,
+    "real": 0.04,
     "stderr": ""
    },
    "jpeg_rellenos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.01,
+    "real": 0.009,
     "stderr": ""
    },
    "jpeg_cortado": {
@@ -109027,7 +109027,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 1.116,
+    "real": 0.021,
     "stderr": ""
    },
    "letras_en_su_sitio": {
@@ -109041,7 +109041,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.047,
+    "real": 0.048,
     "stderr": ""
    },
    "ccitt_ancho": {
@@ -109062,49 +109062,49 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 2.35,
+    "real": 2.368,
     "stderr": ""
    },
    "ps4_hondo": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.011,
+    "real": 0.005,
     "stderr": ""
    },
    "recorte_repetido": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.609,
+    "real": 0.622,
     "stderr": ""
    },
    "forms_desde_forms": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.114,
+    "real": 0.104,
     "stderr": ""
    },
    "letras_translucidas": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.071,
+    "real": 0.067,
     "stderr": ""
    },
    "mallas_translucidas": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.129,
+    "real": 0.135,
     "stderr": ""
    },
    "rellenos_hue": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 1.049,
+    "real": 1.143,
     "stderr": ""
    },
    "tintas_treinta_y_dos": {
@@ -109118,14 +109118,14 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.195,
+    "real": 0.212,
     "stderr": ""
    },
    "type3_capas": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.005,
+    "real": 0.004,
     "stderr": ""
    },
    "emojis_enormes": {
@@ -109146,7 +109146,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.016,
+    "real": 0.017,
     "stderr": ""
    }
   },
@@ -120973,7 +120973,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.006,
+    "real": 0.005,
     "stderr": ""
    },
    "arbol_hondo": {
@@ -120987,7 +120987,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.004,
+    "real": 0.003,
     "stderr": ""
    },
    "xrefstm_bucle": {
@@ -121001,7 +121001,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.004,
+    "real": 0.003,
     "stderr": ""
    },
    "longitud_enorme": {
@@ -121015,7 +121015,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.004,
+    "real": 0.003,
     "stderr": ""
    },
    "ancho_gigante": {
@@ -121029,7 +121029,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.612,
+    "real": 0.518,
     "stderr": ""
    },
    "flate_roto": {
@@ -121050,7 +121050,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.101,
+    "real": 0.097,
     "stderr": ""
    },
    "contenidos_pegados": {
@@ -121085,7 +121085,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.016,
+    "real": 0.015,
     "stderr": "page 1: resource limit exceeded: CMap token count exceeded budget"
    },
    "funcion_enorme": {
@@ -121099,21 +121099,21 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.003,
+    "real": 0.002,
     "stderr": ""
    },
    "jpeg_sin_huffman": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.004,
+    "real": 0.003,
     "stderr": "page 1: Do: codec error: missing JPEG Huffman table"
    },
    "jpx_componente_vacio": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.004,
+    "real": 0.003,
     "stderr": "page 1: Do: codec error: empty JPX component"
    },
    "guion_q": {
@@ -121148,7 +121148,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.63,
+    "real": 0.606,
     "stderr": ""
    },
    "nombre_hex": {
@@ -121162,14 +121162,14 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.166,
+    "real": 0.123,
     "stderr": ""
    },
    "fuente_directa": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.127,
+    "real": 0.121,
     "stderr": ""
    },
    "punto_guion": {
@@ -121183,7 +121183,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.005,
+    "real": 0.004,
     "stderr": ""
    },
    "union_enorme": {
@@ -121197,14 +121197,14 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.004,
+    "real": 0.003,
     "stderr": "page 1: sh: function error: Type 4 PS: stack underflow"
    },
    "ps4_negada": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.055,
+    "real": 0.06,
     "stderr": ""
    },
    "fase_guion": {
@@ -121232,63 +121232,63 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.076,
+    "real": 0.066,
     "stderr": ""
    },
    "puntos_grosor": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.244,
+    "real": 0.255,
     "stderr": ""
    },
    "diccionario_ancho": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.05,
+    "real": 0.046,
     "stderr": ""
    },
    "fuentes_alias": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.123,
+    "real": 0.119,
     "stderr": ""
    },
    "jbig2_ciclo": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.004,
+    "real": 0.003,
     "stderr": "page 1: Do: parse error: nested streams in decode parameters"
    },
    "seac_ciclo": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.004,
+    "real": 0.003,
     "stderr": "page 1: Tj: font error: cyclic CFF seac glyph reference"
    },
    "cff_sin_operandos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.004,
+    "real": 0.003,
     "stderr": "page 1: Tj: font error: CFF Type 2 operand stack underflow"
    },
    "mascara_negativa": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.004,
+    "real": 0.003,
     "stderr": "page 1: Do: render error: image: invalid /Width"
    },
    "jpx_caja_corta": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.004,
+    "real": 0.003,
     "stderr": "page 1: Do: codec error: invalid JP2 box length"
    },
    "glifo_uni": {
@@ -121302,7 +121302,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.004,
+    "real": 0.003,
     "stderr": "page 1: Do: color error: colour space: nested too deep or defined by itself"
    },
    "cadena_repetida": {
@@ -121316,7 +121316,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.004,
+    "real": 0.003,
     "stderr": "page 1: Do: codec error: non-advancing fax run"
    },
    "cff_indice_desordenado": {
@@ -121330,7 +121330,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.004,
+    "real": 0.003,
     "stderr": "page 1: sh: render error: shading without a valid /VerticesPerRow"
    },
    "ps4_cuadrados": {
@@ -121344,21 +121344,21 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.004,
+    "real": 0.003,
     "stderr": "page 1: Do: codec error: invalid JPX component count"
    },
    "funciones_lista": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.004,
+    "real": 0.003,
     "stderr": "page 1: sh: render error: shading without a valid /Function"
    },
    "espacio_propio": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.004,
+    "real": 0.003,
     "stderr": "page 1: Do: color error: colour space: array without a family name"
    },
    "objstm_propio": {
@@ -121372,14 +121372,14 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.027,
+    "real": 0.024,
     "stderr": ""
    },
    "predictor_colores": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.012,
+    "real": 0.004,
     "stderr": ""
    },
    "guion_nulo": {
@@ -121393,7 +121393,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.004,
+    "real": 0.003,
     "stderr": ""
    },
    "xref_salto": {
@@ -121414,7 +121414,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.003,
+    "real": 0.004,
     "stderr": ""
    },
    "trailer_miles": {
@@ -121442,7 +121442,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.004,
+    "real": 0.003,
     "stderr": "page 1: Do: render error: object 5 0 R contains itself"
    },
    "guiones_form": {
@@ -121463,14 +121463,14 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.004,
+    "real": 0.003,
     "stderr": "page 1: Tj: font error: cyclic TrueType composite glyph reference at GID 1"
    },
    "inflado_doble": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.074,
+    "real": 0.077,
     "stderr": ""
    },
    "recursos_cadena": {
@@ -121505,14 +121505,14 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.004,
+    "real": 0.003,
     "stderr": "page 1: Tj: render error: object 6 0 R contains itself"
    },
    "cosida_propia": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.004,
+    "real": 0.003,
     "stderr": "page 1: sh: function error: function 5 0 R contains itself"
    },
    "exponente_enorme": {
@@ -121589,7 +121589,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.293,
+    "real": 0.288,
     "stderr": ""
    },
    "icc_alterno": {
@@ -121610,35 +121610,35 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.03,
+    "real": 0.031,
     "stderr": "page 1: sc: render error: wrong number of colour components"
    },
    "tj_diminuto": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.389,
+    "real": 0.384,
     "stderr": ""
    },
    "flujo_repetido": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 1.426,
+    "real": 1.435,
     "stderr": ""
    },
    "jpx_tesela_vacia": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.004,
+    "real": 0.003,
     "stderr": "page 1: Do: codec error: invalid JPX image or tile grid"
    },
    "jpx_siz_doble": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.004,
+    "real": 0.003,
     "stderr": "page 1: Do: codec error: duplicate JPX SIZ"
    },
    "jpx_bloques": {
@@ -121652,7 +121652,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.004,
+    "real": 0.003,
     "stderr": "page 1: Do: codec error: invalid JPX component count"
    },
    "jbig2_region_enorme": {
@@ -121673,7 +121673,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.004,
+    "real": 0.003,
     "stderr": ""
    },
    "ps4_copia_doble": {
@@ -121687,14 +121687,14 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.034,
+    "real": 0.03,
     "stderr": ""
    },
    "costura_pesada": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.014,
+    "real": 0.013,
     "stderr": ""
    },
    "mosaico_capas": {
@@ -121708,14 +121708,14 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 4.03,
+    "real": 4.023,
     "stderr": ""
    },
    "mosaico_estirado": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.108,
+    "real": 0.107,
     "stderr": ""
    },
    "funciones_abanico": {
@@ -121736,7 +121736,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.004,
+    "real": 0.003,
     "stderr": "page 1: Do: codec error: too many JPX tiles"
    },
    "jpeg_progresivo_enorme": {
@@ -121771,7 +121771,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.007,
+    "real": 0.003,
     "stderr": ""
    },
    "mosaico_inmenso": {
@@ -121799,21 +121799,21 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.025,
+    "real": 0.024,
     "stderr": ""
    },
    "form_rejilla": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.461,
+    "real": 0.445,
     "stderr": ""
    },
    "guiones_gruesos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.29,
+    "real": 0.287,
     "stderr": ""
    },
    "resaltado_lista": {
@@ -121827,7 +121827,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.059,
+    "real": 0.063,
     "stderr": ""
    },
    "funciones_listas": {
@@ -121841,7 +121841,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.015,
+    "real": 0.014,
     "stderr": ""
    },
    "guiones_mosaico": {
@@ -121855,7 +121855,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.122,
+    "real": 0.123,
     "stderr": ""
    },
    "jpx_niveles": {
@@ -121876,7 +121876,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.004,
+    "real": 0.003,
     "stderr": "page 1: sh: render error: shading without a valid /Function"
    },
    "icc_repetido": {
@@ -121904,7 +121904,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.042,
+    "real": 0.041,
     "stderr": ""
    },
    "ccitt_filas": {
@@ -121925,14 +121925,14 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.004,
+    "real": 0.003,
     "stderr": "page 1: Do: codec error: missing JBIG2 arithmetic terminator"
    },
    "type1_subrs": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.003,
+    "real": 0.002,
     "stderr": ""
    },
    "tt_prep_bucle": {
@@ -121946,7 +121946,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.345,
+    "real": 0.337,
     "stderr": ""
    },
    "tinta_dominio": {
@@ -121960,7 +121960,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.004,
+    "real": 0.003,
     "stderr": ""
    },
    "tt_compuesto_bucle": {
@@ -121981,7 +121981,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.004,
+    "real": 0.011,
     "stderr": "page 1: Do: codec error: invalid JPEG Huffman code"
    },
    "jpeg_muestreo": {
@@ -121995,21 +121995,21 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.51,
+    "real": 0.503,
     "stderr": ""
    },
    "predictor_desborda": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.003,
+    "real": 0.002,
     "stderr": ""
    },
    "objeto_da_la_vuelta": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.003,
+    "real": 0.002,
     "stderr": ""
    },
    "jbig2_mmr_quieto": {
@@ -122037,14 +122037,14 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.198,
+    "real": 0.186,
     "stderr": ""
    },
    "blancos_dobles": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.305,
+    "real": 0.299,
     "stderr": ""
    },
    "cff_experta": {
@@ -122058,7 +122058,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.261,
+    "real": 0.286,
     "stderr": ""
    },
    "patrones_formularios": {
@@ -122072,14 +122072,14 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.004,
+    "real": 0.003,
     "stderr": "page 1: Tj: font error: Type 1 charstring operand stack underflow"
    },
    "tt_tabla_lejos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.008,
+    "real": 0.009,
     "stderr": "page 1: embedded font not used: font error: TrueType font missing `head` table"
    },
    "cmap12_vuelta": {
@@ -122107,21 +122107,21 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.003,
+    "real": 0.004,
     "stderr": "page 1: Do: codec error: bad JPEG scan component"
    },
    "jpeg_espectro": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.004,
+    "real": 0.003,
     "stderr": "page 1: Do: codec error: invalid JPEG Huffman code"
    },
    "jpeg_progresivos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.442,
+    "real": 0.415,
     "stderr": "page 1: Do: codec error: invalid JPEG Huffman code"
    },
    "icc_lejos": {
@@ -122135,7 +122135,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.004,
+    "real": 0.003,
     "stderr": ""
    },
    "w2_tope": {
@@ -122149,7 +122149,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.028,
+    "real": 0.027,
     "stderr": "page 1: resource limit exceeded: CMap codespacerange entries exceeded budget"
    },
    "smask_ramas": {
@@ -122163,7 +122163,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.01,
+    "real": 0.009,
     "stderr": ""
    },
    "smask_fuera": {
@@ -122191,77 +122191,77 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.101,
+    "real": 0.105,
     "stderr": ""
    },
    "forms_diez_nombres": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.01,
+    "real": 0.009,
     "stderr": ""
    },
    "grupo_dos_veces": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.812,
+    "real": 0.839,
     "stderr": ""
    },
    "ida_y_vuelta": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 1.06,
+    "real": 1.13,
     "stderr": ""
    },
    "triangulos_largos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 2.773,
+    "real": 2.762,
     "stderr": ""
    },
    "recorte_miles": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.018,
+    "real": 0.016,
     "stderr": ""
    },
    "recorte_bajo_cero": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.065,
+    "real": 0.067,
     "stderr": ""
    },
    "capas_mosaico": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.917,
+    "real": 0.906,
     "stderr": ""
    },
    "bi_repetido": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.019,
+    "real": 0.025,
     "stderr": "page 1: BI: render error: inline image without EI"
    },
    "bi_admiraciones": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 3.179,
+    "real": 2.969,
     "stderr": ""
    },
    "rayas_finas": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.046,
+    "real": 0.047,
     "stderr": ""
    },
    "runlength_gigante": {
@@ -122282,7 +122282,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.063,
+    "real": 0.058,
     "stderr": ""
    },
    "ps4_larga": {
@@ -122310,7 +122310,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.856,
+    "real": 0.846,
     "stderr": ""
    },
    "devicen_veinte": {
@@ -122331,7 +122331,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.004,
+    "real": 0.003,
     "stderr": "page 1: Do: codec error: empty JBIG2 text dictionary"
    },
    "jbig2_delgado": {
@@ -122345,35 +122345,35 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.004,
+    "real": 0.003,
     "stderr": ""
    },
    "lista_opciones": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.005,
+    "real": 0.004,
     "stderr": ""
    },
    "xref_cadena": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.079,
+    "real": 0.083,
     "stderr": ""
    },
    "recortes_texto": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.092,
+    "real": 0.107,
     "stderr": ""
    },
    "recortes_curvos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.105,
+    "real": 0.097,
     "stderr": ""
    },
    "patrones_sin_color": {
@@ -122387,7 +122387,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.095,
+    "real": 0.102,
     "stderr": ""
    },
    "objeto_sin_cerrar": {
@@ -122415,28 +122415,28 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.033,
+    "real": 0.035,
     "stderr": ""
    },
    "xref_al_mismo": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.005,
+    "real": 0.004,
     "stderr": ""
    },
    "mosaico_sin_paso": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.106,
+    "real": 0.1,
     "stderr": ""
    },
    "jpeg_app": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.137,
+    "real": 0.138,
     "stderr": ""
    },
    "mascara_cambiada": {
@@ -122450,28 +122450,28 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.026,
+    "real": 0.041,
     "stderr": ""
    },
    "patrones_trazo": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.033,
+    "real": 0.023,
     "stderr": ""
    },
    "patrones_plantilla": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.028,
+    "real": 0.031,
     "stderr": ""
    },
    "patrones_dobles": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 9.296,
+    "real": 9.291,
     "stderr": ""
    },
    "celda_grupos": {
@@ -122485,7 +122485,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.006,
+    "real": 0.005,
     "stderr": ""
    },
    "grupos_diminutos": {
@@ -122499,28 +122499,28 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.138,
+    "real": 0.159,
     "stderr": ""
    },
    "mosaico_solapado": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 7.187,
+    "real": 7.115,
     "stderr": ""
    },
    "grupo_trescientas": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.134,
+    "real": 0.133,
     "stderr": ""
    },
    "grupo_multiplicado": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.2,
+    "real": 0.208,
     "stderr": ""
    },
    "grupo_colocado": {
@@ -122534,7 +122534,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.099,
+    "real": 0.085,
     "stderr": ""
    },
    "copias_distintas": {
@@ -122555,7 +122555,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.096,
+    "real": 0.094,
     "stderr": ""
    },
    "copias_colores": {
@@ -122576,56 +122576,56 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 4.434,
+    "real": 4.533,
     "stderr": ""
    },
    "forms_curva": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 14.765,
+    "real": 15.197,
     "stderr": ""
    },
    "forms_fusion": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 4.383,
+    "real": 4.399,
     "stderr": ""
    },
    "forms_cuartos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 6.473,
+    "real": 6.649,
     "stderr": ""
    },
    "do_millon": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 1.056,
+    "real": 1.116,
     "stderr": ""
    },
    "form_blancos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 1.5,
+    "real": 1.497,
     "stderr": ""
    },
    "form_blancos_flate": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 4.788,
+    "real": 4.576,
     "stderr": ""
    },
    "ocmd_miles": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 13.717,
+    "real": 13.298,
     "stderr": ""
    },
    "ocmd_not": {
@@ -122639,14 +122639,14 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.05,
+    "real": 0.051,
     "stderr": ""
    },
    "forms_todos_con_todos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 2.408,
+    "real": 31.838,
     "stderr": ""
    },
    "devicen_cuarenta": {
@@ -122660,7 +122660,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 10.653,
+    "real": 10.879,
     "stderr": ""
    },
    "funciones_cien": {
@@ -122674,49 +122674,49 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.004,
+    "real": 0.003,
     "stderr": "page 1: sh: function error: invalid Range interval (1, 0)"
    },
    "mallas_miles": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 1.065,
+    "real": 1.031,
     "stderr": ""
    },
    "trazos_doblados": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.031,
+    "real": 0.032,
     "stderr": ""
    },
    "trazos_anchos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 3.085,
+    "real": 3.461,
     "stderr": ""
    },
    "trazo_lejano": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 8.846,
+    "real": 6.718,
     "stderr": ""
    },
    "guiones_cruzados": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.003,
+    "real": 0.002,
     "stderr": ""
    },
    "recorte_millones": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.418,
+    "real": 0.439,
     "stderr": ""
    },
    "tinta_repetida": {
@@ -122737,14 +122737,14 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.022,
+    "real": 0.023,
     "stderr": ""
    },
    "blancos_entre": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.144,
+    "real": 0.165,
     "stderr": ""
    },
    "endstream_repetido": {
@@ -122758,21 +122758,21 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.013,
+    "real": 0.01,
     "stderr": "page 1: parse error: unterminated literal string"
    },
    "objstm_doce": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 1.588,
+    "real": 1.447,
     "stderr": ""
    },
    "objstm_cien": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 20.745,
+    "real": 19.742,
     "stderr": ""
    },
    "cff_fdselect": {
@@ -122786,21 +122786,21 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.004,
+    "real": 0.003,
     "stderr": ""
    },
    "type1_exponente": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.003,
+    "real": 0.004,
     "stderr": ""
    },
    "type1_largo": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.006,
+    "real": 0.007,
     "stderr": "page 1: embedded font not used: font error: truncated Type 1 binary block: declared 4294967290 bytes, only 645 available"
    },
    "tt_voltea": {
@@ -122814,14 +122814,14 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 5.092,
+    "real": 5.043,
     "stderr": "page 1: embedded font not used: resource limit exceeded: decoded stream size"
    },
    "differences_enorme": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.196,
+    "real": 0.2,
     "stderr": ""
    },
    "jpeg_rellenos": {
@@ -122842,14 +122842,14 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.008,
+    "real": 0.007,
     "stderr": ""
    },
    "jpx_tramos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.223,
+    "real": 0.222,
     "stderr": ""
    },
    "ocmd_ramas": {
@@ -122863,14 +122863,14 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.069,
+    "real": 0.046,
     "stderr": ""
    },
    "letras_en_su_sitio": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 1.696,
+    "real": 1.531,
     "stderr": ""
    },
    "flate_dos_veces": {
@@ -122884,7 +122884,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.002,
+    "real": 0.003,
     "stderr": ""
    },
    "jpeg_barridos": {
@@ -122898,7 +122898,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.047,
+    "real": 0.046,
     "stderr": ""
    },
    "ps4_hondo": {
@@ -122919,49 +122919,49 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.091,
+    "real": 0.111,
     "stderr": ""
    },
    "letras_translucidas": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.112,
+    "real": 3.625,
     "stderr": ""
    },
    "mallas_translucidas": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.359,
+    "real": 0.353,
     "stderr": ""
    },
    "rellenos_hue": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 1.129,
+    "real": 1.261,
     "stderr": ""
    },
    "tintas_treinta_y_dos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.012,
+    "real": 0.011,
     "stderr": ""
    },
    "jpeg_mienten": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.204,
+    "real": 0.205,
     "stderr": "page 1: Do: codec error: invalid JPEG Huffman code"
    },
    "type3_capas": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.005,
+    "real": 0.004,
     "stderr": ""
    },
    "emojis_enormes": {
@@ -122982,7 +122982,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.014,
+    "real": 0.015,
     "stderr": ""
    }
   },
@@ -128755,92 +128755,92 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.011,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 0.01,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "arbol_hondo": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.08,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 0.079,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "prev_bucle": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.007,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 0.008,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "xrefstm_bucle": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
     "real": 0.007,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "indice_desborde": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
     "real": 0.007,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "longitud_enorme": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
     "real": 0.007,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "objeto_circular": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.007,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 0.009,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "ancho_gigante": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.007,
+    "real": 0.009,
     "stderr": "pdfcer: page 1: note: image notes: image needs 18446744056529683466 bytes against an allowed 4294967296 (image/limit/memory-budget)"
    },
    "bomba_flate": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.317,
+    "real": 0.32,
     "stderr": "pdfcer: page 1: note: render notes: ContentTruncated(no complete operator within 256 MiB)"
    },
    "flate_roto": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.003,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 0.008,
+    "stderr": "pdfcer: page 1: note: render notes: ContentDamaged(nothing drawn: content stream decode failed: corrupt FlateDecode data: deflate decompression error)"
    },
    "ps4_pila": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.014,
-    "stderr": "pdfcer: page 1: note: shading notes: type 1 shading /Function failed at one or more samples; those cells paint nothing"
+    "real": 0.016,
+    "stderr": "pdfcer: page 1: note: shading notes: type 1 shading /Function failed at one or more samples (type 4 operand stack overflowed the 100-entry limit (§7.10.5.1)); those cells paint nothing"
    },
    "clip_hondo": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.114,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 0.115,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "contenidos_pegados": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
     "real": 0.007,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "nombre_largo": {
     "estado": "aguanta",
@@ -128867,15 +128867,15 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.046,
+    "real": 0.052,
     "stderr": "pdfcer: page 1: note: render notes: Tj(no font)"
    },
    "funcion_enorme": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.017,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 0.02,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "ccitt_gigante": {
     "estado": "aguanta",
@@ -128889,7 +128889,7 @@ window.ARENA_ESTABILIDAD = {
     "senal": null,
     "sanitizer": false,
     "real": 0.013,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "jpx_componente_vacio": {
     "estado": "aguanta",
@@ -128902,56 +128902,56 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.024,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 0.023,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "longitud_propia": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.006,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 0.007,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "xref_negativa": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.006,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 0.007,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "type3_anidado": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.007,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 0.009,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "contenidos_miles": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.266,
-    "stderr": ""
+    "real": 0.78,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "nombre_hex": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.018,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 0.011,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "motas_colores": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 2.717,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 2.832,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "fuente_directa": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.242,
+    "real": 0.239,
     "stderr": "pdfcer: page 1: note: render notes: Tj(no font)"
    },
    "punto_guion": {
@@ -128965,8 +128965,8 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.021,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 0.02,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "union_enorme": {
     "estado": "aguanta",
@@ -128979,15 +128979,15 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.122,
-    "stderr": "pdfcer: page 1: note: shading notes: type 1 shading /Function failed at one or more samples; those cells paint nothing"
+    "real": 0.123,
+    "stderr": "pdfcer: page 1: note: shading notes: type 1 shading /Function failed at one or more samples (type 4 program left 4 value(s) on the stack; /Range requires 3); those cells paint nothing"
    },
    "ps4_negada": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 1.668,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 1.854,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "fase_guion": {
     "estado": "aguanta",
@@ -129000,147 +129000,147 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.007,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 0.009,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "longitud_cadena": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.08,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 0.082,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "contenido_inflado": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.297,
+    "real": 0.272,
     "stderr": "pdfcer: page 1: note: render notes: ContentTruncated(decoded content past 64x its encoded size)"
    },
    "puntos_grosor": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 3.034,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 3.127,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "diccionario_ancho": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.154,
+    "real": 0.156,
     "stderr": "pdfcer: page 1: note: render notes: Do(form without /Resources - inherited)"
    },
    "fuentes_alias": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.381,
+    "real": 0.392,
     "stderr": "pdfcer: page 1: note: render notes: Tj(no font)"
    },
    "jbig2_ciclo": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.007,
+    "real": 0.011,
     "stderr": "pdfcer: page 1: note: image notes: image data could not be decoded: filter \"JBIG2Decode\" is an image codec; decode it via image_codec::decode_image"
    },
    "seac_ciclo": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.007,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 0.025,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "cff_sin_operandos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.007,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 0.012,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "mascara_negativa": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.013,
+    "real": 0.018,
     "stderr": "pdfcer: page 1: note: image notes: /SMask or /Mask present but not applied (mask/malformed); base image drawn opaque"
    },
    "jpx_caja_corta": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.007,
+    "real": 0.012,
     "stderr": "pdfcer: page 1: note: image notes: image data could not be decoded: corrupt JPXDecode data: invalid JP2 box"
    },
    "glifo_uni": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.008,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 0.019,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "indexed_ciclo": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.007,
+    "real": 0.011,
     "stderr": "pdfcer: page 1: note: image notes: image colour space colour space nested too deeply is not supported"
    },
    "cadena_repetida": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.015,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 0.017,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "ccitt_tramos_cero": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.007,
+    "real": 0.009,
     "stderr": "pdfcer: page 1: note: image notes: image data could not be decoded: corrupt CCITTFaxDecode data: unexpected end of input"
    },
    "cff_indice_desordenado": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.007,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 0.01,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "malla_fila_enorme": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.007,
+    "real": 0.014,
     "stderr": "pdfcer: page 1: note: shading notes: type 5 mesh /VerticesPerRow is absent or below 2 (Table 83)"
    },
    "ps4_cuadrados": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.599,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 0.627,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "jpx_componentes": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.006,
+    "real": 0.011,
     "stderr": "pdfcer: page 1: note: image notes: image data could not be decoded: corrupt JPXDecode data: image has too many channels"
    },
    "funciones_lista": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.014,
+    "real": 0.02,
     "stderr": "pdfcer: page 1: note: shading notes: shading /Function produces 32 component(s) but its colour space takes 3"
    },
    "espacio_propio": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.007,
+    "real": 0.013,
     "stderr": "pdfcer: page 1: note: image notes: image colour space / is not supported"
    },
    "objstm_propio": {
@@ -129154,36 +129154,36 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.007,
+    "real": 0.01,
     "stderr": "pdfcer: page 1: note: shading notes: shading /Function did not load; /ShadingType 1 has no usable /Function, so it has no colour at any coordinate"
    },
    "predictor_colores": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.013,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 0.018,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "guion_nulo": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.007,
+    "real": 0.011,
     "stderr": "pdfcer: page 1: note: render notes: d (dash period under half a device pixel - stroked at its ink coverage)"
    },
    "guion_absurdo": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.007,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 0.01,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "xref_salto": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.006,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 0.01,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "arbol_ciclo_ancho": {
     "estado": "aguanta",
@@ -129196,63 +129196,63 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.006,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 0.018,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "trailer_miles": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.011,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 0.015,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "ancho_negativo": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.007,
+    "real": 0.01,
     "stderr": "pdfcer: page 1: note: render notes: Tj(no font)"
    },
    "indexed_hival": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.007,
+    "real": 0.012,
     "stderr": "pdfcer: page 1: note: colour notes: colour space /C did not resolve; colour operators in it are ignored"
    },
    "form_doble": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.007,
+    "real": 0.013,
     "stderr": "pdfcer: page 1: note: render notes: Do(form invokes itself - cycle)"
    },
    "guiones_form": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.006,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 0.025,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "patron_propio": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.018,
+    "real": 0.024,
     "stderr": "pdfcer: page 1: note: colour notes: Pattern colour space selected; scn /P: tiling pattern not painted: the pattern paints itself"
    },
    "glifo_compuesto": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.007,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 0.012,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "inflado_doble": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.238,
+    "real": 0.243,
     "stderr": "pdfcer: page 1: note: render notes: ContentTruncated(decoded content past 64x its encoded size)"
    },
    "recursos_cadena": {
@@ -129266,29 +129266,29 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.012,
+    "real": 0.011,
     "stderr": "pdfcer: page 1: note: render notes: Do(form without /BBox), Do(form without /Resources - inherited)"
    },
    "dominio_ancho": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.007,
+    "real": 0.006,
     "stderr": "pdfcer: page 1: note: shading notes: shading /Function did not load; /ShadingType 2 has no usable /Function, so it has no colour at any coordinate"
    },
    "smask_propia": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.02,
+    "real": 0.019,
     "stderr": "pdfcer: page 1: note: render notes: gs /SMask (mask group sets its own mask - cycle), gs /SMask: mask group could not be built; marks painted unmasked"
    },
    "type3_propia": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.249,
-    "stderr": "pdfcer: page 1: note: render notes: Type3(glyph procedure nested past MAX_XOBJECT_DEPTH), ContentTruncated(nested paints past MAX_NESTED_PAINTS)"
+    "real": 0.305,
+    "stderr": "pdfcer: page 1: note: render notes: Type3(glyph procedure nested past the thread's stack), ContentTruncated(nested paints past MAX_NESTED_PAINTS)"
    },
    "cosida_propia": {
     "estado": "aguanta",
@@ -129308,7 +129308,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.007,
+    "real": 0.006,
     "stderr": "pdfcer: page 1: note: shading notes: mesh /BitsPerCoordinate is not one of 1, 2, 4, 8, 12, 16, 24, 32"
    },
    "lista_honda": {
@@ -129322,8 +129322,8 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.007,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 0.006,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "objstm_n_enorme": {
     "estado": "aguanta",
@@ -129336,7 +129336,7 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.011,
+    "real": 0.01,
     "stderr": "pdfcer: page 1: note: image notes: 8x8 image decoded at 4x4 to fit the memory budget (image/limit/memory-budget), sample data shorter than Width x Height (padded with 0)"
    },
    "final_blancos": {
@@ -129344,13 +129344,13 @@ window.ARENA_ESTABILIDAD = {
     "senal": null,
     "sanitizer": false,
     "real": 0.007,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "ancho_menos_uno": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.007,
+    "real": 0.006,
     "stderr": "pdfcer: page 1: note: image notes: malformed image dictionary: /Width or /Height is not positive"
    },
    "type1_cortada": {
@@ -129364,49 +129364,49 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.036,
+    "real": 0.069,
     "stderr": "pdfcer: page 1: note: render notes: ContentApproximated(glyph charstring past MAX_GLYPH_CHARSTRING_BYTES, drawn as .notdef)"
    },
    "knockout_anidado": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 1.072,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 1.109,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "icc_alterno": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.039,
+    "real": 0.04,
     "stderr": "pdfcer: page 1: note: colour notes: ICCBased rendered through its /Alternate (8.6.5.5)"
    },
    "curva_enorme": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.007,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 0.006,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "sc_vacio": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.31,
+    "real": 0.333,
     "stderr": "pdfcer: page 1: note: colour notes: sc/scn given 0 operand(s) for a 1-component space; colour unchanged"
    },
    "tj_diminuto": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 2.162,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 2.089,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "flujo_repetido": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.314,
+    "real": 0.327,
     "stderr": "pdfcer: page 1: note: render notes: ContentTruncated(no complete operator within 256 MiB)"
    },
    "jpx_tesela_vacia": {
@@ -129427,8 +129427,8 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.901,
-    "stderr": "pdfcer: page 1: note: image notes: 64x64 image decoded at 41x32 to fit the memory budget (image/limit/memory-budget)"
+    "real": 0.869,
+    "stderr": "pdfcer: page 1: note: image notes: 64x64 image decoded at 40x32 to fit the memory budget (image/limit/memory-budget)"
    },
    "jpx_submuestreo": {
     "estado": "aguanta",
@@ -129441,14 +129441,14 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 7.165,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 7.034,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "jbig2_simbolos_miles": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.007,
+    "real": 0.006,
     "stderr": "pdfcer: page 1: note: image notes: image data could not be decoded: corrupt JBIG2Decode data: a symbol dictionary has too many symbols"
    },
    "tounicode_largo": {
@@ -129469,15 +129469,15 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.033,
+    "real": 0.031,
     "stderr": ""
    },
    "costura_pesada": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.28,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 0.273,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "mosaico_capas": {
     "estado": "aguanta",
@@ -129490,14 +129490,14 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.055,
+    "real": 0.053,
     "stderr": "pdfcer: page 1: note: colour notes: Pattern colour space selected"
    },
    "mosaico_estirado": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.029,
+    "real": 0.028,
     "stderr": "pdfcer: page 1: note: colour notes: Pattern colour space selected"
    },
    "funciones_abanico": {
@@ -129518,14 +129518,14 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.007,
+    "real": 0.006,
     "stderr": "pdfcer: page 1: note: image notes: image data could not be decoded: JPXDecode data declares 65025 tiles but is 1192 bytes; encoding that takes at least 910350 bytes"
    },
    "jpeg_progresivo_enorme": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.007,
+    "real": 0.006,
     "stderr": "pdfcer: page 1: note: image notes: the over-budget image's filter has no reduced-size decode, so it is not drawn, image needs 17182097613 bytes against an allowed 4294967296 (image/limit/memory-budget)"
    },
    "tounicode_rango": {
@@ -129539,28 +129539,28 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.016,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 0.017,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "glifos_cadena": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.214,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 0.21,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "indice_menos_cinco": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
     "real": 0.007,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "mosaico_inmenso": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.007,
+    "real": 0.006,
     "stderr": "pdfcer: page 1: note: colour notes: Pattern colour space selected; scn /P: tiling pattern not painted: 16000000000000000000 /BBox copies per step exceed the ceiling"
    },
    "tinta_falla": {
@@ -129574,42 +129574,42 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.004,
+    "real": 0.003,
     "stderr": ""
    },
    "sin_endobj": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.019,
+    "real": 0.018,
     "stderr": ""
    },
    "form_rejilla": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 2.568,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 2.548,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "guiones_gruesos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.17,
+    "real": 0.161,
     "stderr": "pdfcer: page 1: note: render notes: d (dash period under half a device pixel - stroked at its ink coverage)"
    },
    "resaltado_lista": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.012,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 0.011,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "bbox_repetida": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 2.645,
+    "real": 2.77,
     "stderr": "pdfcer: page 1: note: render notes: Do(form without /BBox)"
    },
    "funciones_listas": {
@@ -129617,62 +129617,62 @@ window.ARENA_ESTABILIDAD = {
     "senal": null,
     "sanitizer": false,
     "real": 0.007,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "color_largo": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.022,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 0.018,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "guiones_mosaico": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.008,
+    "real": 0.007,
     "stderr": "pdfcer: page 1: note: colour notes: Pattern colour space selected"
    },
    "marcas_abiertas": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.426,
+    "real": 0.412,
     "stderr": "pdfcer: page 1: note: render notes: BMC"
    },
    "jpx_niveles": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.112,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 0.111,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "bbox_nombre": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 2.479,
+    "real": 2.451,
     "stderr": "pdfcer: page 1: note: render notes: Do(form without /BBox)"
    },
    "funciones_rangos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.015,
-    "stderr": "pdfcer: page 1: note: shading notes: type 1 shading /Function failed at one or more samples; those cells paint nothing"
+    "real": 0.014,
+    "stderr": "pdfcer: page 1: note: shading notes: type 1 shading /Function failed at one or more samples (type 4 program left 1 value(s) on the stack; /Range requires 4); those cells paint nothing"
    },
    "icc_repetido": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.071,
+    "real": 0.065,
     "stderr": "pdfcer: page 1: note: colour notes: ICCBased rendered through its /Alternate (8.6.5.5)"
    },
    "runlength_cuatro": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.029,
+    "real": 0.03,
     "stderr": ""
    },
    "objstm_predictor": {
@@ -129687,34 +129687,34 @@ window.ARENA_ESTABILIDAD = {
     "senal": null,
     "sanitizer": false,
     "real": 0.016,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "ccitt_filas": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.007,
+    "real": 0.006,
     "stderr": "pdfcer: page 1: note: image notes: the over-budget image's filter has no reduced-size decode, so it is not drawn, image needs 1178676481884195 bytes against an allowed 4294967296 (image/limit/memory-budget)"
    },
    "jbig2_exporta_nada": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.007,
+    "real": 0.006,
     "stderr": "pdfcer: page 1: note: image notes: image data could not be decoded: corrupt JBIG2Decode data: invalid symbol encountered"
    },
    "jbig2_region_lejos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.011,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 0.01,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "type1_subrs": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.007,
+    "real": 0.006,
     "stderr": "pdfcer: page 1: note: render notes: ContentApproximated(glyph charstring past MAX_GLYPH_CHARSTRING_BYTES, drawn as .notdef)"
    },
    "tt_prep_bucle": {
@@ -129722,49 +129722,49 @@ window.ARENA_ESTABILIDAD = {
     "senal": null,
     "sanitizer": false,
     "real": 0.008,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "un_bloque": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
     "real": 0.015,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "tinta_dominio": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.035,
+    "real": 0.032,
     "stderr": "pdfcer: page 1: note: colour notes: DeviceN tint transform missing or unusable; lightness preserved, hue is not the document's"
    },
    "recortes_disjuntos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.008,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 0.007,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "tt_compuesto_bucle": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.047,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 0.046,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "forms_cruzados": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.052,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 0.042,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "jpeg_dos_marcos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.011,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 0.01,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "jpeg_muestreo": {
     "estado": "aguanta",
@@ -129778,35 +129778,35 @@ window.ARENA_ESTABILIDAD = {
     "senal": null,
     "sanitizer": false,
     "real": 0.098,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "stderr": "pdfcer: page 1: note: render notes: ContentDamaged(nothing drawn: content stream decode failed: decoded output exceeds MAX_DECODED_LEN (268435456 bytes))"
    },
    "predictor_desborda": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.011,
+    "real": 0.01,
     "stderr": "pdfcer: page 1: note: image notes: 8x8 image decoded at 4x4 to fit the memory budget (image/limit/memory-budget), sample data shorter than Width x Height (padded with 0)"
    },
    "objeto_da_la_vuelta": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.003,
+    "real": 0.002,
     "stderr": ""
    },
    "jbig2_mmr_quieto": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.008,
+    "real": 0.006,
     "stderr": "pdfcer: page 1: note: image notes: image data could not be decoded: corrupt JBIG2Decode data: invalid MMR-encoded data"
    },
    "ocmd_cadena": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.086,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 0.078,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "jbig2_citado": {
     "estado": "aguanta",
@@ -129819,14 +129819,14 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.1,
+    "real": 0.101,
     "stderr": "pdfcer: page 1: note: image notes: image data could not be decoded: decoded output exceeds MAX_DECODED_LEN (268435456 bytes)"
    },
    "blancos_dobles": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.32,
+    "real": 0.316,
     "stderr": "pdfcer: page 1: note: render notes: ContentTruncated(decoded content past 64x its encoded size)"
    },
    "cff_experta": {
@@ -129840,14 +129840,14 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.027,
+    "real": 0.026,
     "stderr": "pdfcer: page 1: note: render notes: d (dash period under half a device pixel - stroked at its ink coverage)"
    },
    "patrones_formularios": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.017,
+    "real": 0.043,
     "stderr": "pdfcer: page 1: note: colour notes: Pattern colour space selected"
    },
    "t1_othersubr": {
@@ -129861,35 +129861,35 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.008,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 0.007,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "cmap12_vuelta": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.088,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 0.086,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "cmap_lejos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.087,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 0.086,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "jpeg_huffman_muchos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.008,
+    "real": 0.007,
     "stderr": "pdfcer: page 1: note: image notes: image data could not be decoded: corrupt DCTDecode data: Error decoding huffman values: Bad Huffman Table"
    },
    "jpeg_tabla_quince": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.007,
+    "real": 0.006,
     "stderr": "pdfcer: page 1: note: image notes: image data could not be decoded: corrupt DCTDecode data: \"No huffman table for DC component: 15\""
    },
    "jpeg_espectro": {
@@ -129897,20 +129897,20 @@ window.ARENA_ESTABILIDAD = {
     "senal": null,
     "sanitizer": false,
     "real": 0.011,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "jpeg_progresivos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 4.559,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 4.525,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "icc_lejos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.007,
+    "real": 0.006,
     "stderr": "pdfcer: page 1: note: colour notes: ICCBased rendered through its /Alternate (8.6.5.5)"
    },
    "icc_alternativa": {
@@ -129925,35 +129925,35 @@ window.ARENA_ESTABILIDAD = {
     "senal": null,
     "sanitizer": false,
     "real": 0.008,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "codigos_rangos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.036,
+    "real": 0.035,
     "stderr": "pdfcer: page 1: note: render notes: Tj(no font)"
    },
    "smask_ramas": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.184,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 0.181,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "smask_miles": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.021,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 0.02,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "smask_fuera": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
     "real": 0.008,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "mosaico_lejisimos": {
     "estado": "aguanta",
@@ -129966,70 +129966,70 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.009,
+    "real": 0.008,
     "stderr": "pdfcer: page 1: note: colour notes: Pattern colour space selected"
    },
    "recursos_repetidos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.399,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 0.415,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "forms_diez_nombres": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.026,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 0.021,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "grupo_dos_veces": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 11.921,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 12.522,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "ida_y_vuelta": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 1.52,
+    "real": 1.467,
     "stderr": "pdfcer: page 1: note: render notes: Do(form without /Resources - inherited)"
    },
    "triangulos_largos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.237,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 0.232,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "recorte_miles": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.432,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 0.441,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "recorte_bajo_cero": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.532,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 0.536,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "capas_mosaico": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.947,
+    "real": 0.847,
     "stderr": "pdfcer: page 1: note: colour notes: Pattern colour space selected"
    },
    "bi_repetido": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.034,
+    "real": 0.036,
     "stderr": "pdfcer: page 1: note: render notes: ContentDamaged(drawn up to the damage, the rest left out: unterminated inline image starting at byte 1)"
    },
    "bi_admiraciones": {
@@ -130044,35 +130044,35 @@ window.ARENA_ESTABILIDAD = {
     "senal": null,
     "sanitizer": false,
     "real": 0.076,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "runlength_gigante": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 7.267,
+    "real": 7.148,
     "stderr": "pdfcer: page 1: note: image notes: 65536x65536 image decoded at 810x810 to fit the memory budget (image/limit/memory-budget)"
    },
    "ccitt_ampliado": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.007,
+    "real": 0.006,
     "stderr": "pdfcer: page 1: note: image notes: the over-budget image's filter has no reduced-size decode, so it is not drawn, image needs 27212033840 bytes against an allowed 4294967296 (image/limit/memory-budget)"
    },
    "gs_lista_larga": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.009,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 0.008,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "ps4_larga": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
     "real": 0.185,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "ps4_llaves": {
     "estado": "aguanta",
@@ -130085,14 +130085,14 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.007,
+    "real": 0.006,
     "stderr": "pdfcer: page 1: note: shading notes: shading /Function did not load; /ShadingType 2 has no usable /Function, so it has no colour at any coordinate"
    },
    "funciones_cosidas": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.024,
+    "real": 0.023,
     "stderr": "pdfcer: page 1: note: shading notes: shading /Function did not load; /ShadingType 2 has no usable /Function, so it has no colour at any coordinate"
    },
    "devicen_veinte": {
@@ -130100,63 +130100,63 @@ window.ARENA_ESTABILIDAD = {
     "senal": null,
     "sanitizer": false,
     "real": 0.008,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "jpx_cajas": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.008,
+    "real": 0.007,
     "stderr": "pdfcer: page 1: note: image notes: image data could not be decoded: corrupt JPXDecode data: invalid JP2 file type"
    },
    "jbig2_refinado_vacio": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.007,
+    "real": 0.006,
     "stderr": "pdfcer: page 1: note: image notes: image data could not be decoded: corrupt JBIG2Decode data: not enough referred Huffman tables"
    },
    "jbig2_delgado": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.007,
+    "real": 0.006,
     "stderr": "pdfcer: page 1: note: image notes: the over-budget image's filter has no reduced-size decode, so it is not drawn, image needs 5100404835 bytes against an allowed 4294967296 (image/limit/memory-budget)"
    },
    "ve_ramas": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 3.51,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 3.383,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "lista_opciones": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.366,
+    "real": 0.36,
     "stderr": "pdfcer: page 1: note: render notes: BMC"
    },
    "xref_cadena": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.017,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 0.018,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "recortes_texto": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.03,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 0.032,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "recortes_curvos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 2.289,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 2.126,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "patrones_sin_color": {
     "estado": "aguanta",
@@ -130169,92 +130169,92 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.119,
+    "real": 0.13,
     "stderr": "pdfcer: page 1: note: render notes: d (dash period under half a device pixel - stroked at its ink coverage)"
    },
    "objeto_sin_cerrar": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.166,
+    "real": 0.163,
     "stderr": ""
    },
    "predictor_vacio": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.011,
+    "real": 0.01,
     "stderr": "pdfcer: page 1: note: image notes: 1x1 image decoded at 1x1 to fit the memory budget (image/limit/memory-budget), sample data shorter than Width x Height (padded with 0)"
    },
    "contenidos_ramas": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.004,
+    "real": 0.002,
     "stderr": ""
    },
    "recursos_heredados": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.03,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 0.033,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "xref_al_mismo": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.132,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 0.114,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "mosaico_sin_paso": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.007,
+    "real": 0.006,
     "stderr": "pdfcer: page 1: note: colour notes: Pattern colour space selected"
    },
    "jpeg_app": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.059,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 0.055,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "mascara_cambiada": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.514,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 0.506,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "patrones_triangulo": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.387,
-    "stderr": "pdfcer: page 1: note: colour notes: Pattern colour space selected; scn /P: tiling pattern not painted: tiling patterns nested past the ceiling"
+    "real": 0.455,
+    "stderr": "pdfcer: page 1: note: colour notes: Pattern colour space selected"
    },
    "patrones_trazo": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.414,
-    "stderr": "pdfcer: page 1: note: colour notes: Pattern colour space selected; scn /P: tiling pattern not painted: tiling patterns nested past the ceiling"
+    "real": 0.451,
+    "stderr": "pdfcer: page 1: note: colour notes: Pattern colour space selected"
    },
    "patrones_plantilla": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.43,
-    "stderr": "pdfcer: page 1: note: colour notes: Pattern colour space selected; scn /P: tiling pattern not painted: tiling patterns nested past the ceiling"
+    "real": 0.54,
+    "stderr": "pdfcer: page 1: note: colour notes: Pattern colour space selected"
    },
    "patrones_dobles": {
-    "estado": "aguanta",
+    "estado": "cuelgue",
     "senal": null,
     "sanitizer": false,
-    "real": 27.717,
-    "stderr": "pdfcer: page 1: note: colour notes: Pattern colour space selected; scn /P: tiling pattern not painted: tiling patterns nested past the ceiling"
+    "real": 45,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "celda_grupos": {
     "estado": "aguanta",
@@ -130267,169 +130267,169 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.366,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 0.125,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "grupos_diminutos": {
-    "estado": "cuelgue",
+    "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 45,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 2.682,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "grupo_trazos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 3.44,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 3.283,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "mosaico_solapado": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.27,
+    "real": 0.243,
     "stderr": "pdfcer: page 1: note: colour notes: Pattern colour space selected"
    },
    "grupo_trescientas": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 4.498,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 4.44,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "grupo_multiplicado": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 5.331,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 5.418,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "grupo_colocado": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 1.092,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 0.074,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "grupos_multiplicados": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 3.363,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 2.893,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "copias_distintas": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
     "real": 0.017,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "copias_giradas": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.206,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 0.189,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "lineas_en_grupo": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 1.536,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 1.526,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "copias_colores": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 9.702,
+    "real": 9.391,
     "stderr": "pdfcer: page 1: note: render notes: ContentApproximated(repeated transparency group drawn from one rendering of it)"
    },
    "recortes_mascara": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.241,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 0.244,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "forms_diez_veces": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.489,
+    "real": 0.488,
     "stderr": "pdfcer: page 1: note: render notes: ContentTruncated(nested paints past MAX_NESTED_PAINTS)"
    },
    "forms_curva": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 3.051,
-    "stderr": "pdfcer: page 1: note: render notes: ContentApproximated(painted area past COVERAGE_PER_CANVAS, drawn without anti-aliasing), ContentTruncated(painted area past REDUCED_COVERAGE_FACTOR x COVERAGE_PER_CANVAS), ContentTruncated(nested paints past MAX_NESTED_PAINTS)"
+    "real": 11.208,
+    "stderr": "pdfcer: page 1: note: render notes: ContentTruncated(nested paints past MAX_NESTED_PAINTS)"
    },
    "forms_fusion": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.923,
+    "real": 0.92,
     "stderr": "pdfcer: page 1: note: render notes: ContentTruncated(nested paints past MAX_NESTED_PAINTS)"
    },
    "forms_cuartos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.551,
+    "real": 0.565,
     "stderr": "pdfcer: page 1: note: render notes: ContentTruncated(nested paints past MAX_NESTED_PAINTS)"
    },
    "do_millon": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 8.642,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 8.91,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "form_blancos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 12.341,
+    "real": 12.101,
     "stderr": "pdfcer: page 1: note: render notes: Do(form without /Resources - inherited)"
    },
    "form_blancos_flate": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 13.743,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 13.158,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "ocmd_miles": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.02,
-    "stderr": "pdfcer: page 1: note: render notes: BDC(/OC name not an indirect /Properties entry)"
+    "real": 25.733,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "ocmd_not": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
     "real": 0.006,
-    "stderr": "pdfcer: page 1: note: render notes: BDC(/OC name not an indirect /Properties entry)"
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "fuentes_miles": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 18.632,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 16.363,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "forms_todos_con_todos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.029,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 0.031,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "devicen_cuarenta": {
     "estado": "aguanta",
@@ -130442,50 +130442,50 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.128,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 0.127,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "funciones_cien": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.022,
+    "real": 0.021,
     "stderr": "pdfcer: page 1: note: shading notes: shading /Function did not load; /ShadingType 2 has no usable /Function, so it has no colour at any coordinate"
    },
    "rango_al_reves": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.007,
+    "real": 0.006,
     "stderr": "pdfcer: page 1: note: shading notes: shading /Function did not load; /ShadingType 2 has no usable /Function, so it has no colour at any coordinate"
    },
    "mallas_miles": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 1.142,
-    "stderr": "pdfcer: page 1: note: render notes: ContentTruncated(painted area past COVERAGE_PER_CANVAS), ContentApproximated(painted area past COVERAGE_PER_CANVAS, drawn without anti-aliasing), ContentTruncated(painted area past REDUCED_COVERAGE_FACTOR x COVERAGE_PER_CANVAS)"
+    "real": 3.893,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "trazos_doblados": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.162,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 0.164,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "trazos_anchos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 2.24,
+    "real": 33.184,
     "stderr": "pdfcer: page 1: note: render notes: ContentApproximated(painted area past COVERAGE_PER_CANVAS, drawn without anti-aliasing), ContentTruncated(painted area past REDUCED_COVERAGE_FACTOR x COVERAGE_PER_CANVAS)"
    },
    "trazo_lejano": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.712,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 0.635,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "guiones_cruzados": {
     "estado": "aguanta",
@@ -130495,88 +130495,88 @@ window.ARENA_ESTABILIDAD = {
     "stderr": "pdfcer: page 1: note: render notes: d (dash period under half a device pixel - stroked at its ink coverage)"
    },
    "recorte_millones": {
-    "estado": "memoria",
+    "estado": "cuelgue",
     "senal": null,
     "sanitizer": false,
-    "real": 12.274,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 45,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "tinta_repetida": {
-    "estado": "memoria",
+    "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 9.008,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 0.013,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "tinta_guiones": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.013,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 0.012,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "en_linea_ei": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.029,
+    "real": 0.028,
     "stderr": "pdfcer: page 1: note: image notes: image data could not be decoded: image declares 9000000 sample bytes but its 7-byte stream decodes to at most 7224"
    },
    "blancos_entre": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.16,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 0.233,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "endstream_repetido": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.009,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 0.008,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "objetos_en_contenido": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.144,
-    "stderr": "pdfcer: page 1: note: render notes: obj, ContentDamaged(drawn up to the damage, the rest left out: lex error at byte 1071736: unterminated literal string)"
+    "real": 0.141,
+    "stderr": "pdfcer: page 1: note: render notes: obj, ContentDamaged(drawn up to the damage, the rest left out: lex error at byte 1022486: unterminated literal string)"
    },
    "objstm_doce": {
-    "estado": "memoria",
+    "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 14.848,
-    "stderr": ""
+    "real": 4.869,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "objstm_cien": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 10.905,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 11.02,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "cff_fdselect": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
     "real": 0.007,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "cid_glifos_vacios": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 6.979,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 22.546,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "type1_exponente": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
     "real": 0.007,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "type1_largo": {
     "estado": "aguanta",
@@ -130589,43 +130589,43 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.008,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 0.009,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "fuentes_infladas": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 6.99,
+    "real": 6.984,
     "stderr": "pdfcer: page 1: note: render notes: Tf(substitute face set 114% wide to fit /Widths)"
    },
    "differences_enorme": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.106,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 0.112,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "jpeg_rellenos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
     "real": 0.044,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "jpeg_cortado": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.019,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 0.018,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "jbig2_dobles": {
-    "estado": "memoria",
+    "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 5.875,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 0.025,
+    "stderr": "pdfcer: page 1: note: image notes: image data could not be decoded: corrupt JBIG2Decode data: a symbol dictionary has too many symbols"
    },
    "jpx_tramos": {
     "estado": "aguanta",
@@ -130638,28 +130638,28 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.007,
-    "stderr": "pdfcer: page 1: note: render notes: BDC(/OC name not an indirect /Properties entry)"
+    "real": 0.006,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "letras_enormes": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 1.83,
-    "stderr": "pdfcer: page 1: note: render notes: ContentApproximated(painted area past COVERAGE_PER_CANVAS, drawn without anti-aliasing), ContentTruncated(painted area past REDUCED_COVERAGE_FACTOR x COVERAGE_PER_CANVAS)"
+    "real": 2.617,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "letras_en_su_sitio": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.153,
+    "real": 0.154,
     "stderr": "pdfcer: page 1: note: render notes: ContentDamaged(drawn up to the damage, the rest left out: lex error at byte 16777219: string exceeds MAX_STRING_LEN (16777216 bytes))"
    },
    "flate_dos_veces": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.325,
+    "real": 0.337,
     "stderr": "pdfcer: page 1: note: render notes: Do(form without /Resources - inherited), ContentTruncated(no complete operator within 256 MiB)"
    },
    "ccitt_ancho": {
@@ -130673,70 +130673,70 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.052,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 0.054,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "ondulado": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 15.828,
+    "real": 15.742,
     "stderr": "pdfcer: page 1: note: render notes: ContentTruncated(decoded content held past MAX_PAGE_CONTENT)"
    },
    "ps4_hondo": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.007,
+    "real": 0.008,
     "stderr": "pdfcer: page 1: note: shading notes: shading /Function did not load; /ShadingType 1 has no usable /Function, so it has no colour at any coordinate"
    },
    "recorte_repetido": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 7.809,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 4.078,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "forms_desde_forms": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.675,
+    "real": 0.685,
     "stderr": "pdfcer: page 1: note: render notes: ContentTruncated(nested paints past MAX_NESTED_PAINTS)"
    },
    "letras_translucidas": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 1.465,
-    "stderr": "pdfcer: page 1: note: render notes: ContentApproximated(painted area past COVERAGE_PER_CANVAS, drawn without anti-aliasing)"
+    "real": 10.126,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "mallas_translucidas": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 1.026,
+    "real": 1.069,
     "stderr": "pdfcer: page 1: note: shading notes: type 5 mesh row count is not in the dictionary and was inferred from the stream length: 2 row(s)"
    },
    "rellenos_hue": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 9.32,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 10.078,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "tintas_treinta_y_dos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.02,
+    "real": 0.019,
     "stderr": "pdfcer: page 1: note: shading notes: type 5 mesh row count is not in the dictionary and was inferred from the stream length: 2 row(s)"
    },
    "jpeg_mienten": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 1.492,
+    "real": 1.478,
     "stderr": "pdfcer: page 1: note: image notes: codestream geometry disagrees with the image dictionary"
    },
    "type3_capas": {
@@ -130744,28 +130744,28 @@ window.ARENA_ESTABILIDAD = {
     "senal": null,
     "sanitizer": false,
     "real": 0.008,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "emojis_enormes": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
     "real": 0.008,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "recortes_sin_soltar": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 1.52,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 1.433,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    },
    "colores_a_la_vez": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.068,
-    "stderr": "pdfcer: note: benchmark-testing build: bundled Noto Sans CJK faces are used for non-embedded CJK fonts"
+    "real": 0.079,
+    "stderr": "pdfcer: note: benchmark-testing build: render work limits raised: max_ps_steps 16000000, max_function_work 4294967296, max_mesh_records 3000000, max_mesh_triangles 24000000, max_coverage 2048"
    }
   },
   "pedefeitor": {
@@ -138845,392 +138845,392 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.018,
+    "real": 0.028,
     "stderr": ""
    },
    "arbol_hondo": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.04,
+    "real": 0.047,
     "stderr": ""
    },
    "prev_bucle": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.015,
+    "real": 0.023,
     "stderr": ""
    },
    "xrefstm_bucle": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.015,
+    "real": 0.019,
     "stderr": ""
    },
    "indice_desborde": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.015,
+    "real": 0.021,
     "stderr": ""
    },
    "longitud_enorme": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.016,
+    "real": 0.022,
     "stderr": ""
    },
    "objeto_circular": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.015,
+    "real": 0.019,
     "stderr": ""
    },
    "ancho_gigante": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.015,
+    "real": 0.02,
     "stderr": ""
    },
    "bomba_flate": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.584,
+    "real": 0.581,
     "stderr": ""
    },
    "flate_roto": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.016,
+    "real": 0.02,
     "stderr": ""
    },
    "ps4_pila": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.015,
+    "real": 0.021,
     "stderr": ""
    },
    "clip_hondo": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.055,
+    "real": 0.064,
     "stderr": ""
    },
    "contenidos_pegados": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.018,
+    "real": 0.02,
     "stderr": ""
    },
    "nombre_largo": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.016,
+    "real": 0.018,
     "stderr": ""
    },
    "xobject_recursivo": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.015,
+    "real": 0.021,
     "stderr": ""
    },
    "indice_signo": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.003,
+    "real": 0.002,
     "stderr": ""
    },
    "cmap_enorme": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.057,
+    "real": 0.061,
     "stderr": ""
    },
    "funcion_enorme": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.02,
+    "real": 0.024,
     "stderr": ""
    },
    "ccitt_gigante": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.016,
+    "real": 0.02,
     "stderr": ""
    },
    "jpeg_sin_huffman": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.019,
+    "real": 0.021,
     "stderr": ""
    },
    "jpx_componente_vacio": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.016,
+    "real": 0.021,
     "stderr": ""
    },
    "guion_q": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.021,
+    "real": 0.028,
     "stderr": ""
    },
    "longitud_propia": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.015,
+    "real": 0.02,
     "stderr": ""
    },
    "xref_negativa": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.015,
+    "real": 0.018,
     "stderr": ""
    },
    "type3_anidado": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.015,
+    "real": 0.022,
     "stderr": ""
    },
    "contenidos_miles": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.422,
+    "real": 0.38,
     "stderr": ""
    },
    "nombre_hex": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.016,
+    "real": 0.02,
     "stderr": ""
    },
    "motas_colores": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.173,
+    "real": 0.151,
     "stderr": ""
    },
    "fuente_directa": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.098,
+    "real": 0.1,
     "stderr": ""
    },
    "punto_guion": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.016,
+    "real": 0.019,
     "stderr": ""
    },
    "smask_recursiva": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.016,
+    "real": 0.022,
     "stderr": ""
    },
    "union_enorme": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.015,
+    "real": 0.019,
     "stderr": ""
    },
    "ps4_vacia": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.023,
+    "real": 0.026,
     "stderr": ""
    },
    "ps4_negada": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.021,
+    "real": 0.028,
     "stderr": ""
    },
    "fase_guion": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.016,
+    "real": 0.018,
     "stderr": ""
    },
    "guion_lejano": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.016,
+    "real": 0.021,
     "stderr": ""
    },
    "longitud_cadena": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.021,
+    "real": 0.023,
     "stderr": ""
    },
    "contenido_inflado": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.378,
+    "real": 0.275,
     "stderr": ""
    },
    "puntos_grosor": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.312,
+    "real": 0.276,
     "stderr": ""
    },
    "diccionario_ancho": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.049,
+    "real": 0.093,
     "stderr": ""
    },
    "fuentes_alias": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.1,
+    "real": 0.148,
     "stderr": ""
    },
    "jbig2_ciclo": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.015,
+    "real": 0.021,
     "stderr": ""
    },
    "seac_ciclo": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.016,
+    "real": 0.029,
     "stderr": ""
    },
    "cff_sin_operandos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.015,
+    "real": 0.021,
     "stderr": ""
    },
    "mascara_negativa": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.017,
+    "real": 0.021,
     "stderr": ""
    },
    "jpx_caja_corta": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.015,
+    "real": 0.019,
     "stderr": ""
    },
    "glifo_uni": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.016,
+    "real": 0.02,
     "stderr": ""
    },
    "indexed_ciclo": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.016,
+    "real": 0.021,
     "stderr": ""
    },
    "cadena_repetida": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.023,
+    "real": 0.025,
     "stderr": ""
    },
    "ccitt_tramos_cero": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.017,
+    "real": 0.022,
     "stderr": ""
    },
    "cff_indice_desordenado": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.016,
+    "real": 0.019,
     "stderr": ""
    },
    "malla_fila_enorme": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.015,
+    "real": 0.022,
     "stderr": ""
    },
    "ps4_cuadrados": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.019,
+    "real": 0.023,
     "stderr": ""
    },
    "jpx_componentes": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.016,
+    "real": 0.02,
     "stderr": ""
    },
    "funciones_lista": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.016,
+    "real": 0.022,
     "stderr": ""
    },
    "espacio_propio": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.015,
+    "real": 0.019,
     "stderr": ""
    },
    "objstm_propio": {
@@ -139244,427 +139244,427 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.107,
+    "real": 0.114,
     "stderr": ""
    },
    "predictor_colores": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.015,
+    "real": 0.024,
     "stderr": ""
    },
    "guion_nulo": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.015,
+    "real": 0.021,
     "stderr": ""
    },
    "guion_absurdo": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.019,
+    "real": 0.024,
     "stderr": ""
    },
    "xref_salto": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.015,
+    "real": 0.02,
     "stderr": ""
    },
    "arbol_ciclo_ancho": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.016,
+    "real": 0.022,
     "stderr": ""
    },
    "capas_ciclo": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.016,
+    "real": 0.021,
     "stderr": ""
    },
    "trailer_miles": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.556,
+    "real": 0.52,
     "stderr": ""
    },
    "ancho_negativo": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.016,
+    "real": 0.022,
     "stderr": ""
    },
    "indexed_hival": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.016,
+    "real": 0.021,
     "stderr": ""
    },
    "form_doble": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.015,
+    "real": 0.018,
     "stderr": ""
    },
    "guiones_form": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.016,
+    "real": 0.018,
     "stderr": ""
    },
    "patron_propio": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.016,
+    "real": 0.02,
     "stderr": ""
    },
    "glifo_compuesto": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.015,
+    "real": 0.02,
     "stderr": ""
    },
    "inflado_doble": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.529,
+    "real": 0.472,
     "stderr": ""
    },
    "recursos_cadena": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.293,
+    "real": 0.266,
     "stderr": ""
    },
    "bbox_referencias": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.021,
+    "real": 0.027,
     "stderr": ""
    },
    "dominio_ancho": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.015,
+    "real": 0.023,
     "stderr": ""
    },
    "smask_propia": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.016,
+    "real": 0.02,
     "stderr": ""
    },
    "type3_propia": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.016,
+    "real": 0.022,
     "stderr": ""
    },
    "cosida_propia": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.016,
+    "real": 0.021,
     "stderr": ""
    },
    "exponente_enorme": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.015,
+    "real": 0.019,
     "stderr": ""
    },
    "malla_sin_bits": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.015,
+    "real": 0.021,
     "stderr": ""
    },
    "lista_honda": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.021,
+    "real": 0.025,
     "stderr": ""
    },
    "xref_ancho_cero": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.016,
+    "real": 0.02,
     "stderr": ""
    },
    "objstm_n_enorme": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.016,
+    "real": 0.021,
     "stderr": ""
    },
    "predictor_columnas": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.016,
+    "real": 0.018,
     "stderr": ""
    },
    "final_blancos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.017,
+    "real": 0.023,
     "stderr": ""
    },
    "ancho_menos_uno": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.015,
+    "real": 0.02,
     "stderr": ""
    },
    "type1_cortada": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.015,
+    "real": 0.02,
     "stderr": ""
    },
    "subrs_ramas": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.032,
+    "real": 0.036,
     "stderr": ""
    },
    "knockout_anidado": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.041,
+    "real": 0.049,
     "stderr": ""
    },
    "icc_alterno": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.033,
+    "real": 0.034,
     "stderr": ""
    },
    "curva_enorme": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.016,
+    "real": 0.019,
     "stderr": ""
    },
    "sc_vacio": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.09,
+    "real": 0.101,
     "stderr": ""
    },
    "tj_diminuto": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.284,
+    "real": 0.28,
     "stderr": ""
    },
    "flujo_repetido": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.952,
+    "real": 1.035,
     "stderr": ""
    },
    "jpx_tesela_vacia": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.016,
+    "real": 0.021,
     "stderr": ""
    },
    "jpx_siz_doble": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.015,
+    "real": 0.02,
     "stderr": ""
    },
    "jpx_bloques": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.159,
+    "real": 0.162,
     "stderr": ""
    },
    "jpx_submuestreo": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.271,
+    "real": 0.276,
     "stderr": ""
    },
    "jbig2_region_enorme": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.835,
+    "real": 0.838,
     "stderr": ""
    },
    "jbig2_simbolos_miles": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.016,
+    "real": 0.021,
     "stderr": ""
    },
    "tounicode_largo": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.019,
+    "real": 0.025,
     "stderr": ""
    },
    "ps4_copia_doble": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.029,
+    "real": 0.034,
     "stderr": ""
    },
    "sin_endstream": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.094,
+    "real": 0.087,
     "stderr": ""
    },
    "costura_pesada": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.016,
+    "real": 0.022,
     "stderr": ""
    },
    "mosaico_capas": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.033,
+    "real": 0.036,
     "stderr": ""
    },
    "mosaico_piezas": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.114,
+    "real": 0.123,
     "stderr": ""
    },
    "mosaico_estirado": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.023,
+    "real": 0.029,
     "stderr": ""
    },
    "funciones_abanico": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.016,
+    "real": 0.021,
     "stderr": ""
    },
    "jpx_lado_enorme": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.016,
+    "real": 0.017,
     "stderr": ""
    },
    "jpx_teselas": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.015,
+    "real": 0.021,
     "stderr": ""
    },
    "jpeg_progresivo_enorme": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.022,
+    "real": 0.021,
     "stderr": ""
    },
    "tounicode_rango": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.019,
+    "real": 0.025,
     "stderr": ""
    },
    "imagen_cruzada": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.025,
+    "real": 0.029,
     "stderr": ""
    },
    "glifos_cadena": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.015,
+    "real": 0.021,
     "stderr": ""
    },
    "indice_menos_cinco": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.014,
+    "real": 0.021,
     "stderr": ""
    },
    "mosaico_inmenso": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.016,
+    "real": 0.023,
     "stderr": ""
    },
    "tinta_falla": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.015,
+    "real": 0.021,
     "stderr": ""
    },
    "cifrado_abanico": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.016,
+    "real": 0.02,
     "stderr": ""
    },
    "sin_endobj": {
@@ -139678,728 +139678,728 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.909,
+    "real": 0.861,
     "stderr": ""
    },
    "guiones_gruesos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.016,
+    "real": 0.021,
     "stderr": ""
    },
    "resaltado_lista": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.02,
+    "real": 0.025,
     "stderr": ""
    },
    "bbox_repetida": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 2.117,
+    "real": 2.349,
     "stderr": ""
    },
    "funciones_listas": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.016,
+    "real": 0.02,
     "stderr": ""
    },
    "color_largo": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.023,
+    "real": 0.028,
     "stderr": ""
    },
    "guiones_mosaico": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.015,
+    "real": 0.019,
     "stderr": ""
    },
    "marcas_abiertas": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.409,
+    "real": 0.34,
     "stderr": ""
    },
    "jpx_niveles": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.068,
+    "real": 0.072,
     "stderr": ""
    },
    "bbox_nombre": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 2.054,
+    "real": 2.066,
     "stderr": ""
    },
    "funciones_rangos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.016,
+    "real": 0.019,
     "stderr": ""
    },
    "icc_repetido": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.029,
+    "real": 0.031,
     "stderr": ""
    },
    "runlength_cuatro": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.442,
+    "real": 0.44,
     "stderr": ""
    },
    "objstm_predictor": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.017,
+    "real": 0.02,
     "stderr": ""
    },
    "diccionario_hondo": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.069,
+    "real": 0.073,
     "stderr": ""
    },
    "ccitt_filas": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.015,
+    "real": 0.019,
     "stderr": ""
    },
    "jbig2_exporta_nada": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.015,
+    "real": 0.021,
     "stderr": ""
    },
    "jbig2_region_lejos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.017,
+    "real": 0.021,
     "stderr": ""
    },
    "type1_subrs": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.03,
+    "real": 0.034,
     "stderr": ""
    },
    "tt_prep_bucle": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.025,
+    "real": 0.032,
     "stderr": ""
    },
    "un_bloque": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.02,
+    "real": 0.025,
     "stderr": ""
    },
    "tinta_dominio": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.016,
+    "real": 0.023,
     "stderr": ""
    },
    "recortes_disjuntos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.016,
+    "real": 0.021,
     "stderr": ""
    },
    "tt_compuesto_bucle": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.039,
+    "real": 0.043,
     "stderr": ""
    },
    "forms_cruzados": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.02,
+    "real": 0.026,
     "stderr": ""
    },
    "jpeg_dos_marcos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.016,
+    "real": 0.022,
     "stderr": ""
    },
    "jpeg_muestreo": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.015,
+    "real": 0.02,
     "stderr": ""
    },
    "a85_zetas": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.361,
+    "real": 0.384,
     "stderr": ""
    },
    "predictor_desborda": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.016,
+    "real": 0.02,
     "stderr": ""
    },
    "objeto_da_la_vuelta": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.015,
+    "real": 0.021,
     "stderr": ""
    },
    "jbig2_mmr_quieto": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.045,
+    "real": 0.05,
     "stderr": ""
    },
    "ocmd_cadena": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.024,
+    "real": 0.025,
     "stderr": ""
    },
    "jbig2_citado": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.132,
+    "real": 0.135,
     "stderr": ""
    },
    "jpeg_de_mas": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.093,
+    "real": 0.084,
     "stderr": ""
    },
    "blancos_dobles": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 1.128,
+    "real": 1.47,
     "stderr": ""
    },
    "cff_experta": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.016,
+    "real": 0.023,
     "stderr": ""
    },
    "trazos_tenues": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 2.292,
+    "real": 2.334,
     "stderr": ""
    },
    "patrones_formularios": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.256,
+    "real": 0.266,
     "stderr": ""
    },
    "t1_othersubr": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.016,
+    "real": 0.019,
     "stderr": ""
    },
    "tt_tabla_lejos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.025,
+    "real": 0.022,
     "stderr": ""
    },
    "cmap12_vuelta": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.017,
+    "real": 0.02,
     "stderr": ""
    },
    "cmap_lejos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.017,
+    "real": 0.02,
     "stderr": ""
    },
    "jpeg_huffman_muchos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.015,
+    "real": 0.02,
     "stderr": ""
    },
    "jpeg_tabla_quince": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.016,
+    "real": 0.019,
     "stderr": ""
    },
    "jpeg_espectro": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.016,
+    "real": 0.019,
     "stderr": ""
    },
    "jpeg_progresivos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.775,
+    "real": 0.783,
     "stderr": ""
    },
    "icc_lejos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.016,
+    "real": 0.019,
     "stderr": ""
    },
    "icc_alternativa": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.015,
+    "real": 0.022,
     "stderr": ""
    },
    "w2_tope": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.017,
+    "real": 0.022,
     "stderr": ""
    },
    "codigos_rangos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.04,
+    "real": 0.042,
     "stderr": ""
    },
    "smask_ramas": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.023,
+    "real": 0.025,
     "stderr": ""
    },
    "smask_miles": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.443,
+    "real": 0.449,
     "stderr": ""
    },
    "smask_fuera": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.016,
+    "real": 0.023,
     "stderr": ""
    },
    "mosaico_lejisimos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.015,
+    "real": 0.02,
     "stderr": ""
    },
    "recursos_comunes": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.015,
+    "real": 0.021,
     "stderr": ""
    },
    "recursos_repetidos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.112,
+    "real": 0.126,
     "stderr": ""
    },
    "forms_diez_nombres": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.022,
+    "real": 0.027,
     "stderr": ""
    },
    "grupo_dos_veces": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.708,
+    "real": 0.754,
     "stderr": ""
    },
    "ida_y_vuelta": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 2.321,
+    "real": 2.351,
     "stderr": ""
    },
    "triangulos_largos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.989,
+    "real": 0.972,
     "stderr": ""
    },
    "recorte_miles": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.062,
+    "real": 0.068,
     "stderr": ""
    },
    "recorte_bajo_cero": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.079,
+    "real": 0.082,
     "stderr": ""
    },
    "capas_mosaico": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.634,
+    "real": 0.583,
     "stderr": ""
    },
    "bi_repetido": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.023,
+    "real": 0.029,
     "stderr": ""
    },
    "bi_admiraciones": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.155,
+    "real": 0.159,
     "stderr": ""
    },
    "rayas_finas": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 1.013,
+    "real": 1.017,
     "stderr": ""
    },
    "runlength_gigante": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.338,
+    "real": 0.33,
     "stderr": ""
    },
    "ccitt_ampliado": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.516,
+    "real": 0.506,
     "stderr": ""
    },
    "gs_lista_larga": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.018,
+    "real": 0.025,
     "stderr": ""
    },
    "ps4_larga": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.068,
+    "real": 0.071,
     "stderr": ""
    },
    "ps4_llaves": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.015,
+    "real": 0.02,
     "stderr": ""
    },
    "ps4_if_suelto": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.015,
+    "real": 0.018,
     "stderr": ""
    },
    "funciones_cosidas": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.016,
+    "real": 0.021,
     "stderr": ""
    },
    "devicen_veinte": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.015,
+    "real": 0.02,
     "stderr": ""
    },
    "jpx_cajas": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.026,
+    "real": 0.025,
     "stderr": ""
    },
    "jbig2_refinado_vacio": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.016,
+    "real": 0.019,
     "stderr": ""
    },
    "jbig2_delgado": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.015,
+    "real": 0.018,
     "stderr": ""
    },
    "ve_ramas": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.016,
+    "real": 0.021,
     "stderr": ""
    },
    "lista_opciones": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.188,
+    "real": 0.194,
     "stderr": ""
    },
    "xref_cadena": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.055,
+    "real": 0.066,
     "stderr": ""
    },
    "recortes_texto": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.167,
+    "real": 0.197,
     "stderr": ""
    },
    "recortes_curvos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.04,
+    "real": 0.046,
     "stderr": ""
    },
    "patrones_sin_color": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.016,
+    "real": 0.023,
     "stderr": ""
    },
    "guiones_minimos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.142,
+    "real": 0.17,
     "stderr": ""
    },
    "objeto_sin_cerrar": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.042,
+    "real": 0.043,
     "stderr": ""
    },
    "predictor_vacio": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.026,
+    "real": 0.021,
     "stderr": ""
    },
    "contenidos_ramas": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.016,
+    "real": 0.021,
     "stderr": ""
    },
    "recursos_heredados": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.022,
+    "real": 0.032,
     "stderr": ""
    },
    "xref_al_mismo": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.032,
+    "real": 0.037,
     "stderr": ""
    },
    "mosaico_sin_paso": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.016,
+    "real": 0.019,
     "stderr": ""
    },
    "jpeg_app": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.068,
+    "real": 0.062,
     "stderr": ""
    },
    "mascara_cambiada": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.02,
+    "real": 0.025,
     "stderr": ""
    },
    "patrones_triangulo": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.025,
+    "real": 0.029,
     "stderr": ""
    },
    "patrones_trazo": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.026,
+    "real": 0.028,
     "stderr": ""
    },
    "patrones_plantilla": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.025,
+    "real": 0.031,
     "stderr": ""
    },
    "patrones_dobles": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 33.168,
+    "real": 33.166,
     "stderr": ""
    },
    "celda_grupos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.017,
+    "real": 0.019,
     "stderr": ""
    },
    "mascara_texturas": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.017,
+    "real": 0.021,
     "stderr": ""
    },
    "grupos_diminutos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.044,
+    "real": 0.049,
     "stderr": ""
    },
    "grupo_trazos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.211,
+    "real": 0.218,
     "stderr": ""
    },
    "mosaico_solapado": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.058,
+    "real": 0.06,
     "stderr": ""
    },
    "grupo_trescientas": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.229,
+    "real": 0.236,
     "stderr": ""
    },
    "grupo_multiplicado": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 4.662,
+    "real": 5.154,
     "stderr": ""
    },
    "grupo_colocado": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.016,
+    "real": 0.022,
     "stderr": ""
    },
    "grupos_multiplicados": {
@@ -140413,406 +140413,406 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.02,
+    "real": 0.025,
     "stderr": ""
    },
    "copias_giradas": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.051,
+    "real": 0.058,
     "stderr": ""
    },
    "lineas_en_grupo": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.097,
+    "real": 0.109,
     "stderr": ""
    },
    "copias_colores": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.432,
+    "real": 0.466,
     "stderr": ""
    },
    "recortes_mascara": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.018,
+    "real": 0.023,
     "stderr": ""
    },
    "forms_diez_veces": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 31.926,
+    "real": 31.486,
     "stderr": ""
    },
    "forms_curva": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 30.026,
+    "real": 30.032,
     "stderr": ""
    },
    "forms_fusion": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 30.033,
+    "real": 30.037,
     "stderr": ""
    },
    "forms_cuartos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 16.922,
+    "real": 17.708,
     "stderr": ""
    },
    "do_millon": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 1.326,
+    "real": 1.464,
     "stderr": ""
    },
    "form_blancos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.605,
+    "real": 0.604,
     "stderr": ""
    },
    "form_blancos_flate": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.582,
+    "real": 0.587,
     "stderr": ""
    },
    "ocmd_miles": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 3.677,
+    "real": 3.503,
     "stderr": ""
    },
    "ocmd_not": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.017,
+    "real": 0.019,
     "stderr": ""
    },
    "fuentes_miles": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.045,
+    "real": 0.055,
     "stderr": ""
    },
    "forms_todos_con_todos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.02,
+    "real": 0.022,
     "stderr": ""
    },
    "devicen_cuarenta": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.017,
+    "real": 0.02,
     "stderr": ""
    },
    "devicen_muestras": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.58,
+    "real": 0.589,
     "stderr": ""
    },
    "funciones_cien": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.018,
+    "real": 0.022,
     "stderr": ""
    },
    "rango_al_reves": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.018,
+    "real": 0.02,
     "stderr": ""
    },
    "mallas_miles": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.739,
+    "real": 0.791,
     "stderr": ""
    },
    "trazos_doblados": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.031,
+    "real": 0.033,
     "stderr": ""
    },
    "trazos_anchos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 4.246,
+    "real": 4.769,
     "stderr": ""
    },
    "trazo_lejano": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.844,
+    "real": 0.864,
     "stderr": ""
    },
    "guiones_cruzados": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.018,
+    "real": 0.022,
     "stderr": ""
    },
    "recorte_millones": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 15.328,
+    "real": 15.686,
     "stderr": ""
    },
    "tinta_repetida": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.11,
+    "real": 0.113,
     "stderr": ""
    },
    "tinta_guiones": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 3.139,
+    "real": 3.159,
     "stderr": ""
    },
    "en_linea_ei": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.033,
+    "real": 0.035,
     "stderr": ""
    },
    "blancos_entre": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.137,
+    "real": 0.152,
     "stderr": ""
    },
    "endstream_repetido": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.016,
+    "real": 0.02,
     "stderr": ""
    },
    "objetos_en_contenido": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.035,
+    "real": 0.039,
     "stderr": ""
    },
    "objstm_doce": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 2.192,
+    "real": 2.14,
     "stderr": ""
    },
    "objstm_cien": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.508,
+    "real": 0.428,
     "stderr": ""
    },
    "cff_fdselect": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.016,
+    "real": 0.021,
     "stderr": ""
    },
    "cid_glifos_vacios": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 4.877,
+    "real": 4.265,
     "stderr": ""
    },
    "type1_exponente": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.015,
+    "real": 0.02,
     "stderr": ""
    },
    "type1_largo": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.015,
+    "real": 0.018,
     "stderr": ""
    },
    "tt_voltea": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.016,
+    "real": 0.022,
     "stderr": ""
    },
    "fuentes_infladas": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 1.02,
+    "real": 1.036,
     "stderr": ""
    },
    "differences_enorme": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.084,
+    "real": 0.095,
     "stderr": ""
    },
    "jpeg_rellenos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.022,
+    "real": 0.025,
     "stderr": ""
    },
    "jpeg_cortado": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.021,
+    "real": 0.025,
     "stderr": ""
    },
    "jbig2_dobles": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.054,
+    "real": 0.059,
     "stderr": ""
    },
    "jpx_tramos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.024,
+    "real": 0.028,
     "stderr": ""
    },
    "ocmd_ramas": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.016,
+    "real": 0.019,
     "stderr": ""
    },
    "letras_enormes": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 2.074,
+    "real": 2.027,
     "stderr": ""
    },
    "letras_en_su_sitio": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 3.015,
+    "real": 3.024,
     "stderr": ""
    },
    "flate_dos_veces": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.619,
+    "real": 0.815,
     "stderr": ""
    },
    "ccitt_ancho": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.015,
+    "real": 0.022,
     "stderr": ""
    },
    "jpeg_barridos": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.024,
+    "real": 0.028,
     "stderr": ""
    },
    "ondulado": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.113,
+    "real": 0.118,
     "stderr": ""
    },
    "ps4_hondo": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.034,
+    "real": 0.041,
     "stderr": ""
    },
    "recorte_repetido": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.388,
+    "real": 0.417,
     "stderr": ""
    },
    "forms_desde_forms": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.073,
+    "real": 0.082,
     "stderr": ""
    },
    "letras_translucidas": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.736,
+    "real": 3.97,
     "stderr": ""
    },
    "mallas_translucidas": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.47,
+    "real": 0.476,
     "stderr": ""
    },
    "rellenos_hue": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 5.138,
+    "real": 5.693,
     "stderr": ""
    },
    "tintas_treinta_y_dos": {
@@ -140826,35 +140826,35 @@ window.ARENA_ESTABILIDAD = {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.246,
+    "real": 0.264,
     "stderr": ""
    },
    "type3_capas": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.016,
+    "real": 0.021,
     "stderr": ""
    },
    "emojis_enormes": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.018,
+    "real": 0.021,
     "stderr": ""
    },
    "recortes_sin_soltar": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.381,
+    "real": 0.372,
     "stderr": ""
    },
    "colores_a_la_vez": {
     "estado": "aguanta",
     "senal": null,
     "sanitizer": false,
-    "real": 0.022,
+    "real": 0.028,
     "stderr": ""
    }
   },
@@ -149932,9 +149932,9 @@ window.ARENA_ESTABILIDAD = {
   "cotapdf": "Arnés: se cuelga con un /Contents de 300.000 streams pequeños (contenidos_miles), el caso dirigido a él: descomprime los streams de /Contents con un hilo del sistema por stream, sin tope (render/content.rs: page_contents). Catalogados en la revisión, solo DoS: CCITT sin tope de filas, presupuesto de Inflate que se comprueba tarde, funciones de costura exponenciales, predictor PNG de 2 GB, JBIG2 a un byte por píxel y un pánico por desbordamiento en las object streams. Se cuelga además en fuente_directa (una fuente directa con un /W de un cuarto de millón de entradas y un millón de `Tf`). Se cuelga además en diccionario_ancho (400.000 nombres en los recursos de la página). Se cuelga además en fuentes_alias (lo mismo que fuente_directa, después de usar otros 200 nombres de fuente). Se cuelga además en capas_ciclo y trailer_miles. Se cuelga además en glifo_compuesto. Se cuelga en jbig2_exporta_nada. Se queda sin memoria en type1_subrs. De los 199 casos del 27-12-2026 aguanta 182. De los nuevos se le resisten: patrones_formularios, recursos_repetidos. De los 211 casos del 28-12-2026 aguanta 194. De los 277 casos del 29-12-2026 aguanta 247. De los nuevos se le resisten: patrones_dobles, forms_diez_veces, forms_curva, forms_fusion, fuentes_miles, funciones_cien, objstm_doce, objstm_cien, cid_glifos_vacios, fuentes_infladas, ocmd_ramas, letras_en_su_sitio, flate_dos_veces. De los 288 casos del 31-12-2026 aguanta 258.",
   "parrocha": "La v0.1.13 (PR n.º 75) aguanta 68 de los 74 casos de entonces y el fuzzing (150/150, también con ASan y UBSan), y corrige tres en los que caía la v0.1.12: jpx_componente_vacio, funciones_lista y union_enorme. Cae en los cuatro nacidos de su revisión: escribe fuera de su memoria si el primer stream de /Contents se infla más de 64 veces (inflado_doble), aborta con /Resources tras 50 referencias (recursos_cadena) y, con ASan, lee memoria ya liberada (bbox_referencias) y fuera de la pila (dominio_ancho). Se cuelga en trailer_miles y en glifo_compuesto. Se queda sin memoria en type1_subrs. De los 199 casos del 27-12-2026 aguanta 185. De los nuevos se le resisten: blancos_dobles. Con ASan y UBSan cae además en: patrones_formularios, w2_tope, devicen_veinte. De los 211 casos del 28-12-2026 aguanta 197. De los 277 casos del 29-12-2026 aguanta 253. De los nuevos se le resisten: patrones_dobles, forms_diez_veces, forms_curva, do_millon, funciones_cien, objstm_doce, objstm_cien, fuentes_infladas, letras_en_su_sitio, flate_dos_veces. De los 288 casos del 31-12-2026 aguanta 264.",
   "goodhartpdf": "De los 199 casos del 27-12-2026 aguanta 197. De los nuevos se le resisten: capas_mosaico. De los 211 casos del 28-12-2026 aguanta 209. De los 277 casos del 29-12-2026 aguanta 274. De los nuevos se le resisten: devicen_muestras. De los 288 casos del 31-12-2026 aguanta 285.",
-  "zigzagpdf": "La v0.2.6 (PR n.º 179) aguanta los 277 casos y el fuzzing entero (150/150), también compilada con comprobación de límites (ReleaseSafe). Parte del mérito es de unos presupuestos por página que se agotan sin avisar, y la 0.2.0 no los tenía tan bajos: en un formulario dentro de otro pinta unas sesenta y siete páginas enteras de relleno y deja el resto; a partir de otras tantas máscaras suaves, lo enmascarado desaparece; y un trazado de medio millón de rectángulos sale sin los últimos. Los 288 casos del 31-12-2026 los aguanta todos.",
+  "zigzagpdf": "La v0.2.10 (PR n.º 214) aguanta los 288 casos y el fuzzing entero (150/150), también compilada con comprobación de límites (ReleaseSafe). Los presupuestos por página de la 0.2.6 ya dan para casi todo: vuelven los rellenos dentro de formularios y lo enmascarado. Queda alguno que se agota sin avisar: de 120.000 copias de un formulario a cuatro niveles, faltan las últimas.",
   "legio": "v0.2.1 (PR n.º 81). Aguanta los 74 casos de entonces, también con ASan y UBSan: arreglados los tres en que caía la v0.1.0 (ps4_negada, puntos_grosor y capas_ciclo). En el fuzzing, 150/150; con sanitizers, 149/150, por un número infinito convertido a entero al leer el índice, en el código de MuPDF que le sirve de reserva (pdf-xref.c). De la revisión: un operador `sc` sin operandos junto a un flujo de más de 4 MB lee un puntero nulo (vuelo.c), y los TJ de millones de letras, las líneas degeneradas y un contenido repetido cientos de veces gastan memoria sin tope. Se queda además sin memoria en guiones_gruesos. De los 199 casos del 27-12-2026 aguanta 194. De los nuevos se le resisten: blancos_dobles. Con ASan y UBSan cae además en: jpeg_tabla_quince, jbig2_delgado. De los 211 casos del 28-12-2026 aguanta 204. Con ASan y UBSan cae además en: patrones_sin_color, mosaico_sin_paso. De los 277 casos del 29-12-2026 aguanta 257. De los nuevos se le resisten: patrones_dobles, forms_diez_veces, forms_curva, forms_fusion, forms_cuartos, ocmd_miles, recorte_millones, tinta_repetida, tinta_guiones, cid_glifos_vacios, fuentes_infladas, letras_en_su_sitio, flate_dos_veces. De los 288 casos del 31-12-2026 aguanta 268.",
-  "solstice": "La v0.13.0 (PR n.º 195) aguanta los 277 casos y el fuzzing entero (150/150); a la 0.9.0 se le resistían cuatro. El que más le cuesta, trazos_anchos, le lleva 8 segundos. De la revisión, comprobado: un contenido comprimido con predictor de más de dieciséis bytes por píxel (legal) la hace cerrar con un error interno; y tiene varios topes por recuento que callan, así que una página desmedida puede salir a medias sin que lo diga. Los 288 casos del 31-12-2026 los aguanta todos.",
+  "solstice": "La v0.14.0 (PR n.º 212) aguanta los 288 casos y el fuzzing entero (150/150). Ya no se cierra con los predictores de más de dieciséis bytes por píxel. Lo que queda por pulir: varios topes por recuento que callan y, si una página encaja tantos grupos que piden más de 512 MB, los pinta sin agrupar, con la opacidad cambiada y sin decirlo.",
   "corchete": "La 0.21 (PR n.º 162) aguanta 206 de los 211 casos y el fuzzing entero (150/150): nada lo cierra ni lo deja sin memoria. Los cinco que faltan lo tienen más de 45 s pensando: contenidos_miles, fuentes_alias, flujo_repetido, ps4_if_suelto y ve_ramas. Con form_rejilla y mascara_cambiada ya puede. De la revisión: un contenido que se hincha de 120 KB a 120 MB lo deja colgado, como a la 0.19. De los 277 casos del 29-12-2026 aguanta 261. De los nuevos se le resisten: forms_diez_veces, forms_curva, forms_fusion, forms_cuartos, form_blancos, ocmd_miles, fuentes_miles, recorte_millones, cid_glifos_vacios, differences_enorme, ocmd_ramas. De los 288 casos del 31-12-2026 aguanta 272.",
   "thorpedf": "Aguanta el fuzzing (150/150) y 71 de los 74 casos de entonces: en union_enorme, bajo UBSan, convierte a entero una coordenada que no cabe (thp_trazador_2d.c:2268), callado en la versión normal. Aparte, en el corpus de PDFs reales se cae en 36 de las 815 páginas. Anotado en la revisión: ASCII85 con la abreviatura z y los Forms anidados. Bajo UBSan cae además en guion_absurdo, callado en la versión normal. Se cierra además en patron_propio. Con ASan, en jpeg_muestreo (un JPEG con factores de muestreo raros) se sale de un búfer de la pila, callado en la versión normal. De los 199 casos del 27-12-2026 aguanta 193. De los nuevos se le resisten: blancos_dobles. Con ASan y UBSan cae además en: grupo_dos_veces. De los 211 casos del 28-12-2026 aguanta 205. De los 277 casos del 29-12-2026 aguanta 261. De los nuevos se le resisten: patrones_dobles, forms_diez_veces, forms_curva, en_linea_ei, flate_dos_veces. Con ASan y UBSan cae además en: celda_grupos, copias_distintas, copias_giradas, copias_colores, forms_cuartos. De los 288 casos del 31-12-2026 aguanta 271. Con ASan y UBSan cae además en: forms_desde_forms.",
   "azahar": "La v0.4.2 (PR n.º 198) aguanta los 277 casos y el fuzzing entero (150/150); la v0.2.0 caía en seis. Parte del mérito es de unos topes que callan: tras quinientos trazos muy anchos, doscientos formularios grandes o quinientas máscaras suaves, deja de pintarlos, o los pinta sin máscara, y no avisa. Los 288 casos del 31-12-2026 los aguanta todos.",
@@ -149943,21 +149943,21 @@ window.ARENA_ESTABILIDAD = {
   "colibri": "La v1.3.0 (PR n.º 139) aguanta los 152 casos y el fuzzing (150/150), como la 1.2.2. De la revisión, comprobado: si un mismo mosaico se usa a dos escalas en la página, el motor entra en pánico y da la página por perdida, con un error limpio (interp.rs:347); con la celda girada es nuevo de esta versión. Su adaptador sigue abandonando por su cuenta a los 42 s o a los 16 GB, por debajo de los límites de la arena. Los 199 casos del 27-12-2026 los aguanta todos. Los 211 casos del 28-12-2026 los aguanta todos. Los 277 casos del 29-12-2026 los aguanta todos. Los 288 casos del 31-12-2026 los aguanta todos.",
   "cove": "La versión del 27-12-2026 (PR n.º 149) aguanta los 152 casos y el fuzzing (150/150). De la revisión, comprobado: si la página tiene mucho contenido y un recorte que no es un rectángulo cruza su borde inferior, se le desborda una resta y sale en blanco (clip.rs:77); capas opcionales con una /VE de 900 condiciones, y así cinco niveles, la cuelgan; y un formulario con un recorte de cien mil puntos y cien mil rellenos se come la memoria, porque guarda una copia del recorte con cada relleno. De los 199 casos del 27-12-2026 aguanta 198. De los nuevos se le resisten: mosaico_lejisimos. De los 211 casos del 28-12-2026 aguanta 210. De los 277 casos del 29-12-2026 aguanta 266. De los nuevos se le resisten: patrones_dobles, ocmd_miles, recorte_millones, tinta_repetida, tinta_guiones, objstm_doce, cid_glifos_vacios, fuentes_infladas, letras_en_su_sitio, flate_dos_veces. De los 288 casos del 31-12-2026 aguanta 276. De los nuevos se le resisten: jpeg_mienten.",
   "emipdf": "La v1.6.0 (PR n.º 211) aguanta los 288 casos y el fuzzing entero (150/150), también con ASan y UBSan: pleno, como la 1.5.0. Las páginas que se le hacen eternas las corta a los 30 segundos.",
-  "fangpdf": "En su estreno (PR n.º 207) aguanta los 288 casos y el fuzzing entero (150/150): pleno a la primera. De la revisión, leído en el código: si una página se le hace larga, corta a los 15 segundos de leerla o a los 35 de pintarla y la entrega como esté, sin avisar; lo hereda de Sangría.",
+  "fangpdf": "La v0.1.2 (PR n.º 215) aguanta los 288 casos y el fuzzing entero (150/150): pleno, como en su estreno. Sigue igual lo leído en el código: si una página se le hace larga, corta a los 15 segundos de leerla o a los 35 de pintarla y la entrega como esté, sin avisar; lo hereda de Sangría.",
   "fiuuboom": "La v0.8.0 (PR n.º 188) aguanta los 277 casos y el fuzzing entero (150/150), también con ASan y UBSan. Los 288 casos del 31-12-2026 los aguanta todos.",
   "graimitopdf": "La v0.1.7 (PR n.º 200) aguanta los 277 casos y el fuzzing entero (150/150), como la v0.1.6. Cada proceso se vigila a sí mismo: si un paso pasa de 30 s o de 4 GB, acaba con un error limpio. Los 288 casos del 31-12-2026 los aguanta todos.",
   "h1st0ry": "La v0.1.13 (PR n.º 147) aguanta los 152 casos y el fuzzing (150/150). De la revisión, comprobado: si un grupo de transparencia solo coloca formularios y uno de ellos se repite y pesa mucho, lo vuelve a ejecutar entero en cada tira y se le acaba el tiempo, con la página en blanco (formtex.rs, desde la 0.1.10). Ahora lee a la vez todas las imágenes de la página: 48 JPEG progresivos enormes que se ven diminutos los dibuja seis veces antes que la 0.1.10, pero con 2,1 GB en vez de 0,4. Los 199 casos del 27-12-2026 los aguanta todos. Los 211 casos del 28-12-2026 los aguanta todos. Los 277 casos del 29-12-2026 los aguanta todos. Los 288 casos del 31-12-2026 los aguanta todos.",
   "lectorjavaphpero": "Aguanta 138 de los 142 casos y el fuzzing (150/150). De la revisión: se cuelga con una imagen CCITT de 2^28 filas sin datos (también Xpdf), con un diccionario JBIG2 que no exporta ningún símbolo (también PDFium y Poppler) y con un objeto que son treinta millones de «<<» (también Poppler y Xpdf), y agota la memoria con un object stream de cuatro RunLength encadenados o con un predictor de 2^24 columnas. En los dos últimos, los maduros se plantan enseguida. Se cuelga en ccitt_filas y jbig2_exporta_nada. Se queda sin memoria en runlength_cuatro y objstm_predictor. De los 199 casos del 27-12-2026 aguanta 194. De los nuevos se le resisten: smask_ramas. De los 211 casos del 28-12-2026 aguanta 206. De los 277 casos del 29-12-2026 aguanta 262. De los nuevos se le resisten: patrones_dobles, forms_diez_veces, forms_curva, forms_fusion, forms_cuartos, ocmd_miles, recorte_millones, objstm_doce, cid_glifos_vacios, flate_dos_veces. De los 288 casos del 31-12-2026 aguanta 273.",
   "lince": "30f7ffb (PR n.º 151) aguanta 198 de los 199 casos y el fuzzing (150/150). Se le resiste `jpx_cajas`: un JPEG 2000 minúsculo con miles de cajas unas dentro de otras le desborda la pila. De la revisión, comprobado: con un mosaico cuyas celdas se pisan pintado 120 veces, o con la misma máscara suave usada 7.000, sigue pidiendo más de 5 GB en unos segundos. De los 211 casos del 28-12-2026 aguanta 210. De los 277 casos del 29-12-2026 aguanta 270. De los nuevos se le resisten: patrones_dobles, forms_curva, recorte_millones, tinta_repetida, objstm_doce, cid_glifos_vacios. De los 288 casos del 31-12-2026 aguanta 281.",
-  "nova": "La v0.6.0 (PR n.º 177) aguanta los 277 casos y el fuzzing entero (150/150). El único que se le resistía a la v0.1.0, un recorte de millones de aristas que se comía la memoria, ahora acaba en un error limpio. Lo que pasa de sus límites tira la página entera, pero lo dice. Los 288 casos del 31-12-2026 los aguanta todos.",
+  "nova": "La v0.7.0 (PR n.º 217) aguanta los 288 casos y el fuzzing entero (150/150): pleno, como la 0.6.0. Lo que pasa de sus límites tira la página entera, pero lo dice con un error limpio.",
   "orwinkpdf": "La v0.2.0 (PR n.º 193) aguanta 265 de los 277 casos y el fuzzing entero (150/150); la 0.1.1, 255. Ya no se sale de su memoria con fuentes, JPEG o perfiles ICC mal hechos, ni se muere de vez en cuando con PDFs sanos. Se le resisten: patrones_dobles, grupos_diminutos, mosaico_solapado, forms_diez_veces, forms_curva, forms_fusion, fuentes_miles, trazos_anchos, tinta_repetida y letras_en_su_sitio, que lo dejan pensando sin fin; y funciones_cien y jbig2_dobles, que le comen más de 12 gigas. De la revisión: cuando una página pasa de su tope de operaciones, la entrega a medias sin decirlo. De los 288 casos del 31-12-2026 aguanta 275. De los nuevos se le resisten: tintas_treinta_y_dos.",
   "pdf-common": "La v0.2.0 (PR n.º 206) aguanta los 288 casos y el fuzzing entero (150/150): pleno. Los cinco que se le atragantaban a la primera (dos por memoria y tres por pensárselo demasiado) ya pasan. Y si una página le lleva más de 36 segundos, la entrega como esté, pero ahora lo confiesa.",
-  "pdfcer": "La v0.208.0 (PR n.º 191) aguanta 272 de los 277 casos y el fuzzing entero (150/150); la 0.206.0, 268. Ya no se cuelga con sin_endstream, objeto_sin_cerrar, xref_al_mismo ni objetos_en_contenido, ni se atraganta con recursos_heredados. Se le resisten grupos_diminutos, que lo cuelga, y recorte_millones, tinta_repetida, objstm_doce y jbig2_dobles, que le comen más de 10 gigas en unos segundos; el último antes lo aguantaba. Cuando una página pasa de sus topes, la entrega a medias y casi siempre lo dice por la salida de errores. De los 288 casos del 31-12-2026 aguanta 283.",
+  "pdfcer": "La v0.209.0 (PR n.º 213) aguanta 286 de los 288 casos y el fuzzing entero (150/150); la 0.208.0, 283. Ya digiere grupos_diminutos, tinta_repetida, objstm_doce y jbig2_dobles. Se cuelga con recorte_millones, que antes le comía la memoria, y con patrones_dobles, que antes aguantaba. Cuando una página pasa de sus topes, la entrega a medias y casi siempre lo dice por la salida de errores.",
   "pedefeitor": "En su estreno (PR n.º 201) aguanta los 277 casos y el fuzzing entero (150/150). Con una página de veinte mil rectángulos de colores se caía de vez en cuando, seis veces de cuarenta, porque dos hilos tocan lo mismo a la vez; ahora tiene un caso hecho a su medida, colores_a_la_vez, en el que ya no depende del día. De los 288 casos del 31-12-2026 aguanta 287. De los nuevos se le resisten: colores_a_la_vez.",
   "pelicanopdf": "La v0.6.1 (PR n.º 157) aguanta los 199 casos y el fuzzing (150/150). De la revisión, comprobado: un grupo que coloca quince formularios distintos del tamaño de la página, dos veces cada uno, le pide casi 6 GB y sale en blanco a los 24 s; la 0.5.0 lo dibujaba en una décima. Los 211 casos del 28-12-2026 los aguanta todos. Los 277 casos del 29-12-2026 los aguanta todos. Los 288 casos del 31-12-2026 los aguanta todos.",
   "pugarte7pdf": "En su estreno (PR n.º 210) aguanta los 288 casos y el fuzzing entero (150/150): pleno a la primera. De la revisión, leído en el código: si una página repite demasiado trabajo, a los 20 segundos deja de dibujar lo repetido y la entrega así, sin avisar; a los 38 se rinde con un error.",
   "sangria": "La v0.1.1 (PR n.º 76) aguanta los 74 casos de entonces y el fuzzing (150/150). De la revisión, sin caso propio todavía: una cadena de funciones de tipo 3 con muchos trozos que son la siguiente se carga entera cada vez y crece sin tope (res.blood), y un JPEG 2000 o un JPEG progresivo que dicen medir 32.000 píxeles de lado reservan muchos gigas sin mirar cuántos datos traen. De los 199 casos del 27-12-2026 aguanta 198. De los nuevos se le resisten: funciones_cosidas. De los 211 casos del 28-12-2026 aguanta 210. De los 277 casos del 29-12-2026 aguanta 275. De los nuevos se le resisten: funciones_cien. De los 288 casos del 31-12-2026 aguanta 286.",
-  "sanguina": "La 0.3.0 (PR n.º 197) aguanta los 277 casos y el fuzzing entero (150/150); la 0.1.9 (PR n.º 135) caía en nueve, y están arreglados todos. El truco es sano: a los 30 segundos suelta la página como esté y avisa de que está a medias. Mejor eso que quedarse mirando al techo. Los 288 casos del 31-12-2026 los aguanta todos.",
+  "sanguina": "La 0.3.1 (PR n.º 216) aguanta los 288 casos y el fuzzing entero (150/150), como la 0.3.0; la 0.1.9 (PR n.º 135) caía en nueve, y siguen arreglados todos. El truco es sano: a los 30 segundos suelta la página como esté y avisa de que está a medias. Mejor eso que quedarse mirando al techo.",
   "tartesopdf": "La v0.2.0 (PR n.º 180) aguanta 271 de los 277 casos y el fuzzing entero (150/150); la 0.1.0 aguantaba 266. Se cuelga con cinco de los que multiplican el trabajo (forms_diez_veces, forms_cuartos, devicen_muestras, trazos_anchos, recorte_millones) y se queda sin memoria con objstm_doce, a los 11 s. El último de los cinco y objstm_doce son nuevos: la 0.1.0 los aguantaba. Ya no se atasca con los `endstream` repetidos, con los contenidos llenos de blancos ni con mosaico_estirado. De la revisión, topes que solo cuenta por la salida de errores: más de 32 grupos anidados, 30 grupos knockout anidados, una celda de mosaico cien veces mayor que su paso o más de 70 máscaras suaves a la vez. De los 288 casos del 31-12-2026 aguanta 281. De los nuevos se le resisten: recorte_repetido.",
   "tizona": "La v0.1.3 (PR n.º 145) aguanta los 152 casos y el fuzzing (150/150). De la revisión, comprobado: una anotación a mano alzada sin apariencia, con 20.000 puntos y guiones de medio punto, le hace dar por perdida la página entera (un error limpio), y 400 listas de formulario con una selección de 65.536 números la tienen 11 segundos ocupada. Los 199 casos del 27-12-2026 los aguanta todos. Los 211 casos del 28-12-2026 los aguanta todos. Los 277 casos del 29-12-2026 los aguanta todos. Los 288 casos del 31-12-2026 los aguanta todos.",
   "vitela": "La v0.5.0 (PR n.º 208) aguanta los 288 casos y el fuzzing entero (150/150): pleno, como la 0.4.0. Cuando algo le parece demasiado, lo deja sin pintar y lo cuenta solo por la salida de errores («aviso: …»); a los 80 s se rinde con un error.",

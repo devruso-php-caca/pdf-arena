@@ -52,7 +52,6 @@
  "legio:guiones:1": "Pinta las líneas continuas y se pierde el dibujo: con guiones más gruesos sí respeta la proporción de guion y hueco",
  "pdfjs:malla:1": "Mezcla mal las dos mallas cuando el diccionario lleva /SMask antes que /BM: sale una translúcida encima de la otra. El orden de las claves no significa nada en un PDF",
  "pdfcer:malla:1": "Se salta vértices de las mallas para no pasar de su tope: salen a bloques, con dientes y con trozos de otro color",
- "pdfcer:babel:1": "Corta los mosaicos anidados: faltan los niveles de dentro y el cielo de las celdas sale casi negro en vez de azul",
  "pdfcer:oraculo:1": "Evalúa la función en una rejilla gruesa e interpola: el borde del conjunto sale borroso, a bloques, y se pierden los filamentos y los discos pequeños",
  "pdfcer:firmamento:1": "Evalúa la función en una rejilla muy gruesa e interpola: estrellas borrosas y mal colocadas",
  "corchete:ovillo:1": "Sale una mancha maciza en un lado de la figura, que es simétrica",

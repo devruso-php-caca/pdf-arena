@@ -208,7 +208,7 @@ window.ARENA_PARIENTES = {
     "de": "sangria",
     "tipo": "deriva",
     "que": "casi todo el motor, el de la versión 0.1.1",
-    "prueba": "https://github.com/JorgeAV-ai/FangPDF/blob/v0.1.1/engine/UPSTREAM.md"
+    "prueba": "https://github.com/JorgeAV-ai/FangPDF/blob/v0.1.2/engine/UPSTREAM.md"
    }
   ],
   "pedefeitor": [
