@@ -170,8 +170,8 @@ SANGUINA_BLOOD_SHA256 = 'f211878a859e2c230a952092a10b07979783afc18d68ab321f4ea92
 FANGPDF_TAG = 'v0.1.2'
 FANGPDF_BLOOD = '0.0.21'
 FANGPDF_BLOOD_SHA256 = '6e9ab48ee402bbec2d22ac5fcf414ab01d2fe5faec5a52c6204df1d299245f5a'  # blood-0.0.21-macos-arm64.tar.gz
-# Commit de Haydee que se compila (v0.3.0) y el Odin oficial con el que se compila (ver compilar).
-HAYDEE_COMMIT = '2871ad71e80f060f2c230f93c934607f6e91e68f'
+# Commit de Haydee que se compila (v0.4.3) y el Odin oficial con el que se compila (ver compilar).
+HAYDEE_COMMIT = 'd3873d4f594bc44e36dcfd884cbc862faec72190'
 HAYDEE_ODIN = 'dev-2026-12a'
 HAYDEE_ODIN_SHA256 = '01f5c5149b86472ada5637d78bd8f21d65ff33c50039516bcc6358f321c138a1'  # odin-macos-arm64-dev-2026-12a-christmas.tar.gz
 
