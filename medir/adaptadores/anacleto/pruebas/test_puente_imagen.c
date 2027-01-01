@@ -815,6 +815,178 @@ static void prueba_smask_manda_y_matte(void) {
     pdf_cerrar(d);
 }
 
+static void prueba_imagen_2x2_conserva_alto(void) {
+    static const uint8_t datos[12] = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12};
+    Buf c[1] = {{0}};
+    objeto_imagen(&c[0],
+                  "/Width 2 /Height 2 /BitsPerComponent 8 /ColorSpace /DeviceRGB",
+                  datos, sizeof datos);
+    PdfDoc *d = abrir_pdf(c, 1);
+    FuenteImagen f = {0};
+    b_liberar(&c[0]);
+    COMPROBAR(d != NULL);
+    if (!d) return;
+    COMPROBAR(pdf_imagen_fuente(d, imagen_de(d, 1), &f) == A_OK);
+    COMPROBAR_IGUAL(f.ancho, 2);
+    COMPROBAR_IGUAL(f.alto, 2);
+    COMPROBAR(f.datos != NULL && f.n_datos == sizeof datos);
+    COMPROBAR_IGUAL(f.bpc, 8);
+    COMPROBAR_IGUAL(f.componentes, 3);
+    liberar_fuente(&f);
+    pdf_cerrar(d);
+}
+
+static void prueba_devicen_veinte_y_predictor(void) {
+    // 1 fila de 8 píxeles, 20 componentes de 8 bits, predictor PNG 15 (fila tipo 1 = Sub).
+    uint8_t crudo[1 + 8 * 20];
+    memset(crudo, 0, sizeof crudo);
+    crudo[0] = 1;  // Sub
+    crudo[1] = 200;
+    for (int k = 1; k < 20; k++) crudo[1 + k] = (uint8_t)k;
+    Buf z = {0};
+    zlib_almacenado(&z, crudo, sizeof crudo);
+
+    const char *fn = "{ pop pop pop pop pop pop pop pop pop pop pop pop pop pop pop pop pop pop pop 0 0 }";
+    Buf b = {0};
+    size_t off[6] = {0};
+    b_texto(&b, "%PDF-1.4\n");
+    off[1] = b.n;
+    b_texto(&b, "1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+    off[2] = b.n;
+    b_texto(&b, "2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n");
+    off[3] = b.n;
+    b_texto(&b,
+            "3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 10 10] "
+            "/Resources << /XObject << /Im1 4 0 R >> >> >>\nendobj\n");
+    off[4] = b.n;
+    b_printf(&b,
+             "4 0 obj\n<< /Type /XObject /Subtype /Image /Width 8 /Height 1 "
+             "/BitsPerComponent 8 /ColorSpace [/DeviceN ["
+             "/C0 /C1 /C2 /C3 /C4 /C5 /C6 /C7 /C8 /C9 "
+             "/C10 /C11 /C12 /C13 /C14 /C15 /C16 /C17 /C18 /C19"
+             "] /DeviceRGB 5 0 R] /Filter /FlateDecode "
+             "/DecodeParms << /Predictor 15 /Colors 20 /BitsPerComponent 8 /Columns 8 >> "
+             "/Length %zu >>\nstream\n",
+             z.n);
+    b_datos(&b, z.p, z.n);
+    b_texto(&b, "\nendstream\nendobj\n");
+    b_liberar(&z);
+    off[5] = b.n;
+    b_printf(&b,
+             "5 0 obj\n<< /FunctionType 4 "
+             "/Domain [0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 "
+             "0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1] "
+             "/Range [0 1 0 1 0 1] /Length %zu >>\nstream\n%s\nendstream\nendobj\n",
+             strlen(fn), fn);
+    xref_clasica(&b, off, 6);
+
+    PdfDoc *d = abrir_buf(&b, "devicen_veinte");
+    b_liberar(&b);
+    COMPROBAR(d != NULL);
+    if (!d) return;
+
+    FuenteImagen f = {0};
+    COMPROBAR(pdf_imagen_fuente(d, imagen_de(d, 1), &f) == A_OK);
+    COMPROBAR_IGUAL(f.componentes, 20);
+    COMPROBAR(f.color_convertir_fn != NULL);
+    if (f.color_convertir_fn) {
+        ImagenReducida im = {0};
+        COMPROBAR(imagen_decodificar(&f, 8, 1, &im) == A_OK);
+        if (im.rgb) {
+            // Sub debe haber reconstruido los 8 píxeles a partir del primero (200, 0, 0).
+            COMPROBAR_IGUAL(im.rgb[0], 200);
+            COMPROBAR_IGUAL(im.rgb[1], 0);
+            COMPROBAR_IGUAL(im.rgb[2], 0);
+            COMPROBAR_IGUAL(im.rgb[7 * 3 + 0], 200);
+            COMPROBAR_IGUAL(im.rgb[7 * 3 + 1], 0);
+            COMPROBAR_IGUAL(im.rgb[7 * 3 + 2], 0);
+        }
+        imagen_reducida_liberar(&im);
+    }
+    liberar_fuente(&f);
+    pdf_cerrar(d);
+}
+
+static void prueba_imagen_fuente_def(void) {
+    static const uint8_t rgb128[3] = {128, 128, 128};
+    static const uint8_t gris128[1] = {128};
+    Buf b = {0};
+    size_t off[8] = {0};
+    b_texto(&b, "%PDF-1.4\n");
+    off[1] = b.n;
+    b_texto(&b, "1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+    off[2] = b.n;
+    b_texto(&b, "2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n");
+    off[3] = b.n;
+    b_texto(&b,
+            "3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 10 10] "
+            "/Resources << /XObject << /Im1 4 0 R /Im2 5 0 R >> "
+            "/ColorSpace << /DefaultGray 6 0 R /DefaultRGB 7 0 R >> >> >>\nendobj\n");
+    off[4] = b.n;
+    b_printf(&b,
+             "4 0 obj\n<< /Type /XObject /Subtype /Image /Width 1 /Height 1 "
+             "/BitsPerComponent 8 /ColorSpace /DeviceRGB /Length %zu >>\nstream\n",
+             sizeof rgb128);
+    b_datos(&b, rgb128, sizeof rgb128);
+    b_texto(&b, "\nendstream\nendobj\n");
+    off[5] = b.n;
+    b_printf(&b,
+             "5 0 obj\n<< /Type /XObject /Subtype /Image /Width 1 /Height 1 "
+             "/BitsPerComponent 8 /Length %zu >>\nstream\n",
+             sizeof gris128);
+    b_datos(&b, gris128, sizeof gris128);
+    b_texto(&b, "\nendstream\nendobj\n");
+    off[6] = b.n;
+    b_texto(&b,
+            "6 0 obj\n[/CalGray << /WhitePoint [0.9505 1 1.089] /Gamma 2.2 >>]\nendobj\n");
+    off[7] = b.n;
+    b_texto(&b,
+            "7 0 obj\n[/CalRGB << /WhitePoint [0.9505 1 1.089] /Gamma [2.2 2.2 2.2] >>]\nendobj\n");
+    xref_clasica(&b, off, 8);
+
+    PdfDoc *d = abrir_buf(&b, "imagen_fuente_def");
+    b_liberar(&b);
+    COMPROBAR(d != NULL);
+    if (!d) return;
+
+    PdfPagina *p = pdf_pagina(d, 1);
+    const PdfObj *recursos = p ? pdf_pagina_recursos(p) : NULL;
+    const PdfObj *cs_dic = recursos ? pdf_dict_get(recursos, "ColorSpace") : NULL;
+    const PdfObj *const def_cs[3] = {
+        cs_dic ? pdf_dict_get(cs_dic, "DefaultGray") : NULL,
+        cs_dic ? pdf_dict_get(cs_dic, "DefaultRGB") : NULL,
+        NULL,
+    };
+    if (p) pdf_pagina_libre(p);
+
+    FuenteImagen f = {0};
+    COMPROBAR(pdf_imagen_fuente(d, imagen_de(d, 1), &f) == A_OK);
+    COMPROBAR(f.color_convertir_fn == NULL);
+    liberar_fuente(&f);
+
+    COMPROBAR(pdf_imagen_fuente_def(d, imagen_de(d, 1), &f, def_cs) == A_OK);
+    COMPROBAR(f.color_convertir_fn != NULL);
+    if (f.color_convertir_fn) {
+        ImagenReducida im = {0};
+        COMPROBAR(imagen_decodificar(&f, 1, 1, &im) == A_OK);
+        if (im.rgb) COMPROBAR(im.rgb[0] != 128);
+        imagen_reducida_liberar(&im);
+    }
+    liberar_fuente(&f);
+
+    COMPROBAR(pdf_imagen_fuente_def(d, imagen_de(d, 2), &f, def_cs) == A_OK);
+    COMPROBAR(f.color_convertir_fn != NULL);
+    if (f.color_convertir_fn) {
+        ImagenReducida im = {0};
+        COMPROBAR(imagen_decodificar(&f, 1, 1, &im) == A_OK);
+        if (im.rgb) COMPROBAR(im.rgb[0] != 128);
+        imagen_reducida_liberar(&im);
+    }
+    liberar_fuente(&f);
+
+    pdf_cerrar(d);
+}
+
 int main(void) {
     prueba_rgb_decode();
     prueba_indexed();
@@ -829,6 +1001,9 @@ int main(void) {
     prueba_colores_y_mask_anidada();
     prueba_smask_1bit_y_mask_gray();
     prueba_smask_manda_y_matte();
+    prueba_imagen_2x2_conserva_alto();
+    prueba_devicen_veinte_y_predictor();
+    prueba_imagen_fuente_def();
     printf("%d comprobaciones, %d fallos\n", comprobaciones, fallos);
     return fallos ? 1 : 0;
 }

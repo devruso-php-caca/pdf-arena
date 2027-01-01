@@ -34,7 +34,10 @@ VERSIONES = range(1, figuras.VERSIONES + 1)
 # Lo que se puede alejar un dibujo del otro. Son el mismo: los lectores honrados quedan a menos de 1, y lo que cambia es el
 # suavizado de los bordes o, en el oráculo, el último bit de cada cuenta.
 UMBRAL = 8
-UMBRALES = {'babel': 16}  # quien toma una muestra por píxel la mueve un poco según se escriba un rectángulo (PDFium, 5,4)
+# En babel, quien toma una muestra por píxel la mueve un poco según se escriba un rectángulo (PDFium, 5,4). En el infinito, a
+# quien no entiende el `+` de las funciones PostScript (Poppler, Ghostscript) se le van las hojas a negro, y según la semilla
+# quedaba a 6,7 o a 15: con 8 decidía ella. Todos los demás, a menos de 1,5 en mil versiones.
+UMBRALES = {'babel': 16, 'infinito': 4}
 # Y los guiones, de un tamaño muy por debajo del píxel, se comparan por cuadros de 8x8: con una muestra por píxel (GoodhartPDF)
 # sale el mismo dibujo con otro grano, a 30 de media píxel a píxel y a menos de 5 por cuadros.
 POR_CUADROS = {'guiones'}

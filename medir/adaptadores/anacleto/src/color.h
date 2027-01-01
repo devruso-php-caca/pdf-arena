@@ -82,6 +82,15 @@ struct ColorEspacio {
 // no es un espacio de color que este módulo dibuje (Pattern, por ejemplo).
 ColorEspacio *color_espacio(PdfDoc *d, const PdfObj *obj);
 
+typedef struct {
+    const PdfObj *gris;
+    const PdfObj *rgb;
+    const PdfObj *cmyk;
+} ColorPorDefecto;
+
+ColorEspacio *color_espacio_con_defecto(PdfDoc *d, const PdfObj *obj,
+                                        const ColorPorDefecto *def);
+
 // Convierte un color a RGB de 8 bits. entrada lleva n componentes en las
 // unidades naturales de cada espacio: 0..1 salvo Lab (L de 0 a 100 y a/b en su
 // rango), Indexed (el índice) y DeviceN (un tinte por componente). Los
@@ -185,5 +194,13 @@ void color_espacio_libre(ColorEspacio *cs);
 // espacios de color; sin él, las funciones tipo 4 se ignoran (el espacio se
 // queda sin tinte en vez de inventar uno lineal).
 void color_funcion4(ColorFunc4 fn, void *ctx);
+
+// Carga una función PDF (tipos 0, 2, 3 y 4) o un array de funciones de una
+// salida (ISO 32000-1 §8.7.4.5.3 / §8.7.4.5.4: una por componente de color).
+// Deja en *fn el evaluador y en *ctx el árbol interno; 1 si lo consiguió.
+// El árbol se libera con color_funcion_libre. Cada objeto PDF distinto se
+// analiza una sola vez aunque el DAG lo comparta.
+int color_funcion_cargar(PdfDoc *d, const PdfObj *obj, ColorFuncion *fn, void **ctx);
+void color_funcion_libre(void *ctx);
 
 #endif // ANACLETO_COLOR_H

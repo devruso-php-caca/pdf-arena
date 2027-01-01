@@ -658,23 +658,93 @@ static void prueba_extremos(void) {
     lienzo_libre(redondo);
 }
 
-// Subcamino de longitud cero: el extremo decide si se dibuja un disco, un
-// cuadrado o nada.
+// ISO 32000-1 §8.5.3.1: un `m S` suelto no pinta nada. Un `m h S` o un
+// `m x y l S` de longitud cero sí es un subcamino degenerado (§8.4.3.3).
 static void prueba_extremo_punto(void) {
     Escena e = escena_u8(32, 32);
     pintor_grosor(e.p, 8);
     ruta_mover(e.r, 16, 16);
     pintor_extremo(e.p, EXTREMO_RECTO);
     pintor_trazar(e.p, e.r);
-    comprueba(suma_alfa(e.l) == 0, "punto: el extremo recto no dibuja nada");
+    comprueba(suma_alfa(e.l) == 0, "punto: m S con extremo recto no dibuja nada");
     pintor_extremo(e.p, EXTREMO_REDONDO);
     pintor_trazar(e.p, e.r);
-    espera_alfa(e.l, 16, 16, 255, 0, "punto: el extremo redondo dibuja un disco");
-    espera_alfa(e.l, 12, 12, 0, 0, "punto: la esquina del disco queda fuera");
+    comprueba(suma_alfa(e.l) == 0, "punto: m S con extremo redondo no dibuja nada");
+    pintor_extremo(e.p, EXTREMO_CUADRADO);
+    pintor_trazar(e.p, e.r);
+    comprueba(suma_alfa(e.l) == 0, "punto: m S con extremo cuadrado no pinta nada");
+
+    ruta_reiniciar(e.r);
+    ruta_mover(e.r, 16, 16);
+    ruta_cerrar(e.r);
+    pintor_extremo(e.p, EXTREMO_REDONDO);
+    pintor_trazar(e.p, e.r);
+    espera_alfa(e.l, 16, 16, 255, 0, "punto: m h S redondo dibuja un disco");
+    espera_alfa(e.l, 12, 12, 0, 0, "punto: la esquina del disco de m h queda fuera");
+    lienzo_borrar(e.l);
+    pintor_extremo(e.p, EXTREMO_RECTO);
+    pintor_trazar(e.p, e.r);
+    comprueba(suma_alfa(e.l) == 0, "punto: m h S recto no pinta nada");
     lienzo_borrar(e.l);
     pintor_extremo(e.p, EXTREMO_CUADRADO);
     pintor_trazar(e.p, e.r);
-    comprueba(suma_alfa(e.l) == 0, "punto: el extremo cuadrado no pinta nada (ISO 8.4.3.3)");
+    comprueba(suma_alfa(e.l) == 0, "punto: m h S cuadrado no pinta nada (ISO 8.4.3.3)");
+
+    lienzo_borrar(e.l);
+    ruta_reiniciar(e.r);
+    ruta_mover(e.r, 16, 16);
+    ruta_linea(e.r, 16, 16);
+    pintor_extremo(e.p, EXTREMO_REDONDO);
+    pintor_trazar(e.p, e.r);
+    espera_alfa(e.l, 16, 16, 255, 0, "punto: m x y l S redondo dibuja un disco");
+    lienzo_borrar(e.l);
+    pintor_extremo(e.p, EXTREMO_RECTO);
+    pintor_trazar(e.p, e.r);
+    comprueba(suma_alfa(e.l) == 0, "punto: m x y l S recto no pinta nada");
+    escena_libre(e);
+}
+
+// Polígono de área nula: no se rellena la caja que lo encierra.
+static void prueba_poligono_plano(void) {
+    Escena e = escena_u8(16, 16);
+    ruta_mover(e.r, 0, 0);
+    ruta_linea(e.r, 16, 0);
+    ruta_linea(e.r, 0, 0);
+    ruta_linea(e.r, 0, 16);
+    pintor_rellenar(e.p, e.r, REGLA_NO_NULA);
+    comprueba(suma_alfa(e.l) == 0, "polígono plano: no nula no pinta la caja");
+    lienzo_borrar(e.l);
+    pintor_rellenar(e.p, e.r, REGLA_PAR_IMPAR);
+    comprueba(suma_alfa(e.l) == 0, "polígono plano: par-impar no pinta la caja");
+    escena_libre(e);
+}
+
+// Mil triángulos finos pegados: el atajo de agujas no puede dejar costuras.
+static void prueba_triangulos_pegados(void) {
+    enum { N = 1000, ANCHO = 128, ALTO = 48 };
+    Escena e = escena_u8(ANCHO, ALTO);
+    for (int i = 0; i < N; i++) {
+        double x = 10.0 + i * 0.1;
+        if (i % 2 == 0) {
+            ruta_mover(e.r, x - 0.1, 8);
+            ruta_linea(e.r, x + 0.1, 8);
+            ruta_linea(e.r, x, 40);
+        } else {
+            ruta_mover(e.r, x - 0.1, 40);
+            ruta_linea(e.r, x, 8);
+            ruta_linea(e.r, x + 0.1, 40);
+        }
+        ruta_cerrar(e.r);
+    }
+    pintor_rellenar(e.p, e.r, REGLA_NO_NULA);
+    espera_alfa(e.l, 20, 24, 255, 0, "triángulos pegados: el interior está lleno");
+    espera_alfa(e.l, 60, 24, 255, 0, "triángulos pegados: no hay rendija en el centro");
+    espera_alfa(e.l, 100, 24, 255, 0, "triángulos pegados: el final de la tira está lleno");
+    espera_alfa(e.l, 4, 24, 0, 0, "triángulos pegados: fuera a la izquierda");
+    long llenos = 0;
+    for (int x = 12; x < 108; x++)
+        if (pixel(e.l, x, 24)[3] >= 250) llenos++;
+    comprueba(llenos >= 90, "triángulos pegados: la fila media no tiene huecos");
     escena_libre(e);
 }
 
@@ -880,6 +950,47 @@ static void prueba_guion_subpixel(void) {
     long ideal = area * 255 / 2;
     comprueba(labs(suma_alfa(e.l) - ideal) <= area * 3,
               "guion subpíxel: el tono medio es la fracción encendida");
+    escena_libre(e);
+}
+
+// Fase negativa, guiones de longitud cero y patrón degenerado.
+static void prueba_guion_fase_y_nulos(void) {
+    const double patron[2] = {10, 10};
+    const double nulo[2] = {0, 8};
+    Escena e = escena_u8(64, 24);
+    pintor_grosor(e.p, 2);
+    ruta_mover(e.r, 0, 12);
+    ruta_linea(e.r, 64, 12);
+
+    pintor_guion(e.p, patron, 2, -5);
+    pintor_trazar(e.p, e.r);
+    Lienzo *fase15 = lienzo_nuevo(64, 24);
+    Pintor *p15 = pintor_nuevo(fase15);
+    pintor_grosor(p15, 2);
+    pintor_guion(p15, patron, 2, 15);
+    pintor_trazar(p15, e.r);
+    comprueba(lienzos_iguales(e.l, fase15), "guion: fase -5 equivale a fase 15");
+
+    lienzo_borrar(e.l);
+    pintor_extremo(e.p, EXTREMO_REDONDO);
+    pintor_guion(e.p, nulo, 2, 0);
+    pintor_trazar(e.p, e.r);
+    comprueba(pixel(e.l, 0, 12)[3] > 0, "guion nulo: el remate redondo pinta el punto");
+    comprueba(pixel(e.l, 8, 12)[3] > 0, "guion nulo: el siguiente punto también");
+    comprueba(pixel(e.l, 4, 12)[3] == 0, "guion nulo: el hueco queda vacío");
+
+    lienzo_borrar(e.l);
+    pintor_extremo(e.p, EXTREMO_RECTO);
+    pintor_trazar(e.p, e.r);
+    comprueba(suma_alfa(e.l) == 0, "guion nulo: el remate plano no pinta nada");
+
+    lienzo_borrar(e.l);
+    pintor_extremo(e.p, EXTREMO_CUADRADO);
+    pintor_trazar(e.p, e.r);
+    comprueba(pixel(e.l, 0, 12)[3] > 0, "guion nulo: el remate cuadrado pinta el cuadrado");
+
+    pintor_libre(p15);
+    lienzo_libre(fase15);
     escena_libre(e);
 }
 
@@ -2007,12 +2118,172 @@ static void prueba_puentes_subfilas(void) {
     ruta_libre(r);
 }
 
+static void prueba_guion_impar_repetido(void) {
+    // Un patrón impar [10, 4, 20] debe repetirse como [10, 4, 20, 10, 4, 20]
+    // (periodo 68): ON [0,10), OFF [10,14), ON [14,34), OFF [34,44),
+    // ON [44,48), OFF [48,68), ON [68,78), OFF [78,80).
+    // Si por error se duplica solo el primer elemento ([10,4,20,10], periodo 44),
+    // entonces [44,54) y [58,78) quedarían encendidos.
+    static const double patron[3] = {10, 4, 20};
+    Escena e = escena_u8(96, 32);
+    pintor_grosor(e.p, 6);
+    pintor_extremo(e.p, EXTREMO_RECTO);
+    pintor_guion(e.p, patron, 3, 0);
+    ruta_mover(e.r, 0, 16);
+    ruta_linea(e.r, 80, 16);
+    pintor_trazar(e.p, e.r);
+    espera_alfa(e.l, 46, 16, 255, 0, "guion impar [10,4,20]: ON en [44,48)");
+    espera_alfa(e.l, 51, 16, 0, 0, "guion impar [10,4,20]: OFF en [48,68) (x=51)");
+    espera_alfa(e.l, 60, 16, 0, 0, "guion impar [10,4,20]: OFF en [48,68) (x=60)");
+    espera_alfa(e.l, 72, 16, 255, 0, "guion impar [10,4,20]: ON en [68,78)");
+    escena_libre(e);
+}
+
+static void prueba_devanado_trazos(void) {
+    // 1. Solape punto+guion [0, 10, 16, 10] con extremo redondo y grosor 16
+    //    (radio 8). Punto en x=10 cubre [2,18]; guion [20,36] con casquete
+    //    izquierdo cubre desde x=12. El solape [12,18] debe quedar opaco.
+    static const double patron[4] = {0, 10, 16, 10};
+    Escena d = escena_u8(48, 32);
+    pintor_grosor(d.p, 16);
+    pintor_extremo(d.p, EXTREMO_REDONDO);
+    pintor_guion(d.p, patron, 4, 0);
+    ruta_mover(d.r, 10, 16);
+    ruta_linea(d.r, 40, 16);
+    pintor_trazar(d.p, d.r);
+    espera_alfa(d.l, 10, 16, 255, 0, "devanado trazo: centro del punto");
+    espera_alfa(d.l, 15, 16, 255, 0, "devanado trazo: solape punto+guion sin agujero");
+    espera_alfa(d.l, 28, 16, 255, 0, "devanado trazo: interior del guion");
+    escena_libre(d);
+
+    // 2. Trazo cerrado de dos puntos (m l h) con extremo recto y unión redonda
+    //    de grosor 20 (radio 10): los giros de 180° en (18,24) y (46,24) deben
+    //    tener el mismo devanado negativo que el cuerpo del segmento.
+    Escena c = escena_u8(64, 48);
+    pintor_grosor(c.p, 20);
+    pintor_extremo(c.p, EXTREMO_RECTO);
+    pintor_union(c.p, UNION_REDONDA);
+    ruta_mover(c.r, 18, 24);
+    ruta_linea(c.r, 46, 24);
+    ruta_cerrar(c.r);
+    pintor_trazar(c.p, c.r);
+    espera_alfa(c.l, 13, 24, 255, 0, "devanado trazo: casquete redondo 180 izq");
+    espera_alfa(c.l, 51, 24, 255, 0, "devanado trazo: casquete redondo 180 der");
+    espera_alfa(c.l, 32, 24, 255, 0, "devanado trazo: cuerpo central m l h");
+    escena_libre(c);
+
+    // 3. Giro a la izquierda (cruz > 0): (10,30)->(40,30)->(40,54) con grosor 16
+    //    (h=8), d0=(1,0), d1=(0,1), cruz=+1>0, lado=-1, o0=(40,22), o1=(48,30).
+    //    Un segundo segmento (30,16)->(54,40) en el mismo camino cruza (42,28)
+    //    (dentro del inglete, bisel y arco): no debe cancelarse a blanco.
+    static const TipoUnion uniones[3] = {UNION_MITER, UNION_BISEL, UNION_REDONDA};
+    static const char *nombres[3] = {
+        "devanado trazo: cruz>0 solapado (miter)",
+        "devanado trazo: cruz>0 solapado (bisel)",
+        "devanado trazo: cruz>0 solapado (redonda)",
+    };
+    for (int i = 0; i < 3; i++) {
+        Escena e = escena_u8(64, 64);
+        pintor_grosor(e.p, 16);
+        pintor_union(e.p, uniones[i]);
+        ruta_mover(e.r, 10, 30);
+        ruta_linea(e.r, 40, 30);
+        ruta_linea(e.r, 40, 54);
+        ruta_mover(e.r, 30, 16);
+        ruta_linea(e.r, 54, 40);
+        pintor_trazar(e.p, e.r);
+        espera_alfa(e.l, 42, 28, 255, 0, nombres[i]);
+        escena_libre(e);
+    }
+}
+
+static void prueba_trazo_ida_y_vuelta(void) {
+    const double k = 0.5523, rad = 200.0;
+    const double x0 = 50.0 + rad, y0 = 50.0;
+    const double x1 = 50.0 + rad, y1 = 50.0 + rad * k;
+    const double x2 = 50.0 + rad * k, y2 = 50.0 + rad;
+    const double x3 = 50.0, y3 = 50.0 + rad;
+
+    // 1. Arco cúbico que va y vuelve 1000 veces (r->n >= 64, con deduplicación):
+    //    debe coincidir byte a byte con un único rebote (m c c S, r->n < 64,
+    //    sin deduplicación) para los tres pares extremo+unión.
+    static const struct {
+        TipoExtremo ext;
+        TipoUnion uni;
+        const char *nombre;
+    } casos[3] = {
+        {EXTREMO_REDONDO, UNION_REDONDA, "ida y vuelta: redondo/redonda"},
+        {EXTREMO_CUADRADO, UNION_MITER, "ida y vuelta: cuadrado/miter"},
+        {EXTREMO_RECTO, UNION_MITER, "ida y vuelta: recto/miter"},
+    };
+    for (int i = 0; i < 3; i++) {
+        Escena ref = escena_u8(280, 280);
+        pintor_grosor(ref.p, 6);
+        pintor_extremo(ref.p, casos[i].ext);
+        pintor_union(ref.p, casos[i].uni);
+        ruta_mover(ref.r, x0, y0);
+        ruta_curva(ref.r, x1, y1, x2, y2, x3, y3);
+        ruta_curva(ref.r, x2, y2, x1, y1, x0, y0);
+        ruta_curva(ref.r, x1, y1, x2, y2, x3, y3);
+        pintor_trazar(ref.p, ref.r);
+
+        Escena rep = escena_u8(280, 280);
+        pintor_grosor(rep.p, 6);
+        pintor_extremo(rep.p, casos[i].ext);
+        pintor_union(rep.p, casos[i].uni);
+        ruta_mover(rep.r, x0, y0);
+        ruta_curva(rep.r, x1, y1, x2, y2, x3, y3);
+        for (int j = 0; j < 500; j++) {
+            ruta_curva(rep.r, x2, y2, x1, y1, x0, y0);
+            ruta_curva(rep.r, x1, y1, x2, y2, x3, y3);
+        }
+        pintor_trazar(rep.p, rep.r);
+
+        comprueba(lienzos_iguales(ref.l, rep.l), casos[i].nombre);
+        comprueba(suma_alfa(rep.l) > 0, "ida y vuelta: pinta cobertura");
+        escena_libre(ref);
+        escena_libre(rep);
+    }
+
+    // 2. Trazo cerrado de ida y vuelta (r->n = 102 >= 64, con deduplicación):
+    //    debe coincidir byte a byte con m c c h S (r->n = 4 < 64) sin NaN ni
+    //    exceso de cobertura.
+    Escena c_ref = escena_u8(280, 280);
+    pintor_grosor(c_ref.p, 6);
+    pintor_extremo(c_ref.p, EXTREMO_REDONDO);
+    pintor_union(c_ref.p, UNION_REDONDA);
+    ruta_mover(c_ref.r, x0, y0);
+    ruta_curva(c_ref.r, x1, y1, x2, y2, x3, y3);
+    ruta_curva(c_ref.r, x2, y2, x1, y1, x0, y0);
+    ruta_cerrar(c_ref.r);
+    pintor_trazar(c_ref.p, c_ref.r);
+
+    Escena c_rep = escena_u8(280, 280);
+    pintor_grosor(c_rep.p, 6);
+    pintor_extremo(c_rep.p, EXTREMO_REDONDO);
+    pintor_union(c_rep.p, UNION_REDONDA);
+    ruta_mover(c_rep.r, x0, y0);
+    ruta_curva(c_rep.r, x1, y1, x2, y2, x3, y3);
+    for (int j = 0; j < 50; j++) {
+        ruta_curva(c_rep.r, x2, y2, x1, y1, x0, y0);
+        if (j + 1 < 50) ruta_curva(c_rep.r, x1, y1, x2, y2, x3, y3);
+    }
+    ruta_cerrar(c_rep.r);
+    pintor_trazar(c_rep.p, c_rep.r);
+
+    comprueba(lienzos_iguales(c_ref.l, c_rep.l), "ida y vuelta cerrado: igual a m c c h S");
+    escena_libre(c_ref);
+    escena_libre(c_rep);
+}
+
 int main(void) {
     prueba_diag();
     prueba_nulos();
     prueba_rect_exacto();
     prueba_rect_parcial();
     prueba_rect_degenerado();
+    prueba_poligono_plano();
+    prueba_triangulos_pegados();
     prueba_recorte();
     prueba_pila_recorte();
     prueba_mascara_recorte();
@@ -2032,6 +2303,7 @@ int main(void) {
     prueba_guiones();
     prueba_escala_guion();
     prueba_guion_subpixel();
+    prueba_guion_fase_y_nulos();
     prueba_matrices();
     prueba_coordenadas_enormes();
     prueba_ruta_muchos_puntos();
@@ -2057,6 +2329,9 @@ int main(void) {
     prueba_deforme();
     prueba_roseta_trazo_sin_franjas();
     prueba_puentes_subfilas();
+    prueba_guion_impar_repetido();
+    prueba_devanado_trazos();
+    prueba_trazo_ida_y_vuelta();
     if (fallos == 0) {
         printf("raster: %d comprobaciones, todo correcto\n", comprobaciones);
         return 0;

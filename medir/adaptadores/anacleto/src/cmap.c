@@ -14,6 +14,14 @@
 #define CMAP_MAX_ENTRADAS 65536u
 #define CMAP_MAX_HEX_BYTES 64u
 #define CMAP_MAX_POOL ((size_t)1u << 20)
+#define CMAP_MAX_HERENCIA 16
+
+// Tablas predefinidas de Adobe (cmap_datos.c, BSD-3-Clause).
+int cmap_predef_buscar_id(const char *nombre, int *wmode_out);
+int cmap_predef_wmode(int id);
+int cmap_predef_decodificar(int id, const uint8_t *s, size_t n, uint32_t *cid_out,
+                            size_t *consumidos);
+uint32_t cmap_predef_cid_a_unicode(const char *ordering, uint32_t cid);
 
 typedef struct {
     uint8_t lo[4];
@@ -51,7 +59,10 @@ typedef enum {
 struct CMap {
     int identidad;
     CMapPredef predef;
+    int predef_id;     // índice en cmap_datos.c o -1
     int wmode;
+    int tiene_wmode;
+    const CMap *padre; // prestado (/UseCMap)
 
     CMapEspacio *espacios;
     size_t n_espacios, cap_espacios;
@@ -61,6 +72,12 @@ struct CMap {
     CMapCidRango *cid_rangos;
     size_t n_cid_rangos, cap_cid_rangos;
     int cid_rangos_disjuntos;
+
+    CMapCidRango *notdef_chars;
+    size_t n_notdef_chars, cap_notdef_chars;
+    CMapCidRango *notdef_rangos;
+    size_t n_notdef_rangos, cap_notdef_rangos;
+    int notdef_rangos_disjuntos;
 
     CMapBfRango *bf_chars;
     size_t n_bf_chars, cap_bf_chars;
@@ -331,6 +348,23 @@ static int cmap_agrega_cid(CMap *cm, uint32_t lo, uint32_t hi, uint8_t len, uint
     return 0;
 }
 
+static int cmap_agrega_notdef(CMap *cm, uint32_t lo, uint32_t hi, uint8_t len, uint32_t base) {
+    if (lo > hi || len < 1 || len > 4) return 0;
+    if (cm->n_notdef_chars + cm->n_notdef_rangos >= CMAP_MAX_ENTRADAS) return 0;
+    if (lo == hi) {
+        if (reserva_array((void **)&cm->notdef_chars, &cm->cap_notdef_chars, cm->n_notdef_chars,
+                          sizeof *cm->notdef_chars) != 0)
+            return -1;
+        cm->notdef_chars[cm->n_notdef_chars++] = (CMapCidRango){lo, hi, base, len};
+    } else {
+        if (reserva_array((void **)&cm->notdef_rangos, &cm->cap_notdef_rangos, cm->n_notdef_rangos,
+                          sizeof *cm->notdef_rangos) != 0)
+            return -1;
+        cm->notdef_rangos[cm->n_notdef_rangos++] = (CMapCidRango){lo, hi, base, len};
+    }
+    return 0;
+}
+
 static int cmap_agrega_bf(CMap *cm, uint32_t lo, uint32_t hi, const Token *dst) {
     if (lo > hi || dst->demasiado_largo || dst->nbytes == 0) return 0;
     if (cm->n_bf_chars + cm->n_bf_rangos >= CMAP_MAX_ENTRADAS) return 0;
@@ -439,6 +473,34 @@ static void cmap_prepara_indices(CMap *cm) {
         cm->cid_rangos_disjuntos = 1;
     }
 
+    if (cm->n_notdef_chars > 1)
+        qsort(cm->notdef_chars, cm->n_notdef_chars, sizeof *cm->notdef_chars, cmp_cid_char);
+    if (cm->n_notdef_rangos > 1) {
+        CMapCidRango *copia =
+            (CMapCidRango *)malloc(cm->n_notdef_rangos * sizeof *copia);
+        if (copia) {
+            memcpy(copia, cm->notdef_rangos, cm->n_notdef_rangos * sizeof *copia);
+            qsort(copia, cm->n_notdef_rangos, sizeof *copia, cmp_cid_char);
+            int disj = 1;
+            for (size_t i = 1; i < cm->n_notdef_rangos; i++) {
+                if (copia[i - 1].len == copia[i].len && copia[i - 1].hi >= copia[i].lo) {
+                    disj = 0;
+                    break;
+                }
+            }
+            if (disj) {
+                free(cm->notdef_rangos);
+                cm->notdef_rangos = copia;
+                cm->cap_notdef_rangos = cm->n_notdef_rangos;
+                cm->notdef_rangos_disjuntos = 1;
+            } else {
+                free(copia);
+            }
+        }
+    } else if (cm->n_notdef_rangos == 1) {
+        cm->notdef_rangos_disjuntos = 1;
+    }
+
     if (cm->n_bf_chars > 1)
         qsort(cm->bf_chars, cm->n_bf_chars, sizeof *cm->bf_chars, cmp_bf_rango);
     if (cm->n_bf_rangos > 1) {
@@ -542,6 +604,61 @@ static int parse_cidrange(CMap *cm, const uint8_t **p, const uint8_t *fin) {
     return 0;
 }
 
+static int parse_notdefchar(CMap *cm, const uint8_t **p, const uint8_t *fin) {
+    for (;;) {
+        Token cod = siguiente_token(p, fin);
+        if (es_fin_seccion(&cod, "endnotdefchar")) break;
+        if (cod.tipo != TOK_HEX) continue;
+        const uint8_t *g = *p;
+        Token cid = siguiente_token(p, fin);
+        if (es_fin_seccion(&cid, "endnotdefchar")) break;
+        if (cid.tipo != TOK_NUM) {
+            *p = g;
+            continue;
+        }
+        if (!cod.demasiado_largo && cod.nbytes >= 1 && cod.nbytes <= 4 &&
+            !cid.negativo && !cid.demasiado_largo && cid.num <= UINT32_MAX) {
+            uint32_t v = bytes_a_u32(cod.bytes, cod.nbytes);
+            if (cmap_agrega_notdef(cm, v, v, (uint8_t)cod.nbytes, (uint32_t)cid.num) != 0)
+                return -1;
+        }
+    }
+    return 0;
+}
+
+static int parse_notdefrange(CMap *cm, const uint8_t **p, const uint8_t *fin) {
+    for (;;) {
+        Token lo = siguiente_token(p, fin);
+        if (es_fin_seccion(&lo, "endnotdefrange")) break;
+        if (lo.tipo != TOK_HEX) continue;
+        const uint8_t *g1 = *p;
+        Token hi = siguiente_token(p, fin);
+        if (es_fin_seccion(&hi, "endnotdefrange")) break;
+        if (hi.tipo != TOK_HEX) {
+            *p = g1;
+            continue;
+        }
+        const uint8_t *g2 = *p;
+        Token cid = siguiente_token(p, fin);
+        if (es_fin_seccion(&cid, "endnotdefrange")) break;
+        if (cid.tipo != TOK_NUM) {
+            *p = g2;
+            continue;
+        }
+        if (!lo.demasiado_largo && !hi.demasiado_largo &&
+            lo.nbytes >= 1 && lo.nbytes <= 4 && lo.nbytes == hi.nbytes &&
+            !cid.negativo && !cid.demasiado_largo && cid.num <= UINT32_MAX) {
+            uint32_t lv = bytes_a_u32(lo.bytes, lo.nbytes);
+            uint32_t hv = bytes_a_u32(hi.bytes, hi.nbytes);
+            if (lv <= hv) {
+                if (cmap_agrega_notdef(cm, lv, hv, (uint8_t)lo.nbytes, (uint32_t)cid.num) != 0)
+                    return -1;
+            }
+        }
+    }
+    return 0;
+}
+
 static int parse_bfchar(CMap *cm, const uint8_t **p, const uint8_t *fin) {
     for (;;) {
         Token cod = siguiente_token(p, fin);
@@ -611,7 +728,9 @@ CMap *cmap_identidad(int wmode) {
     if (!cm) return NULL;
     cm->identidad = 1;
     cm->predef = CMAP_PREDEF_ID2;
+    cm->predef_id = -1;
     cm->wmode = wmode ? 1 : 0;
+    cm->tiene_wmode = 1;
     return cm;
 }
 
@@ -620,14 +739,15 @@ CMap *cmap_identidad_1byte(int wmode) {
     if (!cm) return NULL;
     cm->identidad = 2;
     cm->predef = CMAP_PREDEF_ID1;
+    cm->predef_id = -1;
     cm->wmode = wmode ? 1 : 0;
+    cm->tiene_wmode = 1;
     return cm;
 }
 
-// ponytail: los CMap CJK predefinidos decodifican las fronteras multibyte y
-// los códigos UTF-16/UCS-2/brutos sin incrustar las tablas Adobe CID (~MiB);
-// si hace falta fidelidad CID->Unicode en fuentes no incrustadas sin ToUnicode,
-// añadir tablas compactas por ordenación (Japan1/Korea1/GB1/CNS1).
+// ponytail: los CMap Adobe-{GB1,CNS1,Japan1,Korea1}-UCS2 (mapeo inverso
+// CID->Unicode) y Uni*-UTF32-* se reconocen aquí por nombre/wmode; sus tablas
+// masivas inversas no se incrustan porque /ToUnicode suele ir en el PDF.
 static int cmap_clasificar_nombre(const char *s, size_t n, CMapPredef *predef_out,
                                   int *wmode_out) {
     if (!s || n == 0) return 0;
@@ -660,12 +780,22 @@ static int cmap_clasificar_nombre(const char *s, size_t n, CMapPredef *predef_ou
         *wmode_out = 1;
         return 1;
     }
+    if (strcmp(nom, "Adobe-GB1-UCS2") == 0 || strcmp(nom, "Adobe-CNS1-UCS2") == 0 ||
+        strcmp(nom, "Adobe-Japan1-UCS2") == 0 || strcmp(nom, "Adobe-Korea1-UCS2") == 0) {
+        *predef_out = CMAP_PREDEF_ID2;
+        *wmode_out = 0;
+        return 1;
+    }
 
     int wm = 0;
     size_t base_n = n;
     if (n >= 2 && nom[n - 2] == '-' && (nom[n - 1] == 'H' || nom[n - 1] == 'V')) {
         wm = (nom[n - 1] == 'V') ? 1 : 0;
         base_n = n - 2;
+    } else if (strcmp(nom, "H") == 0 || strcmp(nom, "V") == 0) {
+        *predef_out = CMAP_PREDEF_EUC_JP;
+        *wmode_out = (nom[0] == 'V') ? 1 : 0;
+        return 1;
     } else {
         return 0;
     }
@@ -689,7 +819,7 @@ static int cmap_clasificar_nombre(const char *s, size_t n, CMapPredef *predef_ou
             return 1;
         }
     }
-    if (strcmp(nom, "EUC") == 0) {
+    if (strcmp(nom, "EUC") == 0 || strcmp(nom, "78-EUC") == 0 || strcmp(nom, "78") == 0) {
         *predef_out = CMAP_PREDEF_EUC_JP;
         *wmode_out = wm;
         return 1;
@@ -702,6 +832,7 @@ static int cmap_clasificar_nombre(const char *s, size_t n, CMapPredef *predef_ou
     }
     if (strcmp(nom, "90ms-RKSJ") == 0 || strcmp(nom, "90msp-RKSJ") == 0 ||
         strcmp(nom, "90pv-RKSJ") == 0 || strcmp(nom, "83pv-RKSJ") == 0 ||
+        strcmp(nom, "78ms-RKSJ") == 0 || strcmp(nom, "78-RKSJ") == 0 ||
         strcmp(nom, "Add-RKSJ") == 0 || strcmp(nom, "Ext-RKSJ") == 0 ||
         strcmp(nom, "RKSJ") == 0) {
         *predef_out = CMAP_PREDEF_RKSJ;
@@ -716,7 +847,8 @@ static int cmap_clasificar_nombre(const char *s, size_t n, CMapPredef *predef_ou
         return 1;
     }
     if (strcmp(nom, "B5pc") == 0 || strcmp(nom, "ETen-B5") == 0 ||
-        strcmp(nom, "ETenms-B5") == 0 || strcmp(nom, "HKscs-B5") == 0) {
+        strcmp(nom, "ETenms-B5") == 0 || strcmp(nom, "HKscs-B5") == 0 ||
+        strcmp(nom, "CNS-EUC") == 0) {
         *predef_out = CMAP_PREDEF_BIG5;
         *wmode_out = wm;
         return 1;
@@ -724,13 +856,30 @@ static int cmap_clasificar_nombre(const char *s, size_t n, CMapPredef *predef_ou
     return 0;
 }
 
-static CMap *cmap_crear_predef(CMapPredef predef, int wmode) {
+static int cmap_buscar_predef_tabla(const char *s, size_t n, int *wmode_out) {
+    if (!s || n == 0) return -1;
+    if (s[0] == '/') {
+        s++;
+        n--;
+    }
+    if (n == 0 || n >= 64) return -1;
+    char nom[64];
+    memcpy(nom, s, n);
+    nom[n] = '\0';
+    return cmap_predef_buscar_id(nom, wmode_out);
+}
+
+static CMap *cmap_crear_predef(CMapPredef predef, int predef_id, int wmode) {
     CMap *cm = (CMap *)calloc(1, sizeof *cm);
     if (!cm) return NULL;
     cm->predef = predef;
-    if (predef == CMAP_PREDEF_ID2) cm->identidad = 1;
-    else if (predef == CMAP_PREDEF_ID1) cm->identidad = 2;
+    cm->predef_id = predef_id;
+    if (predef_id < 0) {
+        if (predef == CMAP_PREDEF_ID2) cm->identidad = 1;
+        else if (predef == CMAP_PREDEF_ID1) cm->identidad = 2;
+    }
     cm->wmode = wmode ? 1 : 0;
+    cm->tiene_wmode = 1;
     return cm;
 }
 
@@ -741,13 +890,16 @@ CMap *cmap_parse(const uint8_t *datos, size_t n) {
     while (p < fin && es_blanco(*p)) p++;
     while (fin > p && es_blanco(fin[-1])) fin--;
     size_t tn = (size_t)(fin - p);
-    CMapPredef predef = CMAP_PREDEF_NINGUNO;
     int predef_wm = 0;
+    int pid = cmap_buscar_predef_tabla((const char *)p, tn, &predef_wm);
+    if (pid >= 0) return cmap_crear_predef(CMAP_PREDEF_NINGUNO, pid, predef_wm);
+    CMapPredef predef = CMAP_PREDEF_NINGUNO;
     if (cmap_clasificar_nombre((const char *)p, tn, &predef, &predef_wm))
-        return cmap_crear_predef(predef, predef_wm);
+        return cmap_crear_predef(predef, -1, predef_wm);
 
     CMap *cm = (CMap *)calloc(1, sizeof *cm);
     if (!cm) return NULL;
+    cm->predef_id = -1;
     int es_cmap = 0;
     char ult_nombre[64] = {0};
     int tiene_ult_nombre = 0;
@@ -760,6 +912,7 @@ CMap *cmap_parse(const uint8_t *datos, size_t n) {
             Token val = siguiente_token(&p, fin);
             if (val.tipo == TOK_NUM) {
                 cm->wmode = (val.num != 0 || val.negativo) ? 1 : 0;
+                cm->tiene_wmode = 1;
                 es_cmap = 1;
             } else {
                 p = g;
@@ -776,14 +929,21 @@ CMap *cmap_parse(const uint8_t *datos, size_t n) {
             continue;
         }
         if (strcmp(tok.nombre, "usecmap") == 0 && tiene_ult_nombre) {
-            CMapPredef up = CMAP_PREDEF_NINGUNO;
             int uw = 0;
-            if (cmap_clasificar_nombre(ult_nombre, strlen(ult_nombre), &up, &uw)) {
-                cm->predef = up;
-                if (up == CMAP_PREDEF_ID2) cm->identidad = 1;
-                else if (up == CMAP_PREDEF_ID1) cm->identidad = 2;
-                if (!cm->wmode) cm->wmode = uw;
+            int upid = cmap_predef_buscar_id(ult_nombre, &uw);
+            if (upid >= 0) {
+                cm->predef_id = upid;
+                if (!cm->tiene_wmode) cm->wmode = uw;
                 es_cmap = 1;
+            } else {
+                CMapPredef up = CMAP_PREDEF_NINGUNO;
+                if (cmap_clasificar_nombre(ult_nombre, strlen(ult_nombre), &up, &uw)) {
+                    cm->predef = up;
+                    if (up == CMAP_PREDEF_ID2) cm->identidad = 1;
+                    else if (up == CMAP_PREDEF_ID1) cm->identidad = 2;
+                    if (!cm->tiene_wmode) cm->wmode = uw;
+                    es_cmap = 1;
+                }
             }
             tiene_ult_nombre = 0;
             continue;
@@ -800,6 +960,12 @@ CMap *cmap_parse(const uint8_t *datos, size_t n) {
         } else if (strcmp(tok.nombre, "begincidrange") == 0) {
             es_cmap = 1;
             if (parse_cidrange(cm, &p, fin) != 0) goto fallo;
+        } else if (strcmp(tok.nombre, "beginnotdefchar") == 0) {
+            es_cmap = 1;
+            if (parse_notdefchar(cm, &p, fin) != 0) goto fallo;
+        } else if (strcmp(tok.nombre, "beginnotdefrange") == 0) {
+            es_cmap = 1;
+            if (parse_notdefrange(cm, &p, fin) != 0) goto fallo;
         } else if (strcmp(tok.nombre, "beginbfchar") == 0) {
             es_cmap = 1;
             if (parse_bfchar(cm, &p, fin) != 0) goto fallo;
@@ -822,14 +988,32 @@ void cmap_libre(CMap *cm) {
     free(cm->espacios);
     free(cm->cid_chars);
     free(cm->cid_rangos);
+    free(cm->notdef_chars);
+    free(cm->notdef_rangos);
     free(cm->bf_chars);
     free(cm->bf_rangos);
     free(cm->pool);
     free(cm);
 }
 
+void cmap_establecer_padre(CMap *cm, const CMap *padre) {
+    if (!cm || cm == padre) return;
+    // Protección contra ciclos: comprueba que `cm` no aparezca en la cadena de `padre`.
+    const CMap *cur = padre;
+    for (int i = 0; i < CMAP_MAX_HERENCIA && cur; i++, cur = cur->padre) {
+        if (cur == cm) return;
+    }
+    cm->padre = padre;
+    if (!cm->tiene_wmode && padre) cm->wmode = padre->wmode;
+}
+
 int cmap_wmode(const CMap *cm) {
-    return cm ? cm->wmode : 0;
+    if (!cm) return 0;
+    const CMap *cur = cm;
+    for (int i = 0; i < CMAP_MAX_HERENCIA && cur; i++, cur = cur->padre) {
+        if (cur->tiene_wmode) return cur->wmode;
+    }
+    return cm->wmode;
 }
 
 static int cmap_busca_cid(const CMap *cm, uint32_t cod, uint8_t len, uint32_t *cid_out) {
@@ -1001,22 +1185,46 @@ static int cmap_decodificar_predef(CMapPredef predef, const uint8_t *s, size_t n
     }
 }
 
-int cmap_decodificar(const CMap *cm, const uint8_t *s, size_t n, uint32_t *cid_out,
-                     size_t *consumidos) {
-    if (cid_out) *cid_out = 0;
-    if (consumidos) *consumidos = 0;
-    if (!cm || !s || n == 0) return 0;
-    if (cm->n_espacios == 0 && cm->n_cid_chars == 0 && cm->n_cid_rangos == 0) {
-        if (cm->predef != CMAP_PREDEF_NINGUNO)
-            return cmap_decodificar_predef(cm->predef, s, n, cid_out, consumidos);
-        if (cm->identidad == 2)
-            return cmap_decodificar_predef(CMAP_PREDEF_ID1, s, n, cid_out, consumidos);
-        if (cm->identidad)
-            return cmap_decodificar_predef(CMAP_PREDEF_ID2, s, n, cid_out, consumidos);
+static int cmap_busca_notdef(const CMap *cm, uint32_t cod, uint8_t len, uint32_t *cid_out) {
+    size_t lo = 0, hi = cm->n_notdef_chars;
+    while (lo < hi) {
+        size_t mid = lo + (hi - lo) / 2;
+        const CMapCidRango *e = &cm->notdef_chars[mid];
+        if (e->len < len || (e->len == len && e->lo < cod)) lo = mid + 1;
+        else if (e->len > len || e->lo > cod) hi = mid;
+        else {
+            if (cid_out) *cid_out = e->base;
+            return 1;
+        }
     }
+    // ISO 32000-1 §9.7.6.3: notdefrange mapea todo el intervalo al mismo CID base.
+    if (cm->notdef_rangos_disjuntos) {
+        lo = 0;
+        hi = cm->n_notdef_rangos;
+        while (lo < hi) {
+            size_t mid = lo + (hi - lo) / 2;
+            const CMapCidRango *r = &cm->notdef_rangos[mid];
+            if (r->len < len || (r->len == len && r->hi < cod)) lo = mid + 1;
+            else if (r->len > len || r->lo > cod) hi = mid;
+            else {
+                if (cid_out) *cid_out = r->base;
+                return 1;
+            }
+        }
+    } else {
+        for (size_t i = cm->n_notdef_rangos; i-- > 0;) {
+            const CMapCidRango *r = &cm->notdef_rangos[i];
+            if (r->len == len && cod >= r->lo && cod <= r->hi) {
+                if (cid_out) *cid_out = r->base;
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
 
-    uint8_t mejor_len = 0;
-    for (uint8_t l = 1; l <= 4 && l <= n && mejor_len == 0; l++) {
+static uint8_t cmap_busca_espacio(const CMap *cm, const uint8_t *s, size_t n) {
+    for (uint8_t l = 1; l <= 4 && l <= n; l++) {
         for (size_t i = 0; i < cm->n_espacios; i++) {
             const CMapEspacio *e = &cm->espacios[i];
             if (e->len != l) continue;
@@ -1027,32 +1235,94 @@ int cmap_decodificar(const CMap *cm, const uint8_t *s, size_t n, uint32_t *cid_o
                     break;
                 }
             }
-            if (dentro) {
-                mejor_len = l;
-                break;
-            }
+            if (dentro) return l;
         }
     }
+    return 0;
+}
+
+static int cmap_decodificar_nodo(const CMap *cm, const uint8_t *s, size_t n,
+                                 uint32_t *cid_out, size_t *cons_out) {
+    if (cm->n_espacios == 0 && cm->n_cid_chars == 0 && cm->n_cid_rangos == 0) {
+        if (cm->predef_id >= 0)
+            return cmap_predef_decodificar(cm->predef_id, s, n, cid_out, cons_out);
+        if (cm->predef != CMAP_PREDEF_NINGUNO)
+            return cmap_decodificar_predef(cm->predef, s, n, cid_out, cons_out);
+        if (cm->identidad == 2)
+            return cmap_decodificar_predef(CMAP_PREDEF_ID1, s, n, cid_out, cons_out);
+        if (cm->identidad)
+            return cmap_decodificar_predef(CMAP_PREDEF_ID2, s, n, cid_out, cons_out);
+        return 0;
+    }
+
+    uint8_t mejor_len = cmap_busca_espacio(cm, s, n);
     if (mejor_len == 0) {
         if (cm->n_espacios == 0) {
             for (uint8_t l = 1; l <= 4 && l <= n; l++) {
                 uint32_t cod = bytes_a_u32(s, l);
                 if (cmap_busca_cid(cm, cod, l, cid_out)) {
+                    if (cons_out) *cons_out = l;
+                    return 1;
+                }
+            }
+            if (cm->predef_id >= 0)
+                return cmap_predef_decodificar(cm->predef_id, s, n, cid_out, cons_out);
+            if (cm->predef != CMAP_PREDEF_NINGUNO)
+                return cmap_decodificar_predef(cm->predef, s, n, cid_out, cons_out);
+        }
+        return 0;
+    }
+    if (cons_out) *cons_out = mejor_len;
+    uint32_t cod = bytes_a_u32(s, mejor_len);
+    if (cmap_busca_cid(cm, cod, mejor_len, cid_out)) return 1;
+    if (cm->predef_id >= 0)
+        return cmap_predef_decodificar(cm->predef_id, s, n, cid_out, cons_out);
+    if (cm->predef != CMAP_PREDEF_NINGUNO)
+        return cmap_decodificar_predef(cm->predef, s, n, cid_out, cons_out);
+    return 0;
+}
+
+int cmap_decodificar(const CMap *cm, const uint8_t *s, size_t n, uint32_t *cid_out,
+                     size_t *consumidos) {
+    if (cid_out) *cid_out = 0;
+    if (consumidos) *consumidos = 0;
+    if (!cm || !s || n == 0) return 0;
+
+    // 1. Mapeo real (cidchar/cidrange/predefinido) recorriendo la cadena /UseCMap.
+    size_t mejor_cons = 0;
+    const CMap *cur = cm;
+    for (int paso = 0; paso < CMAP_MAX_HERENCIA && cur; paso++, cur = cur->padre) {
+        size_t c = 0;
+        if (cmap_decodificar_nodo(cur, s, n, cid_out, &c)) {
+            if (consumidos) *consumidos = c > 0 ? c : 1;
+            return 1;
+        }
+        if (mejor_cons == 0 && c > 0) mejor_cons = c;
+    }
+
+    // 2. Respaldo notdefchar/notdefrange (ISO 32000-1 §9.7.6.2).
+    cur = cm;
+    for (int paso = 0; paso < CMAP_MAX_HERENCIA && cur; paso++, cur = cur->padre) {
+        if (cur->n_notdef_chars == 0 && cur->n_notdef_rangos == 0) continue;
+        uint8_t len = cur->n_espacios > 0 ? cmap_busca_espacio(cur, s, n) : 0;
+        if (len > 0) {
+            uint32_t cod = bytes_a_u32(s, len);
+            if (cmap_busca_notdef(cur, cod, len, cid_out)) {
+                if (consumidos) *consumidos = len;
+                return 1;
+            }
+        } else {
+            for (uint8_t l = 1; l <= 4 && l <= n; l++) {
+                uint32_t cod = bytes_a_u32(s, l);
+                if (cmap_busca_notdef(cur, cod, l, cid_out)) {
                     if (consumidos) *consumidos = l;
                     return 1;
                 }
             }
-            if (cm->predef != CMAP_PREDEF_NINGUNO)
-                return cmap_decodificar_predef(cm->predef, s, n, cid_out, consumidos);
         }
-        if (consumidos) *consumidos = 1;
-        return 0;
     }
-    if (consumidos) *consumidos = mejor_len;
-    uint32_t cod = bytes_a_u32(s, mejor_len);
-    if (cmap_busca_cid(cm, cod, mejor_len, cid_out)) return 1;
-    if (cm->predef != CMAP_PREDEF_NINGUNO)
-        return cmap_decodificar_predef(cm->predef, s, n, cid_out, consumidos);
+
+    if (consumidos) *consumidos = mejor_cons > 0 ? mejor_cons : 1;
     return 0;
 }
 
@@ -1095,8 +1365,8 @@ static int cmap_bf_resuelve(const CMap *cm, const CMapBfRango *r, uint32_t cod,
     return out;
 }
 
-int cmap_unicode(const CMap *cm, uint32_t cid_o_cod, uint32_t *uni_out, int max_uni) {
-    if (!cm || !uni_out || max_uni <= 0) return 0;
+static int cmap_unicode_nodo(const CMap *cm, uint32_t cid_o_cod, uint32_t *uni_out,
+                             int max_uni) {
     size_t lo = 0, hi = cm->n_bf_chars;
     while (lo < hi) {
         size_t mid = lo + (hi - lo) / 2;
@@ -1123,4 +1393,18 @@ int cmap_unicode(const CMap *cm, uint32_t cid_o_cod, uint32_t *uni_out, int max_
         }
     }
     return 0;
+}
+
+int cmap_unicode(const CMap *cm, uint32_t cid_o_cod, uint32_t *uni_out, int max_uni) {
+    if (!cm || !uni_out || max_uni <= 0) return 0;
+    const CMap *cur = cm;
+    for (int paso = 0; paso < CMAP_MAX_HERENCIA && cur; paso++, cur = cur->padre) {
+        int n = cmap_unicode_nodo(cur, cid_o_cod, uni_out, max_uni);
+        if (n > 0) return n;
+    }
+    return 0;
+}
+
+uint32_t cmap_cid_a_unicode(const char *ordering, uint32_t cid) {
+    return cmap_predef_cid_a_unicode(ordering, cid);
 }

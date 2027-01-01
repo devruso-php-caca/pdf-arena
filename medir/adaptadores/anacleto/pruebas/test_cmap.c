@@ -214,24 +214,28 @@ static void prueba_predef_cjk_y_1byte(void) {
         cmap_libre(cm);
     }
 
-    // 2. UniJIS-UTF16-H/V: 2 bytes BMP y par subrogado de 4 bytes.
+    // 2. UniJIS-UTF16-V: 2 bytes BMP -> CID real de Adobe, y par subrogado.
     cm = parse_str("UniJIS-UTF16-V");
     comprueba(cm != NULL && cmap_wmode(cm) == 1, "UniJIS-UTF16-V wmode 1");
     if (cm) {
         uint32_t cid = 0;
         size_t cons = 0;
         const uint8_t bmp[] = {0x30, 0x42};
-        const uint8_t sur[] = {0xD8, 0x3D, 0xDE, 0x00};
+        const uint8_t sur_jp[] = {0xD8, 0x42, 0xDF, 0x9F};  // U+20B9F -> CID 13803
+        const uint8_t sur_unmap[] = {0xD8, 0x3D, 0xDE, 0x00};  // U+1F600 sin CID
         comprueba(cmap_decodificar(cm, bmp, sizeof bmp, &cid, &cons) == 1 &&
-                      cid == 0x3042u && cons == 2,
-                  "UniJIS-UTF16-V BMP");
-        comprueba(cmap_decodificar(cm, sur, sizeof sur, &cid, &cons) == 1 &&
-                      cid == 0x1F600u && cons == 4,
-                  "UniJIS-UTF16-V par subrogado");
+                      cid == 843u && cons == 2,
+                  "UniJIS-UTF16-V BMP あ -> CID 843");
+        comprueba(cmap_decodificar(cm, sur_jp, sizeof sur_jp, &cid, &cons) == 1 &&
+                      cid == 13803u && cons == 4,
+                  "UniJIS-UTF16-V plano 2 U+20B9F -> CID 13803");
+        comprueba(cmap_decodificar(cm, sur_unmap, sizeof sur_unmap, &cid, &cons) == 0 &&
+                      cons == 4,
+                  "UniJIS-UTF16-V emoji sin CID consume 4 bytes");
         cmap_libre(cm);
     }
 
-    // 3. UniKS-UCS2-H / UniGB-UCS2-H / UniCNS-UCS2-H: 2 bytes BE.
+    // 3. UniKS-UCS2-H / UniGB-UTF16-H / UniCNS-UTF16-H: CIDs reales de Adobe.
     cm = parse_str("/UniKS-UCS2-H");
     comprueba(cm != NULL && cmap_wmode(cm) == 0, "UniKS-UCS2-H parse");
     if (cm) {
@@ -239,12 +243,34 @@ static void prueba_predef_cjk_y_1byte(void) {
         size_t cons = 0;
         const uint8_t kr[] = {0xAC, 0x00};
         comprueba(cmap_decodificar(cm, kr, sizeof kr, &cid, &cons) == 1 &&
-                      cid == 0xAC00u && cons == 2,
-                  "UniKS-UCS2-H Hangul");
+                      cid == 1086u && cons == 2,
+                  "UniKS-UCS2-H Hangul 가 -> CID 1086");
+        cmap_libre(cm);
+    }
+    cm = parse_str("/UniCNS-UTF16-H");
+    comprueba(cm != NULL && cmap_wmode(cm) == 0, "UniCNS-UTF16-H parse");
+    if (cm) {
+        uint32_t cid = 0;
+        size_t cons = 0;
+        const uint8_t sur_cns[] = {0xD8, 0x42, 0xDF, 0x9F};  // U+20B9F -> CID 19057
+        comprueba(cmap_decodificar(cm, sur_cns, sizeof sur_cns, &cid, &cons) == 1 &&
+                      cid == 19057u && cons == 4,
+                  "UniCNS-UTF16-H plano 2 U+20B9F -> CID 19057");
+        cmap_libre(cm);
+    }
+    cm = parse_str("/UniGB-UTF16-H");
+    comprueba(cm != NULL && cmap_wmode(cm) == 0, "UniGB-UTF16-H parse");
+    if (cm) {
+        uint32_t cid = 0;
+        size_t cons = 0;
+        const uint8_t zhong[] = {0x4E, 0x2D};  // 中 -> CID 4559
+        comprueba(cmap_decodificar(cm, zhong, sizeof zhong, &cid, &cons) == 1 &&
+                      cid == 4559u && cons == 2,
+                  "UniGB-UTF16-H 中 -> CID 4559");
         cmap_libre(cm);
     }
 
-    // 4. EUC-H: mezcla 1 byte ASCII y 2 bytes EUC-JP.
+    // 4. EUC-H: mezcla 1 byte ASCII y 2 bytes EUC-JP con CIDs reales.
     cm = parse_str("EUC-H");
     comprueba(cm != NULL && cmap_wmode(cm) == 0, "EUC-H parse");
     if (cm) {
@@ -252,44 +278,121 @@ static void prueba_predef_cjk_y_1byte(void) {
         size_t cons = 0;
         const uint8_t mix[] = {'A', 0xA4, 0xA2, 0x8E, 0xB1};
         comprueba(cmap_decodificar(cm, mix, sizeof mix, &cid, &cons) == 1 &&
-                      cid == 'A' && cons == 1,
-                  "EUC-H ASCII 1 byte");
+                      cid == 264u && cons == 1,
+                  "EUC-H ASCII 'A' -> CID 264");
         comprueba(cmap_decodificar(cm, mix + 1, sizeof mix - 1, &cid, &cons) == 1 &&
-                      cid == 0xA4A2u && cons == 2,
-                  "EUC-H kanji/kana 2 bytes");
+                      cid == 843u && cons == 2,
+                  "EUC-H あ 2 bytes -> CID 843");
         comprueba(cmap_decodificar(cm, mix + 3, sizeof mix - 3, &cid, &cons) == 1 &&
-                      cid == 0x8EB1u && cons == 2,
-                  "EUC-H katakana 0x8E 2 bytes");
+                      cid == 343u && cons == 2,
+                  "EUC-H ｱ 0x8E 2 bytes -> CID 343");
         cmap_libre(cm);
     }
 
-    // 5. 90ms-RKSJ-H (Shift-JIS): 1 byte ASCII, 1 byte halfwidth katakana, 2 bytes SJIS.
+    // 5. 90ms-RKSJ-H (Shift-JIS): CIDs reales.
     cm = parse_str("90ms-RKSJ-H");
     comprueba(cm != NULL && cmap_wmode(cm) == 0, "90ms-RKSJ-H parse");
     if (cm) {
         uint32_t cid = 0;
         size_t cons = 0;
-        const uint8_t sj[] = {'Z', 0xB1, 0x82, 0xA0};
+        const uint8_t sj[] = {'Z', 0xB1, 0x82, 0xA0, 0x93, 0xFA};
         comprueba(cmap_decodificar(cm, sj, sizeof sj, &cid, &cons) == 1 &&
-                      cid == 'Z' && cons == 1,
-                  "90ms-RKSJ-H ASCII 1 byte");
+                      cid == 289u && cons == 1,
+                  "90ms-RKSJ-H 'Z' -> CID 289");
         comprueba(cmap_decodificar(cm, sj + 1, sizeof sj - 1, &cid, &cons) == 1 &&
-                      cid == 0xB1u && cons == 1,
-                  "90ms-RKSJ-H halfwidth katakana 1 byte");
+                      cid == 343u && cons == 1,
+                  "90ms-RKSJ-H ｱ -> CID 343");
         comprueba(cmap_decodificar(cm, sj + 2, sizeof sj - 2, &cid, &cons) == 1 &&
-                      cid == 0x82A0u && cons == 2,
-                  "90ms-RKSJ-H 2 bytes");
+                      cid == 843u && cons == 2,
+                  "90ms-RKSJ-H あ -> CID 843");
+        comprueba(cmap_decodificar(cm, sj + 4, sizeof sj - 4, &cid, &cons) == 1 &&
+                      cid == 3284u && cons == 2,
+                  "90ms-RKSJ-H 日 -> CID 3284");
         cmap_libre(cm);
     }
 
-    // 6. KSC-EUC-H, GB-EUC-H, B5pc-H, ETen-B5-H y usecmap.
-    const char *nombres[] = {"KSC-EUC-H", "GB-EUC-H", "B5pc-H", "ETen-B5-H", "UniGB-UTF16-H",
-                             "UniCNS-UTF16-H"};
-    for (size_t i = 0; i < sizeof nombres / sizeof nombres[0]; i++) {
-        cm = parse_str(nombres[i]);
-        comprueba(cm != NULL, "predef CJK reconocido");
+    // 6. Tablas exactas GBK-EUC-H, ETen-B5-H, KSC-EUC-H, CNS-EUC-H (4 bytes), H y GBK2K-H.
+    {
+        uint32_t cid = 0;
+        size_t cons = 0;
+        const uint8_t gbk[] = {0xD6, 0xD0};
+        const uint8_t b5[] = {0xA4, 0xA4};
+        const uint8_t ksc[] = {0xB0, 0xA1};
+        const uint8_t cns4[] = {0x8E, 0xA2, 0xA1, 0xA1};
+        const uint8_t jish[] = {0x24, 0x22};
+
+        cm = parse_str("GBK-EUC-H");
+        comprueba(cm != NULL && cmap_decodificar(cm, gbk, 2, &cid, &cons) == 1 &&
+                      cid == 4559u && cons == 2,
+                  "GBK-EUC-H D6D0 -> CID 4559");
+        cmap_libre(cm);
+
+        cm = parse_str("GBK2K-H");
+        comprueba(cm != NULL && cmap_decodificar(cm, gbk, 2, &cid, &cons) == 1 &&
+                      cid == 4559u && cons == 2,
+                  "GBK2K-H D6D0 -> CID 4559");
+        cmap_libre(cm);
+
+        cm = parse_str("ETen-B5-H");
+        comprueba(cm != NULL && cmap_decodificar(cm, b5, 2, &cid, &cons) == 1 &&
+                      cid == 661u && cons == 2,
+                  "ETen-B5-H A4A4 -> CID 661");
+        cmap_libre(cm);
+
+        cm = parse_str("KSC-EUC-H");
+        comprueba(cm != NULL && cmap_decodificar(cm, ksc, 2, &cid, &cons) == 1 &&
+                      cid == 1086u && cons == 2,
+                  "KSC-EUC-H B0A1 -> CID 1086");
+        cmap_libre(cm);
+
+        cm = parse_str("CNS-EUC-H");
+        comprueba(cm != NULL && cmap_decodificar(cm, cns4, 4, &cid, &cons) == 1 &&
+                      cid == 5996u && cons == 4,
+                  "CNS-EUC-H 4 bytes 8EA2A1A1 -> CID 5996");
+        cmap_libre(cm);
+
+        cm = parse_str("H");
+        comprueba(cm != NULL && cmap_wmode(cm) == 0 &&
+                      cmap_decodificar(cm, jish, 2, &cid, &cons) == 1 &&
+                      cid == 843u && cons == 2,
+                  "H 2422 -> CID 843");
         cmap_libre(cm);
     }
+
+    // 7. Todos los nombres Adobe requeridos se reconocen con su WMode correcto.
+    const char *nombres_h[] = {
+        "GB-EUC-H", "GBpc-EUC-H", "GBK-EUC-H", "GBKp-EUC-H", "GBK2K-H",
+        "UniGB-UCS2-H", "UniGB-UTF16-H", "Adobe-GB1-UCS2",
+        "B5pc-H", "HKscs-B5-H", "ETen-B5-H", "ETenms-B5-H", "CNS-EUC-H",
+        "UniCNS-UCS2-H", "UniCNS-UTF16-H", "Adobe-CNS1-UCS2",
+        "83pv-RKSJ-H", "90ms-RKSJ-H", "90msp-RKSJ-H", "90pv-RKSJ-H",
+        "Add-RKSJ-H", "EUC-H", "Ext-RKSJ-H", "78-EUC-H", "78-H",
+        "78ms-RKSJ-H", "78-RKSJ-H", "H", "UniJIS-UCS2-H", "UniJIS-UCS2-HW-H",
+        "UniJIS-UTF16-H", "UniJIS2004-UTF16-H", "Adobe-Japan1-UCS2",
+        "KSC-EUC-H", "KSCms-UHC-H", "KSCms-UHC-HW-H", "KSCpc-EUC-H",
+        "UniKS-UCS2-H", "UniKS-UTF16-H", "Adobe-Korea1-UCS2",
+    };
+    for (size_t i = 0; i < sizeof nombres_h / sizeof nombres_h[0]; i++) {
+        cm = parse_str(nombres_h[i]);
+        comprueba(cm != NULL && cmap_wmode(cm) == 0, "predef CJK H reconocido");
+        cmap_libre(cm);
+    }
+    const char *nombres_v[] = {
+        "GB-EUC-V", "GBpc-EUC-V", "GBK-EUC-V", "GBKp-EUC-V", "GBK2K-V",
+        "UniGB-UCS2-V", "UniGB-UTF16-V", "B5pc-V", "HKscs-B5-V", "ETen-B5-V",
+        "ETenms-B5-V", "CNS-EUC-V", "UniCNS-UCS2-V", "UniCNS-UTF16-V",
+        "90ms-RKSJ-V", "90msp-RKSJ-V", "Add-RKSJ-V", "EUC-V", "Ext-RKSJ-V",
+        "78-EUC-V", "78-V", "78ms-RKSJ-V", "78-RKSJ-V", "V", "UniJIS-UCS2-V",
+        "UniJIS-UCS2-HW-V", "UniJIS-UTF16-V", "UniJIS2004-UTF16-V",
+        "KSC-EUC-V", "KSCms-UHC-V", "KSCms-UHC-HW-V", "UniKS-UCS2-V",
+        "UniKS-UTF16-V",
+    };
+    for (size_t i = 0; i < sizeof nombres_v / sizeof nombres_v[0]; i++) {
+        cm = parse_str(nombres_v[i]);
+        comprueba(cm != NULL && cmap_wmode(cm) == 1, "predef CJK V reconocido");
+        cmap_libre(cm);
+    }
+
     cm = parse_str("begincmap\n/OneByteIdentityH usecmap\nendcmap\n");
     comprueba(cm != NULL, "usecmap OneByteIdentityH");
     if (cm) {
@@ -302,6 +405,147 @@ static void prueba_predef_cjk_y_1byte(void) {
     }
 }
 
+static void prueba_usecmap_herencia_y_notdef(void) {
+    // Cadena de 3 niveles (/UseCMap): abuelo -> padre -> hijo (solo abuelo trae codespace).
+    static const char *s_abuelo =
+        "begincmap\n"
+        "1 begincodespacerange <0000> <FFFF> endcodespacerange\n"
+        "1 begincidchar <3000> 10 endcidchar\n"
+        "1 begincidchar <4000> 20 endcidchar\n"
+        "endcmap\n";
+    static const char *s_padre =
+        "begincmap\n"
+        "1 begincidchar <4000> 22 endcidchar\n"
+        "1 begincidchar <5000> 30 endcidchar\n"
+        "endcmap\n";
+    static const char *s_hijo =
+        "begincmap\n"
+        "/WMode 0 def\n"
+        "1 begincidchar <6000> 40 endcidchar\n"
+        "1 beginnotdefrange <8000> <8FFF> 77 endnotdefrange\n"
+        "endcmap\n";
+    CMap *abuelo = parse_str(s_abuelo);
+    CMap *padre = parse_str(s_padre);
+    CMap *hijo = parse_str(s_hijo);
+    comprueba(abuelo && padre && hijo, "herencia parse 3 niveles");
+    if (abuelo && padre && hijo) {
+        cmap_establecer_padre(padre, abuelo);
+        cmap_establecer_padre(hijo, padre);
+        // Intento de ciclo debe ignorarse.
+        cmap_establecer_padre(abuelo, hijo);
+
+        uint32_t cid = 0;
+        size_t cons = 0;
+        const uint8_t c3[] = {0x30, 0x00};
+        const uint8_t c4[] = {0x40, 0x00};
+        const uint8_t c5[] = {0x50, 0x00};
+        const uint8_t c6[] = {0x60, 0x00};
+        const uint8_t nd1[] = {0x80, 0x00};
+        const uint8_t nd2[] = {0x85, 0x42};
+        comprueba(cmap_decodificar(hijo, c3, 2, &cid, &cons) == 1 && cid == 10u && cons == 2,
+                  "herencia abuelo <3000>");
+        comprueba(cmap_decodificar(hijo, c4, 2, &cid, &cons) == 1 && cid == 22u && cons == 2,
+                  "herencia padre pisa abuelo <4000>");
+        comprueba(cmap_decodificar(hijo, c5, 2, &cid, &cons) == 1 && cid == 30u && cons == 2,
+                  "herencia padre <5000>");
+        comprueba(cmap_decodificar(hijo, c6, 2, &cid, &cons) == 1 && cid == 40u && cons == 2,
+                  "herencia hijo <6000>");
+        // notdefrange devuelve CID constante (77), sin sumar offset.
+        comprueba(cmap_decodificar(hijo, nd1, 2, &cid, &cons) == 1 && cid == 77u && cons == 2,
+                  "notdefrange inicio -> CID 77");
+        comprueba(cmap_decodificar(hijo, nd2, 2, &cid, &cons) == 1 && cid == 77u && cons == 2,
+                  "notdefrange interior -> CID constante 77");
+    }
+    cmap_libre(hijo);
+    cmap_libre(padre);
+    cmap_libre(abuelo);
+
+    // /WMode 0 explícito en hijo no debe ser pisado por usecmap de un CMap -V.
+    CMap *w0 = parse_str("begincmap\n/WMode 0 def\n/90ms-RKSJ-V usecmap\nendcmap\n");
+    comprueba(w0 != NULL && cmap_wmode(w0) == 0, "WMode 0 explícito sobrevive a usecmap -V");
+    cmap_libre(w0);
+
+    // /WMode ausente hereda el WMode del usecmap -V.
+    CMap *w1 = parse_str("begincmap\n/90ms-RKSJ-V usecmap\nendcmap\n");
+    comprueba(w1 != NULL && cmap_wmode(w1) == 1, "WMode ausente hereda 1 de usecmap -V");
+    cmap_libre(w1);
+
+    // UTF-8 mixto 1..4 bytes (códigos Unicode de los planos altos).
+    static const char *s_utf8 =
+        "begincmap\n"
+        "4 begincodespacerange\n"
+        "<00> <7F>\n<C280> <DFBF>\n<E08080> <EFBFBF>\n<F0808080> <F4BFBFBF>\n"
+        "endcodespacerange\n"
+        "7 begincidchar\n"
+        "<20> 10\n<41> 1\n<C3A1> 2\n<D090> 11\n<E4B8AD> 12\n<F09F9880> 3\n<F09EA480> 13\n"
+        "endcidchar\n"
+        "endcmap\n";
+    CMap *u8 = parse_str(s_utf8);
+    comprueba(u8 != NULL, "UTF-8 parse");
+    if (u8) {
+        uint32_t cid = 0;
+        size_t cons = 0;
+        const uint8_t sp[] = {0x20, 0x41};
+        const uint8_t b1[] = {0x41};
+        const uint8_t b2[] = {0xC3, 0xA1};
+        const uint8_t b2_cyr[] = {0xD0, 0x90};
+        const uint8_t b3_cjk[] = {0xE4, 0xB8, 0xAD};
+        const uint8_t b3_unmap[] = {0xE4, 0xB8, 0xAE};
+        const uint8_t b4[] = {0xF0, 0x9F, 0x98, 0x80};
+        const uint8_t b4_adlam[] = {0xF0, 0x9E, 0xA4, 0x80};
+        comprueba(cmap_decodificar(u8, sp, sizeof sp, &cid, &cons) == 1 && cid == 10u && cons == 1,
+                  "UTF-8 1 byte 0x20");
+        comprueba(cmap_decodificar(u8, b1, 1, &cid, &cons) == 1 && cid == 1u && cons == 1,
+                  "UTF-8 1 byte 0x41");
+        comprueba(cmap_decodificar(u8, b2, 2, &cid, &cons) == 1 && cid == 2u && cons == 2,
+                  "UTF-8 2 bytes Latin");
+        comprueba(cmap_decodificar(u8, b2_cyr, 2, &cid, &cons) == 1 && cid == 11u && cons == 2,
+                  "UTF-8 2 bytes Cyrillic");
+        comprueba(cmap_decodificar(u8, b3_cjk, 3, &cid, &cons) == 1 && cid == 12u && cons == 3,
+                  "UTF-8 3 bytes CJK");
+        comprueba(cmap_decodificar(u8, b3_unmap, 3, &cid, &cons) == 0 && cons == 3,
+                  "UTF-8 3 bytes sin mapeo consume 3");
+        comprueba(cmap_decodificar(u8, b4, 4, &cid, &cons) == 1 && cid == 3u && cons == 4,
+                  "UTF-8 4 bytes emoji");
+        comprueba(cmap_decodificar(u8, b4_adlam, 4, &cid, &cons) == 1 && cid == 13u && cons == 4,
+                  "UTF-8 4 bytes Adlam");
+        cmap_libre(u8);
+    }
+}
+
+static void prueba_cid_a_unicode(void) {
+    // Japan1 (UniJIS-UTF16-H): BMP y planos suplementarios desde cmap_datos.c.
+    comprueba(cmap_cid_a_unicode("Japan1", 1u) == 0x20u, "Japan1 CID 1 -> U+0020");
+    comprueba(cmap_cid_a_unicode("Japan1", 34u) == 0x41u, "Japan1 CID 34 -> U+0041");
+    comprueba(cmap_cid_a_unicode("Japan1", 10004u) == 0x1F110u, "Japan1 CID 10004 -> U+1F110");
+    comprueba(cmap_cid_a_unicode("Japan1", 17671u) == 0x22B4Fu, "Japan1 CID 17671 -> U+22B4F");
+
+    // GB1 (UniGB-UTF16-H): BMP y planos suplementarios desde cmap_datos.c.
+    comprueba(cmap_cid_a_unicode("GB1", 1u) == 0x20u, "GB1 CID 1 -> U+0020");
+    comprueba(cmap_cid_a_unicode("GB1", 34u) == 0x41u, "GB1 CID 34 -> U+0041");
+    comprueba(cmap_cid_a_unicode("GB1", 30382u) == 0x23C97u, "GB1 CID 30382 -> U+23C97");
+    comprueba(cmap_cid_a_unicode("GB1", 30561u) == 0x2CDADu, "GB1 CID 30561 -> U+2CDAD");
+
+    // CNS1 (UniCNS-UTF16-H): prefiere entradas BMP sobre planos suplementarios.
+    comprueba(cmap_cid_a_unicode("CNS1", 1u) == 0x20u, "CNS1 CID 1 -> U+0020");
+    comprueba(cmap_cid_a_unicode("CNS1", 34u) == 0x41u, "CNS1 CID 34 -> U+0041");
+    comprueba(cmap_cid_a_unicode("CNS1", 17884u) == 0xF4DDu, "CNS1 CID 17884 -> U+F4DD");
+    comprueba(cmap_cid_a_unicode("CNS1", 18594u) == 0xEC54u, "CNS1 CID 18594 -> U+EC54");
+
+    // Korea1 (UniKS-UTF16-H): solo BMP en Adobe UniKS-UTF16-H.
+    comprueba(cmap_cid_a_unicode("Korea1", 1u) == 0x20u, "Korea1 CID 1 -> U+0020");
+    comprueba(cmap_cid_a_unicode("Korea1", 34u) == 0x41u, "Korea1 CID 34 -> U+0041");
+    comprueba(cmap_cid_a_unicode("Korea1", 1026u) == 0x0401u, "Korea1 CID 1026 -> U+0401");
+    comprueba(cmap_cid_a_unicode("Korea1", 264u) == 0xFF01u, "Korea1 CID 264 -> U+FF01");
+
+    // Casos borde / desconocidos.
+    comprueba(cmap_cid_a_unicode("Identity", 1u) == 0u, "Identity -> 0");
+    comprueba(cmap_cid_a_unicode(NULL, 1u) == 0u, "NULL ordering -> 0");
+    comprueba(cmap_cid_a_unicode("Unknown1", 1u) == 0u, "Unknown1 -> 0");
+    comprueba(cmap_cid_a_unicode("Japan1", 0u) == 0u, "CID 0 -> 0");
+    comprueba(cmap_cid_a_unicode("Japan1", 999999u) == 0u, "CID fuera de rango -> 0");
+}
+
 int main(void) {
     prueba_type0_cmap();
     prueba_espacios_mixtos_y_bytes();
@@ -311,6 +555,8 @@ int main(void) {
     prueba_bf_array_y_subrogados();
     prueba_borde();
     prueba_predef_cjk_y_1byte();
+    prueba_usecmap_herencia_y_notdef();
+    prueba_cid_a_unicode();
     if (fallos) {
         fprintf(stderr, "%d fallo(s)\n", fallos);
         return 1;

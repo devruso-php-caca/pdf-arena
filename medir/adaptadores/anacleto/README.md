@@ -49,6 +49,12 @@ El protocolo del adaptador es el de `medir/adaptadores/comun.h`.
 - Dibujo contra MuPDF en variantes pequeñas de los monstruos: `python3 medir/test_anacleto.py --generar`
   (en CI; genera los PDFs, no en local)
 
+## Novedades en 0.8.0
+
+- **Conformidad ISO y color**: soporte de espacios por defecto (`/DefaultGray`, `/DefaultRGB`, `/DefaultCMYK`) en paletas, tintas planas e imágenes entre páginas, imágenes en línea con espacios con nombre (`DeviceN`), imágenes y predictores PNG de hasta 32 tintas, `3 Tr` en fuentes Type 3, patrones en trazos de texto, anclaje de mosaicos heredados, prioridad de `/SMask` de imagen, recorte de `/BBox` giradas en sombreados, grupos knockout en bloques de texto `BT..ET`, guiones dinámicos sin recorte a 64 elementos y evaluación directa por píxel en sombreados tipo 1 sin lote.
+- **Estabilidad y memoria**: tope anti-bomba de `768 MiB` en flujos Flate y `/Contents`, caché LRU de imágenes reducidas y caché de Forms puros anidados sin `/ExtGState`, deduplicación exacta de segmentos y uniones en trazos repetidos sin guiones, y grosor de trazo de `0 w` ajustado en texturas supermuestreadas.
+- **Fuentes, CMap y corrientes**: CMaps Adobe CJK predefinidos con conversión inversa CID→Unicode y UTF-16BE, duplicación correcta de guiones impares y devanado negativo uniforme en trazos, escala de trazo de texto basada solo en CTM, y soporte de `/CA`, `/BM` y respaldo `/V` en apariencias `/Annots`.
+
 ## Novedades en 0.7.0
 
 - **Conformidad ISO**: correcciones en `funcion_trece` (`color.c`), `axial_nulo` y `malla_relleno` (`sombra.c`), `jpeg_colortransform` (`jpeg.c`), `imagen_matte` y `smask_manda` (`imagen.c`, `puente_imagen.c`), `inline_ei` (`contenido.c`, `dispositivo.c`) y `knockout_anidado` (`trans.c`, `dispositivo.c`).

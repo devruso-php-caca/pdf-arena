@@ -88,8 +88,8 @@ int main(int argc, char **argv) {
         return 2;
     }
 
-    /* El motor informa la versión de su API (la 0.1.0 de kret-pdf-engine); la de KriptaPDF es la etiqueta
-     * fijada en el CMakeLists.txt, sin la «v» inicial y con espacios donde la etiqueta lleva «_» (v1.0.0 -> 1.0.0,
+    /* El motor informa la versión de su API (la 0.1.0 de kret-pdf-engine); la de KriptaPDF es el nombre
+     * de la edición, en el CMakeLists.txt, sin la «v» inicial y con espacios donde el nombre lleva «_» (v1.0.0 -> 1.0.0,
      * The_Fellowship_of_the_Ring -> The Fellowship of the Ring). Si se compiló una copia local, se dice. */
     char version[160];
 #ifdef KRIPTAPDF_REF

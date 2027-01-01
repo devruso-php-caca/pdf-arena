@@ -139,10 +139,15 @@ AEstado imagen_dibujar_reducida(const ImagenReducida *im, Lienzo *l, Matriz m, R
 AEstado imagen_dibujar(PdfDoc *d, const PdfObj *obj, Lienzo *l, Matriz m, Rect clip);
 AEstado imagen_dibujar_color(PdfDoc *d, const PdfObj *obj, Lienzo *l, Matriz m, Rect clip,
                              Color relleno);
+AEstado imagen_dibujar_color_def(PdfDoc *d, const PdfObj *obj, Lienzo *l,
+                                 Matriz m, Rect clip, Color relleno,
+                                 const PdfObj *const def_cs[3]);
 
 // Puente con el analizador: rellena f con el diccionario y el flujo de obj
 // (resolviendo referencias, /SMask, /Mask, ICCBased -> /Alternate, etc.). Lo
 // implementa el módulo del analizador o el adaptador de la arena.
 AEstado pdf_imagen_fuente(PdfDoc *d, const PdfObj *obj, FuenteImagen *f);
+AEstado pdf_imagen_fuente_def(PdfDoc *d, const PdfObj *obj, FuenteImagen *f,
+                              const PdfObj *const def_cs[3]);
 
 #endif  // ANACLETO_IMAGEN_H

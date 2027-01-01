@@ -637,6 +637,39 @@ static void prueba_bbox_lejana(void) {
     patron_libre(p);
 }
 
+typedef struct {
+    int nceldas;
+    int vio_negativo;
+    int cubrio_marca;
+} MarcaLejos;
+
+static void anota_marca_lejos(void *ctx, const Patron *hijo, Matriz m, Rect region) {
+    (void)hijo;
+    (void)region;
+    MarcaLejos *ml = ctx;
+    ml->nceldas++;
+    if (m.e < -90.0) ml->vio_negativo = 1;
+    // La marca [97.85, 99.35] x [0, 2.5] desplazada por m debe poder caer cerca de x=10.
+    double mx0 = m.e + 97.85, mx1 = m.e + 99.35;
+    if (mx0 <= 11.0 && mx1 >= 9.0 && m.f >= 0.0 && m.f <= 5.0) ml->cubrio_marca = 1;
+}
+
+static void prueba_mosaico_marca_lejos(void) {
+    // BBox [0 0 187.65 2.95], XStep=0.95, YStep=1.95 (~197.5x paso) en [0,200]^2.
+    Patron *p = patron_nuevo();
+    patron_bbox(p, (Rect){0.0, 0.0, 187.65, 2.95});
+    patron_paso(p, 0.95, 1.95);
+    MarcaLejos ml = {0};
+    PintorPatron *pp = pintor_patron_nuevo(8);
+    patron_pintar(pp, p, matriz_identidad(), (Rect){0.0, 0.0, 200.0, 200.0},
+                  anota_marca_lejos, &ml);
+    COMPRUEBA(ml.nceldas == 42432);
+    COMPRUEBA(ml.vio_negativo == 1);
+    COMPRUEBA(ml.cubrio_marca == 1);
+    pintor_patron_libre(pp);
+    patron_libre(p);
+}
+
 // ------------------------------------------------------------------ main
 
 int main(void) {
@@ -645,6 +678,7 @@ int main(void) {
     prueba_bbox_menor_que_paso();
     prueba_bbox_mayor_que_paso();
     prueba_bbox_lejana();
+    prueba_mosaico_marca_lejos();
     prueba_bbox_desplazada();
     prueba_paso_negativo();
     prueba_matriz_del_patron();

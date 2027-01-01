@@ -373,7 +373,7 @@ static void prueba_qq_profundo(void) {
 
     // Un q más que el tope de la pila de estado: error de límite, no caída.
     Buf c = {0};
-    for (int i = 0; i < 65537; i++) b_texto(&c, "q ");
+    for (int i = 0; i < 262145; i++) b_texto(&c, "q ");
     Grabador g2;
     memset(&g2, 0, sizeof g2);
     e = ejecuta_bytes(&g2, c.p, c.n, NULL);
@@ -559,11 +559,11 @@ static void prueba_imagenes_inline(void) {
 // PDF mínimo con tres páginas y una cadena de Forms que se llama de una en una.
 
 enum {
-    FORM_N = 257,                         // Forms de la cadena
-    OBJ_RECURSOS = 6,                     // un único diccionario de recursos
-    OBJ_CONTENIDO = 7,                    // 7, 8 y 9: contenido de las páginas
-    OBJ_FORM_1 = 10,                      // 10..266: F1..F257
-    OBJ_FORM_BUCLE = OBJ_FORM_1 + FORM_N,  // 267: el Form que se pinta a sí mismo
+    FORM_N = 513,                          // Forms de la cadena
+    OBJ_RECURSOS = 6,                      // un único diccionario de recursos
+    OBJ_CONTENIDO = 7,                     // 7, 8 y 9: contenido de las páginas
+    OBJ_FORM_1 = 10,                       // 10..522: F1..F513
+    OBJ_FORM_BUCLE = OBJ_FORM_1 + FORM_N,  // 523: el Form que se pinta a sí mismo
     OBJ_ULTIMO = OBJ_FORM_BUCLE,
 };
 
@@ -600,7 +600,7 @@ static void escribe_formularios(Buf *b, size_t *off) {
     for (int k = 1; k <= FORM_N; k++) b_printf(b, "/F%d %d 0 R ", k, OBJ_FORM_1 + k - 1);
     b_printf(b, "/Yo %d 0 R >> >>\nendobj\n", OBJ_FORM_BUCLE);
 
-    // Página 1: 256 Forms (empieza en F2); página 2: 257 (empieza en F1);
+    // Página 1: 512 Forms (empieza en F2); página 2: 513 (empieza en F1);
     // página 3: el Form que se pinta a sí mismo.
     static const char *contenidos[3] = {"/F2 Do 0 0 m f", "/F1 Do", "/Yo Do"};
     for (int i = 0; i < 3; i++) {
@@ -674,7 +674,7 @@ static void prueba_formularios(void) {
     COMPROBAR(e == A_OK && doc != NULL, "formularios: abre el PDF mínimo (%d)", (int)e);
     if (!doc) return;
 
-    // Cadena de 256 Forms: justo el tope por defecto.
+    // Cadena de 512 Forms: justo el tope por defecto.
     PdfPagina *pagina = pdf_pagina(doc, 1);
     COMPROBAR(pagina != NULL, "formularios: página 1");
     if (pagina) {
@@ -682,19 +682,19 @@ static void prueba_formularios(void) {
         memset(&g, 0, sizeof g);
         Dispositivo d = dispositivo_grabador();
         e = contenido_ejecutar(doc, pagina, &d, &g);
-        COMPROBAR(e == A_OK, "formularios: 256 niveles terminan (%d)", (int)e);
-        COMPROBAR(g.n_recortar == 256, "formularios: 256 cajas recortadas (%d)",
+        COMPROBAR(e == A_OK, "formularios: 512 niveles terminan (%d)", (int)e);
+        COMPROBAR(g.n_recortar == 512, "formularios: 512 cajas recortadas (%d)",
                   g.n_recortar);
-        // El Form del fondo pinta con los 256 recortes acumulados; el relleno
+        // El Form del fondo pinta con los 512 recortes acumulados; el relleno
         // de la página, ya fuera de la cadena, sin ninguno.
         COMPROBAR(g.n_rellenar == 2, "formularios: dos rellenos (%d)", g.n_rellenar);
-        COMPROBAR(g.n_clips == 2 && g.clips_n[0] == 256 && g.clips_n[1] == 0,
+        COMPROBAR(g.n_clips == 2 && g.clips_n[0] == 512 && g.clips_n[1] == 0,
                   "formularios: el recorte del Form se aplica y se libera (%zu, %zu)",
                   g.n_clips > 0 ? g.clips_n[0] : 0, g.n_clips > 1 ? g.clips_n[1] : 0);
         pdf_pagina_libre(pagina);
     }
 
-    // Cadena de 257: un nivel más del tope, debe cortar con error.
+    // Cadena de 513: un nivel más del tope, debe cortar con error.
     pagina = pdf_pagina(doc, 2);
     COMPROBAR(pagina != NULL, "formularios: página 2");
     if (pagina) {
@@ -702,7 +702,7 @@ static void prueba_formularios(void) {
         memset(&g, 0, sizeof g);
         Dispositivo d = dispositivo_grabador();
         e = contenido_ejecutar(doc, pagina, &d, &g);
-        COMPROBAR(e == A_ERR_LIMITE, "formularios: 257 niveles cortan (%d)", (int)e);
+        COMPROBAR(e == A_ERR_LIMITE, "formularios: 513 niveles cortan (%d)", (int)e);
         pdf_pagina_libre(pagina);
     }
 

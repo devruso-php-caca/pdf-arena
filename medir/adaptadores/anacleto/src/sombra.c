@@ -233,6 +233,8 @@ static void leer_color(LectorBits *lb, const SombraDef *def, float *dst) {
     int bm = def->bits_comp;
     int nc = def->con_funcion ? 1 : def->ncomp;
     double mc = (double)(((uint64_t)1 << bm) - 1);
+    if (nc < 1) nc = 1;
+    if (nc > SOMBRA_MAX_COMP) nc = SOMBRA_MAX_COMP;
     for (int k = 0; k < nc; k++) {
         uint32_t v = lb_leer(lb, bm);
         dst[k] = (float)(def->decode[4 + 2 * k] +
@@ -299,7 +301,9 @@ static void malla_iniciar(Malla *m, LienzoSombra *l, const SombraDef *def, Matri
     size_t n = (size_t)m->ancho * (size_t)m->alto;
     m->muestras = n <= ((size_t)1 << 20) ? 2 : 1;
     m->n_sub = m->muestras * m->muestras;
-    m->puede_sub = def->tipo == SOMBRA_MALLA_RETICULA &&
+    m->puede_sub = (def->tipo == SOMBRA_MALLA_RETICULA ||
+                    def->tipo == SOMBRA_PARCHE_COONS ||
+                    def->tipo == SOMBRA_PARCHE_TENSOR) &&
                    n > 0 && n * (size_t)m->n_sub <= (size_t)32 * 1024 * 1024;
 }
 
@@ -459,6 +463,8 @@ static void malla_pixel(Malla *m, const Gouraud *g, int x, int y, double r0, dou
         }
         int n_datos = m->def->con_funcion ? 1 : m->def->ncomp;
         double comp_fn[SOMBRA_MAX_COMP];
+        if (n_datos < 1) n_datos = 1;
+        if (n_datos > SOMBRA_MAX_COMP) n_datos = SOMBRA_MAX_COMP;
         for (int k = 0; k < n_datos; k++)
             comp[k] = l0 * g->ca[k] + l1 * g->cb[k] + l2 * g->cc[k];
         malla_evalua_color(m, comp, comp_fn, rgb);
@@ -473,8 +479,8 @@ static void malla_pixel(Malla *m, const Gouraud *g, int x, int y, double r0, dou
             double e0 = r0 + oy * g->d0y, e1 = r1 + oy * g->d1y, e2 = r2 + oy * g->d2y;
             for (int sx = 0; sx < 2; sx++, bit <<= 1) {
                 double ox = sx ? 0.25 : -0.25;
-                if (e0 + ox * g->d0x > 0.0 && e1 + ox * g->d1x > 0.0 &&
-                    e2 + ox * g->d2x > 0.0)
+                if (e0 + ox * g->d0x >= 0.0 && e1 + ox * g->d1x >= 0.0 &&
+                    e2 + ox * g->d2x >= 0.0)
                     mask |= bit;
             }
         }
@@ -493,6 +499,8 @@ static void malla_pixel(Malla *m, const Gouraud *g, int x, int y, double r0, dou
     }
     int n_datos = m->def->con_funcion ? 1 : m->def->ncomp;
     double comp_fn[SOMBRA_MAX_COMP];
+    if (n_datos < 1) n_datos = 1;
+    if (n_datos > SOMBRA_MAX_COMP) n_datos = SOMBRA_MAX_COMP;
     for (int k = 0; k < n_datos; k++)
         comp[k] = l0 * g->ca[k] + l1 * g->cb[k] + l2 * g->cc[k];
     malla_evalua_color(m, comp, comp_fn, rgb);
@@ -512,6 +520,8 @@ static void malla_triangulo(Malla *m, const Punto *pa, const Punto *pb, const Pu
                            const float *ca, const float *cb, const float *cc) {
     const SombraDef *def = m->def;
     int ncomp = def->con_funcion ? 1 : def->ncomp;
+    if (ncomp < 1) ncomp = 1;
+    if (ncomp > SOMBRA_MAX_COMP) ncomp = SOMBRA_MAX_COMP;
     double ax = pa->x, ay = pa->y;
     double bx = pb->x, by = pb->y;
     double cx = pc->x, cy = pc->y;
@@ -1077,34 +1087,66 @@ static AEstado pintar_tipo2(LienzoSombra *l, const SombraDef *def, Matriz inv,
     return A_OK;
 }
 
-// Mayor raíz del polinomio radial cuyo radio no sea negativo.
-static int raiz_radial(double A, double B, double C, double r0, double dr, double *t) {
+// ¿El parámetro s pinta, y con qué t recortado? ISO 32000-1 §8.7.4.5.4: el
+// radio r(s) no puede ser negativo; fuera de [0, 1] solo vale con /Extend.
+static int s_radial_valido(double s, double r0, double dr, int ext0, int ext1,
+                           double *t) {
+    if (!isfinite(s)) return 0;
+    if (r0 + s * dr < -1e-9) return 0;
+    if (s < 0.0) {
+        if (!ext0) return 0;
+        *t = 0.0;
+        return 1;
+    }
+    if (s > 1.0) {
+        if (!ext1) return 0;
+        *t = 1.0;
+        return 1;
+    }
+    *t = s;
+    return 1;
+}
+
+// Elige el mayor s válido del polinomio radial. Si la raíz mayor queda fuera
+// del dominio y no hay /Extend, se prueba la menor: en un tubo de radio
+// constante las dos raíces son los dos lados, y quedarse solo con la mayor
+// deja uno sin pintar.
+static int raiz_radial(double A, double B, double C, double r0, double dr,
+                       int ext0, int ext1, double *t) {
     double t0, t1;
+    if (!isfinite(A) || !isfinite(B) || !isfinite(C) || !isfinite(r0) ||
+        !isfinite(dr))
+        return 0;
     if (fabs(A) < 1e-12) {
         if (fabs(B) < 1e-12) {
-            if (fabs(C) > 1e-12) return 0;
+            // Círculos de inicio y fin iguales: solo el borde (C ≈ 0) tiene s.
+            if (fabs(C) > 1e-9) return 0;
             *t = 0.0;
             return 1;
         }
         t0 = t1 = -C / B;
-    } else {
+        if (s_radial_valido(t1, r0, dr, ext0, ext1, t)) return 1;
+        return 0;
+    }
+    {
         double disc = B * B - 4.0 * A * C;
-        if (disc < 0.0) return 0;
-        double s = sqrt(disc);
+        double s, tmp;
+        if (!isfinite(disc)) return 0;
+        if (disc < 0.0) {
+            if (disc > -1e-9) disc = 0.0;
+            else return 0;
+        }
+        s = sqrt(disc);
         t0 = (-B - s) / (2.0 * A);
         t1 = (-B + s) / (2.0 * A);
         if (t0 > t1) {
-            double tmp = t0; t0 = t1; t1 = tmp;
+            tmp = t0;
+            t0 = t1;
+            t1 = tmp;
         }
     }
-    if (r0 + t1 * dr >= 0.0) {
-        *t = t1;
-        return 1;
-    }
-    if (r0 + t0 * dr >= 0.0) {
-        *t = t0;
-        return 1;
-    }
+    if (s_radial_valido(t1, r0, dr, ext0, ext1, t)) return 1;
+    if (s_radial_valido(t0, r0, dr, ext0, ext1, t)) return 1;
     return 0;
 }
 
@@ -1144,14 +1186,21 @@ static AEstado pintar_tipo3(LienzoSombra *l, const SombraDef *def, Matriz inv,
             } else {
                 double B = -2.0 * (qx * dx + qy * dy + r0 * dr);
                 double C = qx * qx + qy * qy - r0 * r0;
-                if (!raiz_radial(A, B, C, r0, dr, &t)) continue;
+                // A = dx² + dy² − dr²; en el tubo dr = 0 y A = dx² + dy².
+                if (!raiz_radial(A, B, C, r0, dr, def->extender[0],
+                                 def->extender[1], &t))
+                    continue;
             }
-            if (t < 0.0) {
-                if (!def->extender[0]) continue;
-                t = 0.0;
-            } else if (t > 1.0) {
-                if (!def->extender[1]) continue;
-                t = 1.0;
+            // El axial degenerado (radios nulos) y el concéntrico siguen
+            // recortando t aquí; el camino general ya aplicó /Extend.
+            if (axial || concentrico) {
+                if (t < 0.0) {
+                    if (!def->extender[0]) continue;
+                    t = 0.0;
+                } else if (t > 1.0) {
+                    if (!def->extender[1]) continue;
+                    t = 1.0;
+                }
             }
             if (usa_lut) {
                 muestrear_lut_1d(lut, t, rgb);
@@ -1179,6 +1228,8 @@ static void vert_escala_init(VertEscala *ve, const SombraDef *def) {
     ve->bc = def->bits_coord;
     ve->bm = def->bits_comp;
     ve->ncomp = def->con_funcion ? 1 : def->ncomp;
+    if (ve->ncomp < 1) ve->ncomp = 1;
+    if (ve->ncomp > SOMBRA_MAX_COMP) ve->ncomp = SOMBRA_MAX_COMP;
     double mx = (double)(((uint64_t)1 << ve->bc) - 1);
     double mc = (double)(((uint64_t)1 << ve->bm) - 1);
     ve->x0 = def->decode[0];
@@ -2056,11 +2107,53 @@ static void parche_emitir(Malla *m, int tensor, const float *ctrl, int nvert,
     int N = PARCHE_PASOS;
     float rejilla[2][(PARCHE_PASOS + 1) * (2 + SOMBRA_MAX_COMP)];
     int fila_ant = 0, fila_act = 1;
-    double cx[16], cy[16];
+    double cx[16] = {0}, cy[16] = {0};
+    float xmin, xmax, ymin, ymax, lado;
+    if (ncomp < 1) ncomp = 1;
+    if (ncomp > SOMBRA_MAX_COMP) ncomp = SOMBRA_MAX_COMP;
+    paso = 2 + ncomp;
     for (int q = 0; q < nvert; q++) {
         cx[q] = ctrl[2 * q];
         cy[q] = ctrl[2 * q + 1];
     }
+    // Un parche de pocos píxeles no se parte en 8×8: los triángulos quedarían
+    // por debajo del píxel y no cubrirían ningún centro. 250 000 parches de
+    // medio punto caben así en el tiempo y no desaparecen.
+    xmin = xmax = (float)cx[0];
+    ymin = ymax = (float)cy[0];
+    for (int q = 1; q < nvert; q++) {
+        if ((float)cx[q] < xmin) xmin = (float)cx[q];
+        if ((float)cx[q] > xmax) xmax = (float)cx[q];
+        if ((float)cy[q] < ymin) ymin = (float)cy[q];
+        if ((float)cy[q] > ymax) ymax = (float)cy[q];
+    }
+    lado = xmax - xmin;
+    if (ymax - ymin > lado) lado = ymax - ymin;
+    if (!(lado > 0.0f) || !isfinite(lado)) return;
+    if (lado < 1.0f) {
+        // Subpíxel: se pinta el píxel del centroide con el color medio.
+        float rgb[3];
+        double comp[SOMBRA_MAX_COMP];
+        double comp_fn[SOMBRA_MAX_COMP];
+        int px = (int)floor(0.5 * (xmin + xmax));
+        int py = (int)floor(0.5 * (ymin + ymax));
+        if (px < m->x0 || py < m->y0 || px > m->x0 + m->ancho - 1 ||
+            py > m->y0 + m->alto - 1)
+            return;
+        for (int k = 0; k < ncomp; k++) {
+            double c00 = colores[k];
+            double c10 = colores[SOMBRA_MAX_COMP + k];
+            double c01 = colores[2 * SOMBRA_MAX_COMP + k];
+            double c11 = colores[3 * SOMBRA_MAX_COMP + k];
+            comp[k] = 0.25 * (c00 + c10 + c01 + c11);
+        }
+        malla_evalua_color(m, comp, comp_fn, rgb);
+        malla_frag_mask(m, px, py, m->muestras == 1 ? 1u : 0xFu, rgb);
+        return;
+    }
+    if (lado < 2.0f) N = 1;
+    else if (lado < 6.0f) N = 2;
+    else if (lado < 16.0f) N = 4;
     for (int j = 0; j <= N; j++) {
         double v = (double)j / (double)N;
         float *fila = rejilla[fila_act];
@@ -2127,6 +2220,7 @@ static AEstado pintar_parches(Malla *m, const SombraDef *def, int tensor) {
     float cg[4][SOMBRA_MAX_COMP] = {{0}};  // esquinas: c00, c10, c01, c11
     float nuevo[16][2] = {{0}}, nc[4][SOMBRA_MAX_COMP] = {{0}};
     int anterior_valido = 0;
+    malla_asegurar_sub(m);
     while (!lb.fin) {
         int flag = (int)lb_leer(&lb, def->bits_flag);
         if (lb.fin || flag > 3) break;

@@ -360,6 +360,14 @@ Antes de la ronda completa, el usuario pidió sacar de los PRs todo lo que se pu
 - **Comprobado** con la semilla 82004: MuPDF, Xpdf, Ghostscript y pdf.js aciertan las 96; PDFium y Poppler, 93; PDFKit, 86.
 - **Qué separan** (misma semilla): goPDF, Teseo, Legio, Centollo y COBOL PDF, 96; Fiuu-Boom, 93; Darkline y ZigZagPdf, 92; Sangría y Churro, 90; H1st0ry, BoquitaPDF y Reader Core, 88; Parrocha, 85; LaminaPDF y PDFinitivo, 81; KriptaPDF, 80; Solstice, 78; Cota PDF, 77; kret, 55; Anacleto, 25. Solstice, Sangría, Churro y Darkline acertaban las 224 anteriores.
 
+### La respuesta que rellenaba un hueco (1-1-2027, PR n.º 218)
+
+En las ocho páginas con `largo`, la curva con `v` e `y` y el triángulo que sale de su primer punto van en el mismo path y giran al revés: donde se pisan, la regla no nula da cero y queda una rendija sin pintar. Nuestra respuesta enderezaba cada contorno por su lado (`_derecho`) y la rellenaba. Es tan fina que las medias no la notaban, pero la comparación con detalle suspendió por ella a Fiuu-Boom 0.10.0 en la página 244, que estaba bien.
+
+- **Comprobado** con seis semillas de los dos lados: los siete maduros dejan la rendija y todos se acercan a la respuesta nueva (MuPDF y pdf.js, de 0,07 y 0,06 % de bloques distintos a 0,00).
+- **No cambia ningún resultado publicado**: en esas páginas solo tenían `detalle` GoodhartPDF y OnlyOffice, y con la respuesta nueva siguen cayendo en las mismas, por otros defectos.
+- `paginas_corrientes.py medir --paginas N…` (se cuentan desde 0) repite a un lector solo las páginas corregidas, con su semilla y su programa de siempre.
+
 ### El ruido que contaba como «ok» (24-12-2026)
 
 Corchete (PR n.º 56) no sabe leer el infinito: devuelve ruido, con las medidas de una carta vertical. Contaba como «ok» y le daba 3 de las 16: el infinito no tiene testigo ni N/A por distancia (hay políticas legítimas que quedan lejos), y al no coincidir las medidas con las de la respuesta, la diferencia salía vacía. Ahora un dibujo que no tiene las medidas de la página, con un píxel de margen, es N/A (`otras_medidas`, en `arena.py`). Vueltos a juzgar los 35 lectores anteriores: no cambia ninguno.
@@ -924,3 +932,46 @@ Los PRs n.º 176 a 202 se revisaron y publicaron de uno en uno, y lo que se vio 
 
   Se comprobaron con cuatro semillas y los dos lados, y solo ASSCII, que dibuja con letras, cambia de una a otra.
 - **Los núcleos lentos mienten.** Las sondas sueltas de las revisiones iban con `taskpolicy -b`, para no estorbar a las mediciones, y con 65 s de tope daban por colgado lo que a velocidad normal acaba en unos segundos. Así se escribió, y se publicó, que a Teseo, Fiuu-Boom, emiPDF, Vitela, Haydee, BloodPDF y otros se les atragantaban documentos que en realidad dibujan en 1 a 7 s. Se repitieron todas a velocidad normal y se corrigieron las notas y las fichas. Las mediciones de verdad no tenían ese problema.
+
+## Los fallos de la tercera cola de PRs (1-1-2027)
+
+Los PRs n.º 203 a 230 dejaron tantos fallos apuntados que el usuario paró la cola para meterlos antes de seguir: «si no se nos van a perder». Primero, los nuestros.
+
+### Los fallos eran nuestros
+
+- **El mosaico solapado de Páginas corrientes (páginas 266 y 314, `baldosa`).** La celda medía lo mismo que su paso y el mosaico iba girado, así que quedaba una costura finísima entre celda y celda. Que se viera o no dependía de cada motor y de la semilla: MuPDF, PDFium y Fiuu-Boom caían con una semilla y no con otra. Ahora la celda es algo mayor que su paso y se solapa. Se corrige la respuesta de las siete semillas en uso y se vuelven a medir esas dos páginas en todos.
+- **La portada del infinito, en sus otras versiones.** A quien no entiende el `+` de las funciones PostScript (Poppler, Ghostscript) se le van las hojas a negro, y según la semilla quedaba a 6,7 de la respuesta o a 15: con el corte en 8 decidía ella. Ahora es 4; todos los demás están por debajo de 1,5.
+- **`test_web.py` esperaba a ojo**, unos milisegundos fijos, y con el Mac cargado la prueba de «atrás» fallaba sin motivo. Ahora espera a que se cumpla lo que mira.
+- **Una página sorpresa con `/Separation /All`** (0562840, página 1) se aparta en `DISCUTIDAS`: la norma (8.6.6.4) la pinta con todas las tintas del aparato, los jueces usan el color alternativo, y en una pantalla la norma da pie a las dos lecturas. Por lo mismo no hay prueba de Conformidad. A los ocho lectores de esa semilla se les descuenta (`APARTADAS`), la acertaran o no: Nova y pdfcer la fallaban.
+- **Sin resolver**: el gigapixel de goPDF y de algún otro tarda bastante más en unas escrituras que en otras. No cambia ninguna nota.
+
+### Conformidad: de 353 a 489
+
+- **136 pruebas más en `conforme_fallos.py`**, de `fusion_tras_translucida` a `recortes_estrella`. Otra vez mandan los topes que callan (el mosaico dentro de otro mosaico ochenta veces, sesenta grupos encajados, un cuarto de millón de letras diminutas) y lo que se guarda y se usa en otro sitio (un Form que hereda el grosor la tercera vez, una máscara que cambia).
+- **Dos no las acierta ningún maduro**, y se quedan, porque la norma las decide:
+  - `patron_sombreado_multiply`: el `/ExtGState` de un patrón de sombreado vale mientras se pinta, también su modo de fusión (tabla 76 y 11.6.7);
+  - `jpx_decode`: en una imagen JPEG 2000 no se hace caso del `/Decode` (7.4.9).
+- **Una que no acertaba nadie estaba mal**: a `texto_tapa_lejos` le faltaba la zona, y juzgaba la letra junto con el fondo de alrededor. Se vio al acabar de medir, porque la suspendían los 62, también los que sí hacen que una letra tape a otra (9.3.8). Se corrigió y se repitió en todos. Después se miró en las demás que lo que se juzga salga liso.
+- **Lo que decidía la semilla.** Se repasaron con los siete maduros, emiPDF y KriptaPDF, a 992 y a 1008 px, y las que iban justas, con seis semillas más:
+  - **colores**: quien se queda a medias (una raya que engorda un poco, un borde con otro suavizado) aprobaba o no según lo lejos que estuvieran los dos colores. Una docena lleva ahora su `contraste`;
+  - **redondeo**: en `letras_diminutas` cada letra añade menos de un nivel de color, y pdf.js, que suma en 8 bits, ponía un 20 o un 60 % de la tinta en cada canal según su valor. El fondo y la tinta están ahora a la misma distancia, y grande, en los tres canales;
+  - **tamaño**: `mosaico_punto_lejos` pintaba un punto a 600 unidades, que a 1008 px caía justo detrás de los 3.000 px que pdf.js admite en un mosaico, y a 992, justo delante;
+  - **reloj**: cuatro rondaban los 30 s en algún maduro. Se aligeraron lo justo, comprobando que quien tenía el fallo lo sigue teniendo.
+- **Unas zonas más estrechas que un píxel** dejaban la media sin un solo dato, y el arnés se caía. Ahora `prueba` no admite una zona sin ningún píxel entero a 992, 1000 o 1008.
+
+
+### Estabilidad: de 288 a 318
+
+- **Treinta casos en `hostil_fallos.py`**, de `hijos_de_si_mismos` a `glifos_compartidos`; veinte son PDFs válidos. Mandan dos familias:
+  - **lo que se repite sin recordarlo**: un estado gráfico con 65.000 guiones elegido un millón de veces (`gs_un_millon`), dos millones de veces el mismo contenido (`contenidos_dos_millones`) o cuarenta Forms que se llaman dos veces cada uno (`forms_casi_iguales`);
+  - **la memoria que se reserva por lo que dice el PDF**, y no por lo que trae: cuarenta gigas de blancos comprimidos dos veces (`contenidos_gigas`), ciento treinta fotos de 62 megapíxeles (`fotos_ciento_treinta`) o un JPEG 2000 con un precinto por punto (`jpx_precintos`).
+- **Cada caso lo aguanta al menos un maduro**, emiPDF o KriptaPDF. En las pruebas de antes ninguno quedaba al filo de los 45 s; en la medición, con otra semilla, Ghostscript sí, en `fotos_ciento_treinta`.
+
+### La medición
+
+- **Los 62 lectores, solo con lo nuevo y lo corregido**, de una en una: 136 pruebas de Conformidad, 30 casos de Estabilidad y las páginas 266 y 314 de Páginas corrientes, estas con la semilla que ya tenía cada lector.
+- **El mosaico corregido** da por buena la página 266 a cinco más (Legio, MuPDF, PDFium, Sioyek y SumatraPDF) y no le quita nada a nadie.
+- **Once aguantan los treinta casos nuevos**: emiPDF, Fiuu-Boom, Sanguina, Nova, pugarte7PDF, GraimitoPDF, Centollo, Colibri, FangPDF, Haydee y Tizona. El más duro es `gs_un_millon`, que tumba a 39 de los 62.
+- **Con ASan y UBSan**, los treinta casos en quince de los motores que se compilan así: solo Thorpedf cae en uno más (`forms_casi_iguales`).
+- **La nota.** Nadie sube: todos bajan entre 0 y 1,9 puntos (el que más, Poppler, que pierde además la portada del infinito). Había catorce lectores con el 100 % en Conformidad y ya no queda ninguno; el que más, emiPDF, con 481 de 489. KriptaPDF, segundo, pasa al octavo puesto.
+- **En los segundos de gracia**, y por tanto suspensos: Solstice en `textos_sin_cerrar`, Ghostscript en `fotos_ciento_treinta` y OrwinkPDF en `foto_color_defecto`, en Estabilidad; CobolPDF en `letras_setenta_mil`, Ghostscript en `mosaico_punto_lejos` y OnlyOffice y OrwinkPDF en `parches_tres_mil`, en Conformidad.

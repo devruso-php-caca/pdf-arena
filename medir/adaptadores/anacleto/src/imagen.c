@@ -1019,7 +1019,7 @@ static double decodificar(const FuenteImagen *f, int c, unsigned v, int bpc) {
     return t;
 }
 
-#define IM_MAX_COMP 8
+#define IM_MAX_COMP 32
 
 // ¿El /Decode no cambia nada? Con [0 1] por componente la muestra vale igual
 // y se conserva la copia directa.
@@ -1103,11 +1103,22 @@ static void fila_a_rgb_m(const FuenteImagen *f, const uint8_t *fila, int64_t anc
     if (n > IM_MAX_COMP) n = IM_MAX_COMP;
     // Con 8 bits por componente, decodificar() sale de una tabla de 256 y el
     // switch de muestra_bits desaparece del bucle.
-    double lut[IM_MAX_COMP][256] = {{0.0}};
+    double lut_pila[8][256];
+    double (*lut)[256] = NULL;
+    int lut_heap = 0;
     int con_lut = f->bpc == 8 && !f->mascara && !f->indexed;
-    if (con_lut)
-        for (int k = 0; k < n; k++)
-            for (int v = 0; v < 256; v++) lut[k][v] = decodificar(f, k, (unsigned)v, 8);
+    if (con_lut) {
+        if (n <= 8) {
+            lut = lut_pila;
+        } else {
+            lut = a_malloc((size_t)n * sizeof *lut);
+            if (lut) lut_heap = 1;
+            else con_lut = 0;
+        }
+        if (con_lut)
+            for (int k = 0; k < n; k++)
+                for (int v = 0; v < 256; v++) lut[k][v] = decodificar(f, k, (unsigned)v, 8);
+    }
     for (int64_t x = 0; x < ancho; x++) {
         if (f->mascara) {
             unsigned m = muestra_bits(fila, x, 1);
@@ -1186,6 +1197,7 @@ static void fila_a_rgb_m(const FuenteImagen *f, const uint8_t *fila, int64_t anc
         }
         if (alfa) alfa[x] = apagado ? 0 : 255;
     }
+    if (lut_heap) free(lut);
 }
 
 // ================================================================
@@ -2297,6 +2309,7 @@ typedef struct {
     double y0, y1;
     double inv_d, inv_f;
     int con_alfa;
+    int fina_y;  // alto dibujado < 1 px: todo píxel tocado se pinta entero
     _Atomic int err_mem;
 } TareaBox;
 
@@ -2328,6 +2341,7 @@ static void box_franja(void *vctx, int idx, int partes) {
         double cov_y = dy1 > dy0 ? dy1 - dy0 : 0.0;
         if (cov_y <= 0.0) continue;
         if (cov_y > 1.0) cov_y = 1.0;
+        if (t->fina_y) cov_y = 1.0;
 
         double sya = (1.0 - (t->inv_d * dy0 + t->inv_f)) * (double)sh;
         double syb = (1.0 - (t->inv_d * dy1 + t->inv_f)) * (double)sh;
@@ -2471,6 +2485,7 @@ typedef struct {
     double y0, y1;
     double inv_d, inv_f;
     int con_alfa;
+    int fina_y;
 } TareaBilin;
 
 static void bilin_franja(void *vctx, int idx, int partes) {
@@ -2493,6 +2508,7 @@ static void bilin_franja(void *vctx, int idx, int partes) {
         double cov_y = dy1 > dy0 ? dy1 - dy0 : 0.0;
         if (cov_y <= 0.0) continue;
         if (cov_y > 1.0) cov_y = 1.0;
+        if (t->fina_y) cov_y = 1.0;
         uint32_t cy = (uint32_t)(cov_y * 32768.0 + 0.5);
         if (cy > 32768u) cy = 32768u;
         if (cy == 0u) continue;
@@ -2517,25 +2533,42 @@ static void bilin_franja(void *vctx, int idx, int partes) {
                                  ? (t->datos8 + (size_t)py * (size_t)t->paso + (size_t)t->px0 * 4u)
                                  : NULL;
             if (fila8 && cy == 32768u) {
+                int prev_x0 = -1, prev_x1 = -1;
+                const uint8_t *p00 = row0, *p10 = row0, *p01 = row1, *p11 = row1;
                 for (int px = 0; px < rw; px++) {
                     const BilinCol *c = &cols[px];
                     uint32_t cx = c->cov;
+                    uint32_t fx, ix, r0, r1, g0, g1, b0, b1;
+                    uint8_t sr, sg, sb;
                     if (cx == 0u) continue;
-                    uint32_t fx = c->fx;
-                    uint32_t ix = 32768u - fx;
-                    const uint8_t *p00 = row0 + (size_t)c->x0 * 3u;
-                    const uint8_t *p10 = row0 + (size_t)c->x1 * 3u;
-                    const uint8_t *p01 = row1 + (size_t)c->x0 * 3u;
-                    const uint8_t *p11 = row1 + (size_t)c->x1 * 3u;
-                    uint32_t r0 = (uint32_t)p00[0] * ix + (uint32_t)p10[0] * fx;
-                    uint32_t r1 = (uint32_t)p01[0] * ix + (uint32_t)p11[0] * fx;
-                    uint32_t g0 = (uint32_t)p00[1] * ix + (uint32_t)p10[1] * fx;
-                    uint32_t g1 = (uint32_t)p01[1] * ix + (uint32_t)p11[1] * fx;
-                    uint32_t b0 = (uint32_t)p00[2] * ix + (uint32_t)p10[2] * fx;
-                    uint32_t b1 = (uint32_t)p01[2] * ix + (uint32_t)p11[2] * fx;
-                    uint8_t sr = (uint8_t)(((uint64_t)r0 * iy + (uint64_t)r1 * fy + (1ULL << 29)) >> 30);
-                    uint8_t sg = (uint8_t)(((uint64_t)g0 * iy + (uint64_t)g1 * fy + (1ULL << 29)) >> 30);
-                    uint8_t sb = (uint8_t)(((uint64_t)b0 * iy + (uint64_t)b1 * fy + (1ULL << 29)) >> 30);
+                    fx = c->fx;
+                    ix = 32768u - fx;
+                    if (c->x0 != prev_x0 || c->x1 != prev_x1) {
+                        p00 = row0 + (size_t)c->x0 * 3u;
+                        p10 = row0 + (size_t)c->x1 * 3u;
+                        p01 = row1 + (size_t)c->x0 * 3u;
+                        p11 = row1 + (size_t)c->x1 * 3u;
+                        prev_x0 = c->x0;
+                        prev_x1 = c->x1;
+                    }
+                    if (c->x0 == c->x1) {
+                        r0 = (uint32_t)p00[0] << 15;
+                        r1 = (uint32_t)p01[0] << 15;
+                        g0 = (uint32_t)p00[1] << 15;
+                        g1 = (uint32_t)p01[1] << 15;
+                        b0 = (uint32_t)p00[2] << 15;
+                        b1 = (uint32_t)p01[2] << 15;
+                    } else {
+                        r0 = (uint32_t)p00[0] * ix + (uint32_t)p10[0] * fx;
+                        r1 = (uint32_t)p01[0] * ix + (uint32_t)p11[0] * fx;
+                        g0 = (uint32_t)p00[1] * ix + (uint32_t)p10[1] * fx;
+                        g1 = (uint32_t)p01[1] * ix + (uint32_t)p11[1] * fx;
+                        b0 = (uint32_t)p00[2] * ix + (uint32_t)p10[2] * fx;
+                        b1 = (uint32_t)p01[2] * ix + (uint32_t)p11[2] * fx;
+                    }
+                    sr = (uint8_t)(((uint64_t)r0 * iy + (uint64_t)r1 * fy + (1ULL << 29)) >> 30);
+                    sg = (uint8_t)(((uint64_t)g0 * iy + (uint64_t)g1 * fy + (1ULL << 29)) >> 30);
+                    sb = (uint8_t)(((uint64_t)b0 * iy + (uint64_t)b1 * fy + (1ULL << 29)) >> 30);
                     if (cx == 32768u) {
                         uint8_t *d = fila8 + (size_t)px * 4u;
                         d[0] = sr;
@@ -2612,6 +2645,57 @@ static void bilin_franja(void *vctx, int idx, int partes) {
     }
 }
 
+typedef struct {
+    const ImagenReducida *im;
+    uint8_t *datos8;
+    float *datosf;
+    int paso;
+    int px0, py0, px1, py1;
+    Matriz inv;
+    int con_alfa;
+    int fina;
+} TareaGen;
+
+static void gen_franja(void *vctx, int idx, int partes) {
+    TareaGen *t = vctx;
+    Franja fr = franja_de(idx, partes, t->py1 - t->py0);
+    int r_ini = t->py0 + (int)fr.inicio;
+    int r_fin = t->py0 + (int)fr.fin;
+    const ImagenReducida *im = t->im;
+    int fila_fija = t->inv.b == 0.0;
+    int py, px;
+    if (r_ini >= r_fin) return;
+    for (py = r_ini; py < r_fin; py++) {
+        double vx = t->inv.a * (t->px0 + 0.5) + t->inv.c * (py + 0.5) + t->inv.e;
+        double vy = t->inv.b * (t->px0 + 0.5) + t->inv.d * (py + 0.5) + t->inv.f;
+        FilaBilin fb = {0, 0, 0.0, 0.0};
+        if (fila_fija && !t->fina && (vy < 0.0 || vy > 1.0)) continue;
+        if (fila_fija) {
+            double sy = vy;
+            if (t->fina) {
+                if (sy < 0.0) sy = 0.0;
+                if (sy > 1.0) sy = 1.0;
+            }
+            fila_bilin(im, (1.0 - sy) * im->alto - 0.5, &fb);
+        }
+        for (px = t->px0; px < t->px1; px++, vx += t->inv.a, vy += t->inv.b) {
+            double sx = vx, sy = vy;
+            uint8_t src[3];
+            int a = 255;
+            if (sx < 0.0 || sx > 1.0 || sy < 0.0 || sy > 1.0) {
+                if (!t->fina) continue;
+                if (sx < 0.0) sx = 0.0;
+                else if (sx > 1.0) sx = 1.0;
+                if (sy < 0.0) sy = 0.0;
+                else if (sy > 1.0) sy = 1.0;
+            }
+            if (!fila_fija) fila_bilin(im, (1.0 - sy) * im->alto - 0.5, &fb);
+            bilineal_x(im, &fb, sx * im->ancho - 0.5, src, t->con_alfa ? &a : NULL);
+            componer_pixel(t->datos8, t->datosf, t->paso, px, py, src, a);
+        }
+    }
+}
+
 AEstado imagen_dibujar_reducida(const ImagenReducida *im, Lienzo *l, Matriz m, Rect clip) {
     if (!im || !im->rgb || im->ancho < 1 || im->alto < 1) return A_ERR_FORMATO;
     if (!l) return A_ERR_FORMATO;
@@ -2651,6 +2735,8 @@ AEstado imagen_dibujar_reducida(const ImagenReducida *im, Lienzo *l, Matriz m, R
 
     int con_alfa = im->alfa != NULL;
 
+    // Imagen más baja o más estrecha que un píxel: §10.6.5, se pinta entero
+    // todo píxel que toca, sin desteñir por cobertura.
     // Camino rápido alineado con los ejes: cobertura fraccional exacta en los
     // bordes, integral de caja 2D exacta al reducir, bilineal Q15 en enteros
     // al ampliar o escalar cerca de 1:1, y reparto por franjas en paralelo.
@@ -2658,8 +2744,10 @@ AEstado imagen_dibujar_reducida(const ImagenReducida *im, Lienzo *l, Matriz m, R
         int rw = px1 - px0;
         int rh = py1 - py0;
         int n_nucleos = hilos_nucleos_entorno(0);
-        int usar_par = ((int64_t)rw * (int64_t)rh >= 262144 && rh >= 64 && n_nucleos >= 2);
+        int usar_par = ((int64_t)rw * (int64_t)rh >= 65536 && rh >= 32 && n_nucleos >= 2);
         int n_franjas = 1;
+        int fina_x = (x1 - x0) > 0.0 && (x1 - x0) < 1.0;
+        int fina_y = (y1 - y0) > 0.0 && (y1 - y0) < 1.0;
         if (usar_par) {
             n_franjas = n_nucleos * 2;
             if (rh / 16 < n_franjas) n_franjas = rh / 16;
@@ -2676,6 +2764,7 @@ AEstado imagen_dibujar_reducida(const ImagenReducida *im, Lienzo *l, Matriz m, R
                 double dx1 = (double)(px + 1) < x1 ? (double)(px + 1) : x1;
                 double cov_x = dx1 > dx0 ? dx1 - dx0 : 0.0;
                 if (cov_x > 1.0) cov_x = 1.0;
+                if (fina_x && cov_x > 0.0) cov_x = 1.0;
                 double sxa = (inv.a * dx0 + inv.e) * (double)im->ancho;
                 double sxb = (inv.a * dx1 + inv.e) * (double)im->ancho;
                 xspans[i] = calcula_box_span(sxa, sxb, im->ancho, cov_x);
@@ -2695,6 +2784,7 @@ AEstado imagen_dibujar_reducida(const ImagenReducida *im, Lienzo *l, Matriz m, R
             tb.inv_d = inv.d;
             tb.inv_f = inv.f;
             tb.con_alfa = con_alfa;
+            tb.fina_y = fina_y;
             atomic_init(&tb.err_mem, 0);
             if (usar_par) {
                 pool_compartido_paralelo(box_franja, &tb, n_franjas);
@@ -2713,6 +2803,7 @@ AEstado imagen_dibujar_reducida(const ImagenReducida *im, Lienzo *l, Matriz m, R
             double dx1 = (double)(px + 1) < x1 ? (double)(px + 1) : x1;
             double cov_x = dx1 > dx0 ? dx1 - dx0 : 0.0;
             if (cov_x > 1.0) cov_x = 1.0;
+            if (fina_x && cov_x > 0.0) cov_x = 1.0;
             uint32_t cx = (uint32_t)(cov_x * 32768.0 + 0.5);
             if (cx > 32768u) cx = 32768u;
             double vx = inv.a * (0.5 * (dx0 + dx1)) + inv.e;
@@ -2745,6 +2836,7 @@ AEstado imagen_dibujar_reducida(const ImagenReducida *im, Lienzo *l, Matriz m, R
         tb.inv_d = inv.d;
         tb.inv_f = inv.f;
         tb.con_alfa = con_alfa;
+        tb.fina_y = fina_y;
         if (usar_par) {
             pool_compartido_paralelo(bilin_franja, &tb, n_franjas);
         } else {
@@ -2754,22 +2846,32 @@ AEstado imagen_dibujar_reducida(const ImagenReducida *im, Lienzo *l, Matriz m, R
         return A_OK;
     }
 
-    int fila_fija = inv.b == 0.0;  // sin giro: la parte y es constante por fila
-    for (int py = py0; py < py1; py++) {
-        double vx = inv.a * (px0 + 0.5) + inv.c * (py + 0.5) + inv.e;
-        double vy = inv.b * (px0 + 0.5) + inv.d * (py + 0.5) + inv.f;
-        if (fila_fija && (vy < 0.0 || vy > 1.0)) continue;
-        FilaBilin fb = {0, 0, 0.0, 0.0};
-        if (fila_fija) fila_bilin(im, (1.0 - vy) * im->alto - 0.5, &fb);
-        for (int px = px0; px < px1; px++, vx += inv.a, vy += inv.b) {
-            // Recorte fuera del píxel antes de muestrear.
-            if (vx < 0.0 || vx > 1.0 || vy < 0.0 || vy > 1.0) continue;
-            if (!fila_fija) fila_bilin(im, (1.0 - vy) * im->alto - 0.5, &fb);
-            uint8_t src[3];
-            int a = 255;
-            bilineal_x(im, &fb, vx * im->ancho - 0.5, src, con_alfa ? &a : NULL);
-            componer_pixel(datos8, datosf, paso, px, py, src, a);
+    {
+        int fina = ((x1 - x0) > 0.0 && (x1 - x0) < 1.0) || ((y1 - y0) > 0.0 && (y1 - y0) < 1.0);
+        int rh = py1 - py0;
+        int n_nucleos = hilos_nucleos_entorno(0);
+        int usar_par = ((int64_t)(px1 - px0) * (int64_t)rh >= 65536 && rh >= 32 && n_nucleos >= 2);
+        int n_franjas = 1;
+        TareaGen tg;
+        if (usar_par) {
+            n_franjas = n_nucleos * 2;
+            if (rh / 16 < n_franjas) n_franjas = rh / 16;
+            if (n_franjas > 32) n_franjas = 32;
+            if (n_franjas < 2) usar_par = 0;
         }
+        tg.im = im;
+        tg.datos8 = datos8;
+        tg.datosf = datosf;
+        tg.paso = paso;
+        tg.px0 = px0;
+        tg.py0 = py0;
+        tg.px1 = px1;
+        tg.py1 = py1;
+        tg.inv = inv;
+        tg.con_alfa = con_alfa;
+        tg.fina = fina;
+        if (usar_par) pool_compartido_paralelo(gen_franja, &tg, n_franjas);
+        else gen_franja(&tg, 0, 1);
     }
     return A_OK;
 }
@@ -2799,11 +2901,11 @@ static void fuente_liberar(FuenteImagen *f) {
     f->color_ctx = NULL;
 }
 
-AEstado imagen_dibujar_color(PdfDoc *d, const PdfObj *obj, Lienzo *l, Matriz m, Rect clip,
-                             Color relleno) {
+AEstado imagen_dibujar_color_def(PdfDoc *d, const PdfObj *obj, Lienzo *l, Matriz m, Rect clip,
+                                 Color relleno, const PdfObj *const def_cs[3]) {
     FuenteImagen f;
     memset(&f, 0, sizeof f);
-    AEstado e = pdf_imagen_fuente(d, obj, &f);
+    AEstado e = pdf_imagen_fuente_def(d, obj, &f, def_cs);
     if (e != A_OK) {
         fuente_liberar(&f);
         return e;
@@ -2823,8 +2925,10 @@ AEstado imagen_dibujar_color(PdfDoc *d, const PdfObj *obj, Lienzo *l, Matriz m, 
     double w = x1 - x0, h = y1 - y0;
     if (w >= IMAGEN_MAX_REDUCIDA) ancho = IMAGEN_MAX_REDUCIDA;
     else if (w > 0) ancho = (int)ceil(w) + 1;
+    if (ancho < 1) ancho = 1;
     if (h >= IMAGEN_MAX_REDUCIDA) alto = IMAGEN_MAX_REDUCIDA;
     else if (h > 0) alto = (int)ceil(h) + 1;
+    if (alto < 1) alto = 1;
 
     ImagenReducida im;
     e = imagen_decodificar(&f, ancho, alto, &im);
@@ -2834,6 +2938,11 @@ AEstado imagen_dibujar_color(PdfDoc *d, const PdfObj *obj, Lienzo *l, Matriz m, 
     }
     fuente_liberar(&f);
     return e;
+}
+
+AEstado imagen_dibujar_color(PdfDoc *d, const PdfObj *obj, Lienzo *l, Matriz m, Rect clip,
+                             Color relleno) {
+    return imagen_dibujar_color_def(d, obj, l, m, clip, relleno, NULL);
 }
 
 AEstado imagen_dibujar(PdfDoc *d, const PdfObj *obj, Lienzo *l, Matriz m, Rect clip) {

@@ -1,0 +1,8 @@
+{
+  "id": "folium",
+  "orden": 99,
+  "nota": "motor propio en Rust, sin dependencias, para Windows y Android",
+  "autor": "JesusMolineroVazquez",
+  "repo": "https://github.com/JesusMolineroVazquez/Folium",
+  "comando": "estandar"
+}

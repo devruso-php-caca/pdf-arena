@@ -12,6 +12,8 @@
 #include "color.h"
 
 #include <math.h>
+#include <stdatomic.h>
+#include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -719,8 +721,11 @@ typedef struct FuncionAbierta {
 
 // Función de PDF lista para evaluar. Los tipos 0, 1, 2 y 3 se interpretan
 // aquí; el tipo 4 se delega en el evaluador que registre el intérprete.
+// El tipo 5 es interno: un array de m funciones de una salida, una por canal.
 typedef struct Funcion {
-    int tipo;        // 0, 1, 2, 3 o 4
+    int refs;        // padres que la comparten; se libera al llegar a 0
+    uint64_t id;     // identificador único monótono para caché de evaluación
+    int tipo;        // 0, 1, 2, 3, 4 o 5 (array por canal)
     int n, m;        // entradas y salidas
     float *dominio;  // 2n
     // tipos 1 y 2
@@ -745,9 +750,15 @@ typedef struct Funcion {
     const PdfObj *obj4;
 } Funcion;
 
-static void funcion_libre_prof(Funcion *f, int profundidad) {
+static atomic_uint_fast64_t g_funcion_seq = 0;
+
+static void funcion_libre(Funcion *f) {
     int i;
     if (!f) return;
+    if (f->refs > 1) {
+        f->refs--;
+        return;
+    }
     free(f->dominio);
     free(f->c0);
     free(f->c1);
@@ -756,17 +767,54 @@ static void funcion_libre_prof(Funcion *f, int profundidad) {
     free(f->limites);
     free(f->codificar);
     free(f->decodificar);
-    // funcion_pdf nunca construye más allá de FUNCION_PROFUNDIDAD_MAX (corta
-    // antes el ciclo), así que parar aquí no deja ninguna subfunción viva.
-    if (profundidad < FUNCION_PROFUNDIDAD_MAX) {
-        for (i = 0; i < f->n_subs; i++) funcion_libre_prof(f->subs[i], profundidad + 1);
-    }
+    for (i = 0; i < f->n_subs; i++) funcion_libre(f->subs[i]);
     free(f->subs);
     free(f);
 }
 
-static void funcion_libre(Funcion *f) {
-    funcion_libre_prof(f, 0);
+// Caché del DAG: cada PdfObj resuelto se analiza una vez por árbol de carga.
+typedef struct {
+    const PdfObj *obj;
+    Funcion *fn;
+} FuncionMemo;
+
+typedef struct {
+    FuncionMemo *v;
+    int n, cap;
+} FuncionCache;
+
+static Funcion *cache_busca(const FuncionCache *c, const PdfObj *obj) {
+    int i;
+    if (!c || !obj) return NULL;
+    for (i = 0; i < c->n; i++) {
+        if (c->v[i].obj == obj) return c->v[i].fn;
+    }
+    return NULL;
+}
+
+static int cache_pon(FuncionCache *c, const PdfObj *obj, Funcion *fn) {
+    FuncionMemo *nv;
+    int ncap;
+    if (!c || !obj || !fn) return 0;
+    if (c->n >= c->cap) {
+        ncap = c->cap ? c->cap * 2 : 16;
+        if (ncap < c->cap) return 0;
+        nv = realloc(c->v, (size_t)ncap * sizeof *nv);
+        if (!nv) return 0;
+        c->v = nv;
+        c->cap = ncap;
+    }
+    c->v[c->n].obj = obj;
+    c->v[c->n].fn = fn;
+    c->n++;
+    return 1;
+}
+
+static void cache_libre(FuncionCache *c) {
+    if (!c) return;
+    free(c->v);
+    c->v = NULL;
+    c->n = c->cap = 0;
 }
 
 static void leer_dominio(PdfDoc *d, Funcion *f, const PdfObj *o) {
@@ -785,15 +833,14 @@ static void leer_dominio(PdfDoc *d, Funcion *f, const PdfObj *o) {
 }
 
 static Funcion *funcion_pdf(PdfDoc *d, const PdfObj *o, int profundidad,
-                            const FuncionAbierta *abiertas, int *nodos) {
+                            const FuncionAbierta *abiertas, int *nodos,
+                            FuncionCache *cache) {
     Funcion *f;
     const PdfObj *ft;
     const FuncionAbierta *v;
     FuncionAbierta esta;
     int tipo;
     if (!o || profundidad > FUNCION_PROFUNDIDAD_MAX) return NULL;
-    if (*nodos >= FUNCION_NODOS_MAX) return NULL;
-    (*nodos)++;
     o = pdf_resolver(d, o);
     if (!o) return NULL;
     // Si la función ya está abierta más arriba en esta rama, es un ciclo: se
@@ -801,6 +848,13 @@ static Funcion *funcion_pdf(PdfDoc *d, const PdfObj *o, int profundidad,
     for (v = abiertas; v; v = v->anterior) {
         if (v->obj == o) return NULL;
     }
+    f = cache_busca(cache, o);
+    if (f) {
+        f->refs++;
+        return f;
+    }
+    if (*nodos >= FUNCION_NODOS_MAX) return NULL;
+    (*nodos)++;
     esta.obj = o;
     esta.anterior = abiertas;
     ft = obj_clave(d, o, "FunctionType");
@@ -809,6 +863,8 @@ static Funcion *funcion_pdf(PdfDoc *d, const PdfObj *o, int profundidad,
     if (tipo < 0 || tipo > 4) return NULL;
     f = calloc(1, sizeof *f);
     if (!f) return NULL;
+    f->refs = 1;
+    f->id = (uint64_t)atomic_fetch_add_explicit(&g_funcion_seq, 1, memory_order_relaxed) + 1u;
     f->tipo = tipo;
     f->n = 1;
     f->m = 1;
@@ -908,6 +964,9 @@ static Funcion *funcion_pdf(PdfDoc *d, const PdfObj *o, int profundidad,
             funcion_libre(f);
             return NULL;
         }
+        // Cien ramas por nivel son legales; más allá de los nodos únicos
+        // máximos no se reserva un array desmedido.
+        if (k > FUNCION_NODOS_MAX) k = FUNCION_NODOS_MAX;
         f->subs = calloc((size_t)k, sizeof *f->subs);
         if (!f->subs) {
             funcion_libre(f);
@@ -915,8 +974,8 @@ static Funcion *funcion_pdf(PdfDoc *d, const PdfObj *o, int profundidad,
         }
         f->n_subs = k;
         for (i = 0; i < k; i++)
-            f->subs[i] =
-                funcion_pdf(d, obj_indice(d, fs, i), profundidad + 1, &esta, nodos);
+            f->subs[i] = funcion_pdf(d, obj_indice(d, fs, i), profundidad + 1, &esta,
+                                     nodos, cache);
         if (f->subs[0]) {
             f->n = f->subs[0]->n;
             f->m = f->subs[0]->m;
@@ -942,6 +1001,7 @@ static Funcion *funcion_pdf(PdfDoc *d, const PdfObj *o, int profundidad,
             return NULL;
         }
     }
+    cache_pon(cache, o, f);
     return f;
 }
 
@@ -958,21 +1018,37 @@ static uint32_t muestra_bits(const uint8_t *datos, size_t len, size_t bit, int b
     return v;
 }
 
-// Tipo 0: tabla de muestras con interpolación multilineal. Solo se interpola en
-// las 4 primeras dimensiones (el resto se queda en la muestra más cercana) y
-// el orden 3 se trata como lineal.
+#define FUNCION0_CACHE_CAP 1024
+#define FUNCION0_CACHE_MAX_DIM 16
+
+typedef struct {
+    uint64_t id;
+    int n;
+    int m;
+    uint32_t x_bits[FUNCION0_CACHE_MAX_DIM];
+    float out[FUNCION0_CACHE_MAX_DIM];
+} Funcion0CacheEntry;
+
+static _Thread_local Funcion0CacheEntry g_f0_cache[FUNCION0_CACHE_CAP];
+
+// Tipo 0: tabla de muestras con interpolación multilineal exacta hasta 16
+// dimensiones activas; el orden 3 se trata como lineal.
 static void funcion0_eval(const Funcion *f, int n_in, const float *in, int n_out, float *out) {
     float t[COLOR_MAX];
     float acum[COLOR_MAX];
+    uint32_t x_bits[FUNCION0_CACHE_MAX_DIM];
     int i0[COLOR_MAX], i1[COLOR_MAX];
     size_t paso[COLOR_MAX];
     float maximo;
     int i, j, e, n, nc, esquinas;
+    int cacheable;
+    Funcion0CacheEntry *ent = NULL;
     n = f->n > COLOR_MAX ? COLOR_MAX : f->n;
     if (n < 1) {
         for (j = 0; j < n_out; j++) out[j] = 0.0f;
         return;
     }
+    cacheable = (f->id != 0 && n <= FUNCION0_CACHE_MAX_DIM && f->m <= FUNCION0_CACHE_MAX_DIM);
     paso[0] = 1;
     for (i = 1; i < n; i++) paso[i] = paso[i - 1] * (size_t)f->tam[i - 1];
     for (i = 0; i < n; i++) {
@@ -985,6 +1061,10 @@ static void funcion0_eval(const Funcion *f, int n_in, const float *in, int n_out
         float p;
         if (!(x > d0)) x = d0;
         else if (x > d1) x = d1;
+        if (cacheable) {
+            float xn = x == 0.0f ? 0.0f : x;
+            memcpy(&x_bits[i], &xn, sizeof x_bits[i]);
+        }
         p = d1 > d0 ? (x - d0) / (d1 - d0) * (e1 - e0) + e0 : e0;
         if (!(p > 0.0f)) p = 0.0f;
         else if (p > (float)(f->tam[i] - 1)) p = (float)(f->tam[i] - 1);
@@ -1025,6 +1105,96 @@ static void funcion0_eval(const Funcion *f, int n_in, const float *in, int n_out
     }
     nc = n_act;
     esquinas = 1 << nc;
+    if (nc >= 6) {
+        if (cacheable) {
+            uint64_t h = f->id * UINT64_C(0x9e3779b97f4a7c15);
+            h ^= (uint64_t)(uint32_t)n * UINT64_C(0xbf58476d1ce4e5b9);
+            h ^= (uint64_t)(uint32_t)f->m * UINT64_C(0x94d049bb133111eb);
+            for (i = 0; i < n; i++) {
+                h ^= (uint64_t)x_bits[i] + UINT64_C(0x9e3779b97f4a7c15) + (h << 6) + (h >> 2);
+            }
+            h ^= h >> 30;
+            h *= UINT64_C(0xbf58476d1ce4e5b9);
+            h ^= h >> 27;
+            h *= UINT64_C(0x94d049bb133111eb);
+            h ^= h >> 31;
+            ent = &g_f0_cache[h & (FUNCION0_CACHE_CAP - 1)];
+            if (ent->id == f->id && ent->n == n && ent->m == f->m &&
+                memcmp(ent->x_bits, x_bits, (size_t)n * sizeof x_bits[0]) == 0) {
+                for (j = 0; j < f->m && j < n_out; j++) out[j] = ent->out[j];
+                for (; j < n_out; j++) out[j] = 0.0f;
+                return;
+            }
+        }
+        float *buf = malloc((size_t)esquinas * sizeof(float));
+        if (buf) {
+            size_t base0 = base_indice;
+            size_t st[16];
+            float td[16];
+            for (i = 0; i < nc; i++) {
+                int dim = act[i];
+                base0 += (size_t)i0[dim] * paso[dim];
+                st[i] = (size_t)(i1[dim] - i0[dim]) * paso[dim];
+                td[i] = t[dim];
+            }
+            for (j = 0; j < f->m; j++) {
+                size_t idx = base0;
+                if (f->bits == 8) {
+                    const uint8_t *mptr = f->muestras + (size_t)j;
+                    size_t stride = (size_t)f->m;
+                    for (e = 0; e < esquinas; e++) {
+                        buf[e] = (float)mptr[idx * stride];
+                        int next = e + 1;
+                        if (next < esquinas) {
+                            int b = 0;
+                            while (((next >> b) & 1) == 0) {
+                                idx -= st[b];
+                                b++;
+                            }
+                            idx += st[b];
+                        }
+                    }
+                } else {
+                    for (e = 0; e < esquinas; e++) {
+                        size_t bit = (idx * (size_t)f->m + (size_t)j) * (size_t)f->bits;
+                        buf[e] = (float)muestra_bits(f->muestras, f->muestras_len, bit, f->bits);
+                        int next = e + 1;
+                        if (next < esquinas) {
+                            int b = 0;
+                            while (((next >> b) & 1) == 0) {
+                                idx -= st[b];
+                                b++;
+                            }
+                            idx += st[b];
+                        }
+                    }
+                }
+                for (int d = nc - 1; d >= 0; d--) {
+                    int half = 1 << d;
+                    float w = td[d];
+                    for (int k = 0; k < half; k++)
+                        buf[k] += w * (buf[k + half] - buf[k]);
+                }
+                float d0 =
+                    f->decodificar && 2 * j + 1 < f->n_decodificar ? f->decodificar[2 * j] : 0.0f;
+                float d1 = f->decodificar && 2 * j + 1 < f->n_decodificar
+                               ? f->decodificar[2 * j + 1]
+                               : 1.0f;
+                acum[j] = d0 + (buf[0] / maximo) * (d1 - d0);
+            }
+            free(buf);
+            if (ent) {
+                ent->id = f->id;
+                ent->n = n;
+                ent->m = f->m;
+                memcpy(ent->x_bits, x_bits, (size_t)n * sizeof x_bits[0]);
+                for (j = 0; j < f->m; j++) ent->out[j] = acum[j];
+            }
+            for (j = 0; j < f->m && j < n_out; j++) out[j] = acum[j];
+            for (; j < n_out; j++) out[j] = 0.0f;
+            return;
+        }
+    }
     for (e = 0; e < esquinas; e++) {
         size_t indice = base_indice;
         float peso = 1.0f;
@@ -1095,6 +1265,18 @@ static void funcion_eval(const Funcion *f, int n_in, const float *in, int n_out,
             else if (x[i] > d1) x[i] = d1;
         }
     }
+    if (f->tipo == 5) {
+        int k, n_sub = f->n_subs < f->m ? f->n_subs : f->m;
+        float tmp[COLOR_MAX];
+        for (k = 0; k < n_sub && k < n_out && k < COLOR_MAX; k++) {
+            int j;
+            for (j = 0; j < COLOR_MAX; j++) tmp[j] = 0.0f;
+            if (f->subs && f->subs[k])
+                funcion_eval(f->subs[k], n_in, in, COLOR_MAX, tmp, profundidad + 1);
+            out[k] = tmp[0];
+        }
+        return;
+    }
     if (f->tipo == 3) {
         int k = 0;
         float b0, b1, t, entrada;
@@ -1146,7 +1328,8 @@ static int tinte_funcion(void *ctx, int n_in, const float *in, int n_out, float 
 
 // ------------------------------------------------------------------ espacios desde PDF
 
-static ColorEspacio *espacio_pdf(PdfDoc *d, const PdfObj *obj, int profundidad) {
+static ColorEspacio *espacio_pdf(PdfDoc *d, const PdfObj *obj, int profundidad,
+                                 const ColorPorDefecto *def, int en_def) {
     const PdfObj *familia;
     const char *nom;
     if (!d || !obj || profundidad > 8) return NULL;
@@ -1155,9 +1338,30 @@ static ColorEspacio *espacio_pdf(PdfDoc *d, const PdfObj *obj, int profundidad) 
     if (obj_nombre_p(obj)) {
         nom = obj_nombre(obj);
         if (!nom) return NULL;
-        if (!strcmp(nom, "DeviceGray") || !strcmp(nom, "G")) return color_gray();
-        if (!strcmp(nom, "DeviceRGB") || !strcmp(nom, "RGB")) return color_rgb();
-        if (!strcmp(nom, "DeviceCMYK") || !strcmp(nom, "CMYK")) return color_cmyk();
+        if (!strcmp(nom, "DeviceGray") || !strcmp(nom, "G")) {
+            if (def && !en_def && def->gris) {
+                ColorEspacio *alt = espacio_pdf(d, def->gris, profundidad + 1, def, 1);
+                if (alt && color_componentes(alt) == 1) return alt;
+                color_espacio_libre(alt);
+            }
+            return color_gray();
+        }
+        if (!strcmp(nom, "DeviceRGB") || !strcmp(nom, "RGB")) {
+            if (def && !en_def && def->rgb) {
+                ColorEspacio *alt = espacio_pdf(d, def->rgb, profundidad + 1, def, 1);
+                if (alt && color_componentes(alt) == 3) return alt;
+                color_espacio_libre(alt);
+            }
+            return color_rgb();
+        }
+        if (!strcmp(nom, "DeviceCMYK") || !strcmp(nom, "CMYK")) {
+            if (def && !en_def && def->cmyk) {
+                ColorEspacio *alt = espacio_pdf(d, def->cmyk, profundidad + 1, def, 1);
+                if (alt && color_componentes(alt) == 4) return alt;
+                color_espacio_libre(alt);
+            }
+            return color_cmyk();
+        }
         return NULL;  // Pattern y nombres desconocidos no son un color
     }
     if (!obj_array_p(obj) || obj_largo(obj) < 2) return NULL;
@@ -1203,7 +1407,7 @@ static ColorEspacio *espacio_pdf(PdfDoc *d, const PdfObj *obj, int profundidad) 
         return color_lab_rango(blanco, rango);
     }
     if (!strcmp(nom, "Indexed")) {
-        ColorEspacio *base = espacio_pdf(d, obj_indice(d, obj, 1), profundidad + 1);
+        ColorEspacio *base = espacio_pdf(d, obj_indice(d, obj, 1), profundidad + 1, def, en_def);
         const PdfObj *hi = obj_indice(d, obj, 2);
         const uint8_t *consulta;
         uint8_t *propio = NULL;
@@ -1218,14 +1422,17 @@ static ColorEspacio *espacio_pdf(PdfDoc *d, const PdfObj *obj, int profundidad) 
     if (!strcmp(nom, "ICCBased")) {
         const PdfObj *dic = obj_indice(d, obj, 1);
         int n = (int)numero_clave(d, dic, "N", 3);
-        ColorEspacio *alterno = espacio_pdf(d, obj_clave(d, dic, "Alternate"), profundidad + 1);
+        ColorEspacio *alterno =
+            espacio_pdf(d, obj_clave(d, dic, "Alternate"), profundidad + 1, def, en_def);
         // El perfil no se interpreta: se usa el alternativo o, sin él, /N.
         return color_iccbased(alterno, n);
     }
     if (!strcmp(nom, "Separation")) {
-        ColorEspacio *alterno = espacio_pdf(d, obj_indice(d, obj, 2), profundidad + 1);
+        ColorEspacio *alterno = espacio_pdf(d, obj_indice(d, obj, 2), profundidad + 1, def, en_def);
         int nodos = 0;
-        Funcion *f = funcion_pdf(d, obj_indice(d, obj, 3), 0, NULL, &nodos);
+        FuncionCache cache = {0};
+        Funcion *f = funcion_pdf(d, obj_indice(d, obj, 3), 0, NULL, &nodos, &cache);
+        cache_libre(&cache);
         ColorEspacio *cs = color_separation(alterno, f ? tinte_funcion : NULL, f);
         if (cs) cs->tinte_propio = f ? 1 : 0;
         else funcion_libre(f);
@@ -1234,9 +1441,11 @@ static ColorEspacio *espacio_pdf(PdfDoc *d, const PdfObj *obj, int profundidad) 
     if (!strcmp(nom, "DeviceN")) {
         const PdfObj *nombres = obj_indice(d, obj, 1);
         int n = obj_array_p(nombres) ? obj_largo(nombres) : 0;
-        ColorEspacio *alterno = espacio_pdf(d, obj_indice(d, obj, 2), profundidad + 1);
+        ColorEspacio *alterno = espacio_pdf(d, obj_indice(d, obj, 2), profundidad + 1, def, en_def);
         int nodos = 0;
-        Funcion *f = funcion_pdf(d, obj_indice(d, obj, 3), 0, NULL, &nodos);
+        FuncionCache cache = {0};
+        Funcion *f = funcion_pdf(d, obj_indice(d, obj, 3), 0, NULL, &nodos, &cache);
+        cache_libre(&cache);
         ColorEspacio *cs = color_devicen(alterno, n, f ? tinte_funcion : NULL, f);
         if (cs) cs->tinte_propio = f ? 1 : 0;
         else funcion_libre(f);
@@ -1251,11 +1460,86 @@ static ColorEspacio *espacio_pdf(PdfDoc *d, const PdfObj *obj, int profundidad) 
 
 ColorEspacio *color_espacio(PdfDoc *d, const PdfObj *obj) {
 #ifdef ANA_COLOR_CON_PDF
-    return espacio_pdf(d, obj, 0);
+    return espacio_pdf(d, obj, 0, NULL, 0);
 #else
     (void)d;
     (void)obj;
     return NULL;
+#endif
+}
+
+ColorEspacio *color_espacio_con_defecto(PdfDoc *d, const PdfObj *obj,
+                                        const ColorPorDefecto *def) {
+#ifdef ANA_COLOR_CON_PDF
+    return espacio_pdf(d, obj, 0, def, 0);
+#else
+    (void)d;
+    (void)obj;
+    (void)def;
+    return NULL;
+#endif
+}
+
+int color_funcion_cargar(PdfDoc *d, const PdfObj *obj, ColorFuncion *fn, void **ctx) {
+#ifdef ANA_COLOR_CON_PDF
+    FuncionCache cache = {0};
+    Funcion *f = NULL;
+    int nodos = 0;
+    if (fn) *fn = NULL;
+    if (ctx) *ctx = NULL;
+    if (!d || !obj || !fn || !ctx) return 0;
+    obj = pdf_resolver(d, obj);
+    if (!obj) return 0;
+    if (pdf_tipo(obj) == PDF_ARRAY) {
+        int k = pdf_array_len(obj);
+        int i;
+        if (k < 1) return 0;
+        if (k > COLOR_MAX) k = COLOR_MAX;
+        if (k == 1) {
+            f = funcion_pdf(d, obj_indice(d, obj, 0), 0, NULL, &nodos, &cache);
+        } else {
+            f = calloc(1, sizeof *f);
+            if (!f) {
+                cache_libre(&cache);
+                return 0;
+            }
+            f->refs = 1;
+            f->tipo = 5;
+            f->n = 1;
+            f->m = k;
+            f->subs = calloc((size_t)k, sizeof *f->subs);
+            if (!f->subs) {
+                funcion_libre(f);
+                cache_libre(&cache);
+                return 0;
+            }
+            f->n_subs = k;
+            for (i = 0; i < k; i++)
+                f->subs[i] = funcion_pdf(d, obj_indice(d, obj, i), 1, NULL, &nodos, &cache);
+            if (f->subs[0]) f->n = f->subs[0]->n;
+        }
+    } else {
+        f = funcion_pdf(d, obj, 0, NULL, &nodos, &cache);
+    }
+    cache_libre(&cache);
+    if (!f) return 0;
+    *fn = tinte_funcion;
+    *ctx = f;
+    return 1;
+#else
+    (void)d;
+    (void)obj;
+    if (fn) *fn = NULL;
+    if (ctx) *ctx = NULL;
+    return 0;
+#endif
+}
+
+void color_funcion_libre(void *ctx) {
+#ifdef ANA_COLOR_CON_PDF
+    funcion_libre((Funcion *)ctx);
+#else
+    (void)ctx;
 #endif
 }
 

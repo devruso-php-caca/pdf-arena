@@ -23,7 +23,9 @@ typedef struct {
 // ------------------------------------------------------------------ funciones
 
 // Evalúa una función PDF. `in` lleva `nent` valores (2 en el tipo 1, 1 en los
-// tipos 2 y 3) y `out` recibe `def->ncomp` componentes en 0..1.
+// tipos 2 y 3) y `out` recibe `def->ncomp` componentes en 0..1. Si el PDF trae
+// un array de funciones de una salida, el evaluador debe empaquetar esas
+// `ncomp` salidas en out[0..ncomp-1]; las mallas con /Function llaman igual.
 typedef void (*FuncEval)(void *ctx, const double *in, double *out);
 
 // Opcional: evalúa `n` puntos de tipo 1 en lote (in[i*2..], out[i*ncomp..]).

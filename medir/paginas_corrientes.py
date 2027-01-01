@@ -17,6 +17,7 @@ medias no ven, la clase es `detalle`, y no cuenta.
   python3 corrientes.py [--semilla N]              # el corpus, en out/corrientes
   python3 medir/paginas_corrientes.py {medir|tabla|web} [--lectores ...]
   python3 medir/paginas_corrientes.py medir --nuevas   # tras añadir páginas: solo esas, con el mismo programa y la misma semilla
+  python3 medir/paginas_corrientes.py medir --paginas 232 244   # tras corregir páginas: solo esas (las cuenta desde 0), con las mismas condiciones
 """
 import argparse
 import collections
@@ -113,22 +114,26 @@ def destira(ruta, ver):
     return r
 
 
-def solo_nuevas(l, antes, ctx, semilla, paginas, corpus):
-    """Las páginas añadidas al final desde que se midió ese lector, más las que ahora se enseñan y antes no."""
+def solo_nuevas(l, antes, ctx, semilla, paginas, corpus, corregidas=()):
+    """Las páginas añadidas al final desde que se midió ese lector, más las que ahora se enseñan y antes no; y las `corregidas`,
+    que son las únicas a las que les puede cambiar el resultado."""
     if antes is None or (antes["semilla"], antes["lado"], antes.get("binario")) != (semilla, arena.LADO, ctx.get("binario")):
         raise SystemExit("%s: lo que hay es de otra semilla o de otro programa: hay que medirlo entero" % l)
     n, ver = antes["paginas"], muestra()
     mini = destira(arena.guardado(antes, TIRA, antes["tira"]), muestra(n))
     res = {}
-    for i in sorted(set(range(n, len(paginas))) | (set(ver) - set(mini))):
+    for i in sorted(set(range(n, len(paginas))) | (set(ver) - set(mini)) | set(corregidas)):
         if "limite" in paginas[i]:
             arena.esperar_libre()
         res[i] = dibujar(l, i, paginas[i], corpus)
         mini[i] = res[i][2]
-        if i < n and res[i][0] != antes["clases"][i]:
+        if i < n and i not in corregidas and res[i][0] != antes["clases"][i]:
             raise SystemExit("%s: la página %d sale ahora «%s», y antes «%s»" % (l, i, res[i][0], antes["clases"][i]))
-    nuevas = [res[i] for i in range(n, len(paginas))]
-    return antes["clases"] + [r[0] for r in nuevas], antes["dif"] + [r[1] for r in nuevas], [mini[i] for i in ver]
+    clases, difs = (antes[k] + [None] * (len(paginas) - n) for k in ("clases", "dif"))
+    for i, r in res.items():
+        if i >= n or i in corregidas:
+            clases[i], difs[i] = r[:2]
+    return clases, difs, [mini[i] for i in ver]
 
 
 def ruta_respuesta(semilla):
@@ -174,6 +179,13 @@ def medir(args):
             print("%-16s no disponible" % l, file=sys.stderr)
             continue
         ctx = arena.contexto(cmd)
+        if args.paginas:
+            antes = cargar().get(l)
+            clases, difs, dibujos = solo_nuevas(l, antes, ctx, semilla, paginas, args.corpus, args.paginas)
+            apunta(l, semilla, ctx, clases, difs, dibujos, antes["segundos"], antes["ocupado"])
+            print("%-16s %s  (%.0f s)" % (l, ", ".join("%d: %s → %s" % (i, antes["clases"][i], clases[i]) for i in args.paginas
+                                                        if clases[i] != antes["clases"][i]) or "nada cambia", time.time() - t0), flush=True)
+            continue
         if args.nuevas:
             antes = cargar().get(l)
             clases, difs, dibujos = solo_nuevas(l, antes, ctx, semilla, paginas, args.corpus)
@@ -263,6 +275,7 @@ def main():
     m.add_argument("--lectores", nargs="+", default=[l for l in arena.LECTORES if l not in arena.SIN_MEDIR])
     m.add_argument("--corpus", default=CORPUS, help="carpeta del corpus (por defecto, out/corrientes)")
     m.add_argument("--nuevas", action="store_true", help="solo las páginas añadidas desde la última medición de cada lector")
+    m.add_argument("--paginas", nargs="+", type=int, help="solo estas páginas, tras corregirlas (se cuentan desde 0)")
     m.set_defaults(fn=medir)
     sub.add_parser("tabla").set_defaults(fn=tabla)
     sub.add_parser("web").set_defaults(fn=web)

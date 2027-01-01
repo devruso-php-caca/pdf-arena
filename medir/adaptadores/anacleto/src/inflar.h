@@ -11,6 +11,16 @@
 // no cabe en 'dst'.
 ptrdiff_t inflar(const uint8_t *src, size_t n, uint8_t *dst, size_t cap, int crudo);
 
+// Igual que inflar(), y deja en 'consumido' (si no es NULL) los bytes de
+// entrada del stream zlib/DEFLATE, con el último byte de bits incompleto
+// redondeado hacia arriba y, si !crudo, la cabecera de 2 y el Adler-32 de 4.
+// Modo sonda: dst == NULL y cap == 0. Decodifica en un anillo de 32 KiB
+// (memoria constante) y comprueba Huffman, distancias y Adler-32. Devuelve
+// >= 0 si el stream acaba bien (el total descomprimido, acotado a
+// PTRDIFF_MAX) o -1 si es inválido o está truncado. Admite basura detrás.
+ptrdiff_t inflar_consumido(const uint8_t *src, size_t n, uint8_t *dst,
+                           size_t cap, int crudo, size_t *consumido);
+
 // Igual, repartiendo el trabajo en 'hilos' hilos cuando el stream es grande.
 // Da exactamente el mismo resultado que inflar().
 ptrdiff_t inflar_paralelo(const uint8_t *src, size_t n, uint8_t *dst, size_t cap, int crudo, int hilos);

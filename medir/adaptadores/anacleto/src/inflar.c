@@ -1440,6 +1440,74 @@ static int decodificar(Decod *d, Lector *l, uint64_t fin_bits, int hasta_final, 
 
 // ------------------------------------------------------------------ camino secuencial
 
+// Sonda: acumula Adler-32 de cada tramo que el anillo desaloja.
+typedef struct {
+    uint32_t adler;
+} SondaAdler;
+
+static void sonda_consumir(void *ctx, const uint8_t *buf, size_t n, uint64_t abs_pos) {
+    SondaAdler *s = ctx;
+    (void)abs_pos;
+    if (!s || !buf || n == 0) return;
+    s->adler = adler32_bloque(s->adler, buf, n);
+}
+
+// Decodifica en un anillo de 32 KiB + área de trabajo, sin guardar la salida.
+static ptrdiff_t serie_sonda(const uint8_t *src, size_t n, int crudo, uint64_t *fin_bits) {
+    Lector l;
+    Decod d;
+    SondaAdler sonda;
+    uint8_t *anillo;
+    int final = 0;
+    const size_t trabajo = 65536u;
+    anillo = malloc(32768u + trabajo);
+    if (!anillo) return -1;
+    memset(&d.s, 0, sizeof d.s);
+    d.lit = (Huff){0};
+    d.dist = (Huff){0};
+    d.cl = (Huff){0};
+    d.fijos = 0;
+    d.marcas = NULL;
+    d.nmarcas = 0;
+    d.capmarcas = 0;
+    d.marcas_llenas = 0;
+    d.s.dst = NULL;
+    d.s.limite = UINT64_MAX;
+    d.s.anillo = anillo;
+    d.s.anillo_cap = trabajo;
+    d.s.anillo_usado = 0;
+    sonda.adler = 1;
+    d.s.consumir = sonda_consumir;
+    d.s.consumir_ctx = &sonda;
+    lector_init(&l, src, n);
+    if (decodificar(&d, &l, 0, 1, &final, 0) || !final) {
+        free(anillo);
+        return -1;
+    }
+    if (d.s.anillo_usado) {
+        sonda_consumir(&sonda, anillo + 32768, d.s.anillo_usado,
+                       d.s.pos - d.s.anillo_usado);
+    }
+    if (fin_bits) *fin_bits = lector_bitpos(&l);
+    if (!crudo) {
+        size_t by = (size_t)((lector_bitpos(&l) + 7u) / 8u);
+        uint32_t esperado;
+        if (by + 4u > n) {
+            free(anillo);
+            return -1;
+        }
+        esperado = ((uint32_t)src[by] << 24) | ((uint32_t)src[by + 1] << 16) |
+                   ((uint32_t)src[by + 2] << 8) | src[by + 3];
+        if (esperado != sonda.adler) {
+            free(anillo);
+            return -1;
+        }
+    }
+    free(anillo);
+    if (d.s.pos > (uint64_t)PTRDIFF_MAX) return PTRDIFF_MAX;
+    return (ptrdiff_t)d.s.pos;
+}
+
 // Decodifica el stream DEFLATE entero; deja en 'fin_bits' dónde acaba.
 static ptrdiff_t serie(const uint8_t *src, size_t n, uint8_t *dst, size_t cap, uint64_t *fin_bits) {
     Lector l;
@@ -1479,26 +1547,52 @@ static int cabecera_zlib(const uint8_t **psrc, size_t *pn) {
     return 0;
 }
 
-ptrdiff_t inflar(const uint8_t *src, size_t n, uint8_t *dst, size_t cap, int crudo) {
+ptrdiff_t inflar_consumido(const uint8_t *src, size_t n, uint8_t *dst,
+                           size_t cap, int crudo, size_t *consumido) {
     const uint8_t *p = src;
     size_t m = n;
+    size_t cab = 0;
     uint64_t fin_bits = 0;
     ptrdiff_t r;
-    if (!crudo && cabecera_zlib(&p, &m)) {
-        return -1;
-    }
-    r = serie(p, m, dst, cap, &fin_bits);
-    if (r < 0) return -1;
+    int sonda;
+    if (!src) return -1;
+    sonda = (dst == NULL && cap == 0);
+    if (!dst && cap != 0) return -1;
+    if (!sonda && !dst) return -1;
     if (!crudo) {
-        size_t by = (size_t)((fin_bits + 7) / 8);
-        uint32_t esperado, real;
-        if (by + 4 > m) return -1;
-        esperado = ((uint32_t)p[by] << 24) | ((uint32_t)p[by + 1] << 16) |
-                   ((uint32_t)p[by + 2] << 8) | p[by + 3];
-        real = adler32_bloque(1, dst, (size_t)r);
-        if (esperado != real) return -1;
+        if (cabecera_zlib(&p, &m)) return -1;
+        cab = 2;
+    }
+    if (sonda) {
+        r = serie_sonda(p, m, crudo, &fin_bits);
+    } else {
+        r = serie(p, m, dst, cap, &fin_bits);
+        if (r < 0) return -1;
+        if (!crudo) {
+            size_t by = (size_t)((fin_bits + 7) / 8);
+            uint32_t esperado, real;
+            if (by + 4 > m) return -1;
+            esperado = ((uint32_t)p[by] << 24) | ((uint32_t)p[by + 1] << 16) |
+                       ((uint32_t)p[by + 2] << 8) | p[by + 3];
+            real = adler32_bloque(1, dst, (size_t)r);
+            if (esperado != real) return -1;
+        }
+    }
+    if (r < 0) return -1;
+    if (consumido) {
+        size_t by = (size_t)((fin_bits + 7u) / 8u);
+        size_t cola = crudo ? 0u : 4u;
+        if (by > m || cola > m - by) return -1;
+        if (cab > SIZE_MAX - by - cola) return -1;
+        *consumido = cab + by + cola;
+        if (*consumido > n) return -1;
     }
     return r;
+}
+
+ptrdiff_t inflar(const uint8_t *src, size_t n, uint8_t *dst, size_t cap, int crudo) {
+    if (!src || !dst) return -1;
+    return inflar_consumido(src, n, dst, cap, crudo, NULL);
 }
 
 // ------------------------------------------------------------------ camino paralelo

@@ -46,6 +46,8 @@ addEventListener('load', async () => {
   if (window !== top) return;  // dentro del marco del móvil manda el recorrido de fuera
   const fallos = window.__fallos, hechas = [];
   const espera = (ms = 40) => new Promise(r => setTimeout(r, ms));
+  // Lo que hace el navegador por su cuenta (atrás, adelante) tarda más con el Mac cargado: hasta que se cumpla, 5 s como mucho.
+  const hasta = async f => { for (let i = 0; i < 125 && !f(); i++) await espera(); };
   const raroEn = (donde, html) => {
     const r = html.match(/.{0,60}([>"(]\\s*undefined\\b|\\bundefined\\s*([<"%)]|ms\\b|s\\b)|\\bNaN\\b|\\[object Object\\]).{0,30}/);
     if (r) fallos.push(donde + ': ' + r[0]);
@@ -267,20 +269,20 @@ addEventListener('load', async () => {
       van('#nav-portada a[href$="#vs"]', 'resumen', '#vs');
       van('#pie .mapa-web a[href$="/conformidad/"]', 'conformidad');
       history.go(-7);
-      await espera(120);
+      await hasta(() => pintada === 'rendimiento');
       if (pintada !== 'rendimiento') fallos.push('navegar: siete atrás no es Rendimiento, es ' + pintada);
       document.querySelector('#tira a[data-sec="conformidad"]').click();
     }
     await espera();
     history.back();
-    await espera(120);
+    await hasta(() => pintada === 'rendimiento');
     if (pintada !== 'rendimiento') fallos.push('navegar: «atrás» no vuelve a la sección de antes');
     history.forward();
-    await espera(120);
+    await hasta(() => pintada === 'conformidad');
     if (pintada !== 'conformidad') fallos.push('navegar: «adelante» no vuelve');
     if (!DISCO) {
       location.hash = '#vs';
-      await espera(120);
+      await hasta(() => pintada === 'resumen' && location.href === enlace('vs'));
       if (pintada !== 'resumen' || location.href !== enlace('vs')) fallos.push('navegar: un ancla de la portada desde una tabla se queda en ' + location.href);
     }
   } catch (e) { fallos.push('navegar: ' + e.message); }
@@ -324,7 +326,7 @@ addEventListener('load', async () => {
       f.click();
       if (pintada !== s || location.href !== enlace(s) || scrollY) fallos.push(`portada: la fila de ${s} abre ${location.href} (${pintada}, a ${scrollY} px)`);
       history.back();
-      await espera(120);
+      await hasta(() => pintada === 'resumen' && Math.abs(scrollY - y) <= 2);
       if (pintada !== 'resumen' || Math.abs(scrollY - y) > 2 || !document.querySelector('#rows .row:nth-child(20)')) fallos.push(`portada: «atrás» desde un lector vuelve a ${pintada}, a ${scrollY} px y no a ${y}`);
       abre(s);
       document.querySelector('[data-reto]').click();

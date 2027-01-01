@@ -57,3 +57,53 @@ De `medir/referencia.py`, la implementación de referencia de la propia arena:
   medio menor de 0,5 px.
 - `src/patron.c`: el umbral de 0,6 celdas con el que se decide cuándo una celda de
   mosaico se sustituye por su color medio.
+
+## Adobe cmap-resources
+
+[cmap-resources](https://github.com/adobe-type-tools/cmap-resources), de Adobe,
+bajo licencia BSD-3-Clause.
+
+De sus ficheros CMap oficiales (`Adobe-GB1-6`, `Adobe-CNS1-7`, `Adobe-Japan1-7` y
+`Adobe-Korea1-2`) se generan las tablas ordenadas por intervalos de
+`src/cmap_datos.c` (`GB-EUC-H/V`, `GBpc-EUC-H/V`, `GBK-EUC-H/V`, `GBKp-EUC-H/V`,
+`GBK2K-H/V`, `UniGB-UTF16-H/V`, `UniGB-UCS2-H/V`, `B5pc-H/V`, `ETen-B5-H/V`,
+`ETenms-B5-H/V`, `HKscs-B5-H/V`, `CNS-EUC-H/V`, `UniCNS-UTF16-H/V`,
+`UniCNS-UCS2-H/V`, `H`, `V`, `EUC-H/V`, `83pv-RKSJ-H`, `90ms-RKSJ-H/V`,
+`90msp-RKSJ-H/V`, `90pv-RKSJ-H`, `Add-RKSJ-H/V`, `Ext-RKSJ-H/V`, `78-H/V`,
+`78-EUC-H/V`, `78ms-RKSJ-H/V`, `78-RKSJ-H/V`, `UniJIS-UTF16-H/V`,
+`UniJIS2004-UTF16-H/V`, `UniJIS-UCS2-H/V`, `UniJIS-UCS2-HW-H/V`, `KSC-EUC-H/V`,
+`KSCms-UHC-H/V`, `KSCms-UHC-HW-H/V`, `KSCpc-EUC-H`, `UniKS-UTF16-H/V`,
+`UniKS-UCS2-H/V`).
+
+Aviso de licencia de Adobe `cmap-resources`:
+
+```
+Copyright 1990-2023 Adobe. All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+Redistributions of source code must retain the above copyright notice,
+this list of conditions and the following disclaimer.
+
+Redistributions in binary form must reproduce the above copyright
+notice, this list of conditions and the following disclaimer in the
+documentation and/or other materials provided with the distribution.
+
+Neither the name of Adobe nor the names of its contributors may be
+used to endorse or promote products derived from this software without
+specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+```

@@ -26,6 +26,11 @@ CMap *cmap_identidad_1byte(int wmode);
 
 void cmap_libre(CMap *cm);
 
+// Asigna un CMap padre (/UseCMap) para heredar espacios de códigos, mapeos
+// cid/notdef y bf cuando `cm` no los define. `padre` se toma prestado y debe
+// seguir vivo hasta cmap_libre(cm). Ignora ciclos.
+void cmap_establecer_padre(CMap *cm, const CMap *padre);
+
 // Modo de escritura: 0 = horizontal, 1 = vertical (0 si cm es NULL).
 int cmap_wmode(const CMap *cm);
 
@@ -39,5 +44,9 @@ int cmap_decodificar(const CMap *cm, const uint8_t *s, size_t n, uint32_t *cid_o
 // hasta `max_uni` puntos de código Unicode en `uni_out` y devuelve cuántos
 // escribió (0 si no hay mapeo o los argumentos no son válidos).
 int cmap_unicode(const CMap *cm, uint32_t cid_o_cod, uint32_t *uni_out, int max_uni);
+
+// Mapeo inverso CID -> escalar Unicode usando las tablas Adobe Uni*-UTF16-H
+// (0 si el ordering es desconocido o el CID no tiene entrada).
+uint32_t cmap_cid_a_unicode(const char *ordering, uint32_t cid);
 
 #endif  // CMAP_H

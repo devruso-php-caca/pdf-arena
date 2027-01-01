@@ -55,8 +55,16 @@
 #ifdef ANACLETO_PRUEBAS
 // En las pruebas el tope baja: así se puede provocar sin reservar gigabytes.
 #define PDF_DESCOMPRIMIDO_MAX ((size_t)1 << 20)  // bytes de un flujo decodificado
+// Bajo ANACLETO_PRUEBAS el flujo descomprimido se limita a 1 MiB, así que el
+// tope de nodos por entrada también baja para poder provocarlo en ese espacio.
+#define PDF_OBJSTM_OBJ_NODOS_MAX ((size_t)50000)
 #else
 #define PDF_DESCOMPRIMIDO_MAX ((size_t)8 << 30)  // bytes de un flujo decodificado
+// Máximo de PdfObj que se materializan al leer UNA entrada de un object stream.
+// Un objeto legal rara vez pasa de unos miles; un array con decenas de millones
+// de diccionarios vacíos es un ataque de memoria. Si se supera, se descarta el
+// parseo y se deshace la arena (sin retención).
+#define PDF_OBJSTM_OBJ_NODOS_MAX ((size_t)500000)
 #endif
 #define PDF_OBJSTM_BYTES_MAX ((size_t)48 << 20)   // caché LRU de object streams
 #define PDF_OBJSTM_ENTRADAS_MAX 1024
@@ -138,6 +146,36 @@ static void arena_liberar(Arena *a) {
         b = siguiente;
     }
     a->primero = a->ultimo = NULL;
+}
+
+// Marca de la posición de la arena: permite descartar por completo el parseo
+// de un objeto hostil que se pasa de presupuesto sin que quede su basura
+// retenida hasta pdf_cerrar.
+typedef struct {
+    Bloque *ultimo;
+    size_t usado;
+} ArenaMarca;
+
+static ArenaMarca arena_marca(const Arena *a) {
+    return (ArenaMarca){a->ultimo, a->ultimo ? a->ultimo->usado : 0};
+}
+
+// Libera los bloques nuevos desde la marca y rebaja el usado del bloque
+// marcado. Los PdfObj creados después de la marca dejan de ser válidos.
+static void arena_rollback(Arena *a, ArenaMarca m) {
+    if (!m.ultimo) {
+        arena_liberar(a);
+        return;
+    }
+    Bloque *b = m.ultimo->siguiente;
+    while (b) {
+        Bloque *siguiente = b->siguiente;
+        free(b);
+        b = siguiente;
+    }
+    m.ultimo->siguiente = NULL;
+    m.ultimo->usado = m.usado;
+    a->ultimo = m.ultimo;
 }
 
 // ------------------------------------------------------------------ tipos
@@ -972,24 +1010,31 @@ static int adjuntar(PdfDoc *d, Marco *m, PdfObj *o) {
 
 // Lee un valor completo. Los contenedores se llevan en una pila explícita:
 // nada de recursión, y un fichero hostil no puede desbordar la pila del proceso.
-static PdfObj *leer_valor(Lector *l) {
+// Si max_nodos > 0, se limita el número de PdfObj materializados (una entrada
+// de object stream hostil puede ser un array gigante de diccionarios vacíos);
+// al superarlo se devuelve NULL y quien llama deshace la arena con la marca.
+static PdfObj *leer_valor_lim(Lector *l, size_t max_nodos) {
     Marco pila[PDF_PROFUNDIDAD_MAX];
     int prof = 0;
+    size_t nodos = 0;
     for (;;) {
         Token t;
         if (leer_token(l, &t) != 1) return NULL;
         PdfObj *o = NULL;
+        int creado = 1;  // el cierre de contenedor reutiliza el objeto abierto
         switch (t.tipo) {
             case TK_ARRAY_ABRE:
                 if (prof >= PDF_PROFUNDIDAD_MAX) return NULL;
                 o = obj_nuevo(l->doc, PDF_ARRAY);
                 if (!o) return NULL;
+                if (max_nodos && ++nodos > max_nodos) return NULL;
                 pila[prof++] = (Marco){o, NULL, 0};
                 continue;
             case TK_DICT_ABRE:
                 if (prof >= PDF_PROFUNDIDAD_MAX) return NULL;
                 o = obj_nuevo(l->doc, PDF_DIC);
                 if (!o) return NULL;
+                if (max_nodos && ++nodos > max_nodos) return NULL;
                 pila[prof++] = (Marco){o, NULL, 0};
                 continue;
             case TK_ARRAY_CIERRA:
@@ -1001,6 +1046,7 @@ static PdfObj *leer_valor(Lector *l) {
                 if (!es_array && m->clave) return NULL;
                 prof--;
                 o = m->contenedor;
+                creado = 0;
                 break;
             }
             case TK_NOMBRE:
@@ -1041,9 +1087,15 @@ static PdfObj *leer_valor(Lector *l) {
                 return NULL;
         }
         if (!o) return NULL;
+        if (creado && max_nodos && ++nodos > max_nodos) return NULL;
         if (prof == 0) return o;
         if (!adjuntar(l->doc, &pila[prof - 1], o)) return NULL;
     }
+}
+
+// Lectura sin límite: objetos directos, trailer y reparación.
+static PdfObj *leer_valor(Lector *l) {
+    return leer_valor_lim(l, 0);
 }
 
 // ------------------------------------------------------------------ flujos
@@ -1204,15 +1256,16 @@ static int buffer_agregar(Buffer *b, const uint8_t *d, size_t n) {
 // decidir si el inflado de un flujo grande merece repartirse.
 static int pdf_nucleos_sistema(void);
 
-static int filtro_flate_nucleo(const uint8_t *src, size_t n, Buffer *salida) {
+static int filtro_flate_nucleo(const uint8_t *src, size_t n, Buffer *salida,
+                               size_t piso_flate) {
     size_t cap;
     size_t mult = n >= (8u * 1024u * 1024u) ? 7u : 3u;
     size_t limite_flate = PDF_DESCOMPRIMIDO_MAX;
-    // Tope anti-bomba: ningún flujo legítimo se expande >64× por encima de 256 MiB
-    // (abismo: 119 MiB -> 515 MiB = 4.3×; gigapixel va por inflar_rgb8 en streaming).
+    // Tope anti-bomba: ningún flujo legítimo se expande >64× por encima de piso_flate
+    // (256 MiB general; 768 MiB solo en /Contents para comentarios_600; abismo: 4.3×).
     if (n > 0 && n <= PDF_DESCOMPRIMIDO_MAX / 64u) {
         size_t por_razon = n * 64u;
-        if (por_razon < ((size_t)256 << 20)) por_razon = (size_t)256 << 20;
+        if (por_razon < piso_flate) por_razon = piso_flate;
         if (por_razon < limite_flate) limite_flate = por_razon;
     }
     if (n > (SIZE_MAX - 1024) / mult) cap = limite_flate;
@@ -1260,12 +1313,13 @@ static int filtro_flate_nucleo(const uint8_t *src, size_t n, Buffer *salida) {
 // Traza opcional (ANACLETO_TRAZA) de los flujos Flate grandes: una línea por
 // flujo con lo que entró, lo que salió y lo que tardó. Sin la variable de
 // entorno, o con flujos pequeños, se llama directamente al núcleo.
-static int filtro_flate(const uint8_t *src, size_t n, Buffer *salida) {
+static int filtro_flate(const uint8_t *src, size_t n, Buffer *salida,
+                        size_t piso_flate) {
     if (n < (4u << 20) || getenv("ANACLETO_TRAZA") == NULL)
-        return filtro_flate_nucleo(src, n, salida);
+        return filtro_flate_nucleo(src, n, salida, piso_flate);
     struct timespec t0, t1;
     clock_gettime(CLOCK_MONOTONIC, &t0);
-    int ok = filtro_flate_nucleo(src, n, salida);
+    int ok = filtro_flate_nucleo(src, n, salida, piso_flate);
     clock_gettime(CLOCK_MONOTONIC, &t1);
     double ms = (double)(t1.tv_sec - t0.tv_sec) * 1e3 +
                 (double)(t1.tv_nsec - t0.tv_nsec) / 1e6;
@@ -1877,7 +1931,11 @@ static int ccitt_parm(const PdfObj *parms, const char *clave, int por_defecto) {
 
 static int ccitt_decodificar_buf(const uint8_t *src, size_t n, int K, int columnas,
                                  int filas, int negro1, int con_eol, int alinear,
-                                 int eob, Buffer *b) {
+                                 int eob, Buffer *b, size_t *consumido) {
+    if (consumido) *consumido = 0;
+    if (!src && n > 0) return 0;
+    // El lector de bits indexa n*8 bits: un n enorme no puede multiplicarse.
+    if (n > SIZE_MAX / 8u) return 0;
     if (columnas < 1) columnas = 1;
     if (columnas > (1 << 20)) columnas = 1 << 20;
     if (filas < 0) filas = 0;
@@ -1913,18 +1971,32 @@ static int ccitt_decodificar_buf(const uint8_t *src, size_t n, int K, int column
     Ccitt c = {{src, n * 8, 0}, tb, tn};
     int nref = 0;
     int ok = 1;
+    // Posición en bits tras la última fila completa (y su alineación), y si la
+    // parada fue por un marcador de fin (EOFB/RTC), cuya longitud cuenta.
+    size_t bits_ultima_fila = 0;
+    int fin_por_marcador = 0;
     (void)con_eol;
     for (size_t r = 0; r < filas_limite; r++) {
         if (c.l.pos >= c.l.nbits) break;
         int es_1d = (K == 0);
         if (K < 0) {
-            if (eob && ccitt_mira(&c.l, 12) == 1) break;  // EOFB (dos EOL)
+            if (eob && ccitt_mira(&c.l, 12) == 1) {
+                // EOFB: el primer EOL (12 bits) está delante; se consume y, si
+                // sigue el segundo EOL (EOFB completo de T.6), también.
+                c.l.pos += 12;
+                (void)ccitt_eol(&c.l);
+                fin_por_marcador = 1;
+                break;
+            }
         } else {
             // Los EOL se consumen siempre que estén (una fila nunca empieza con
             // once ceros y un uno); /EndOfBlock decide si el RTC corta.
             int eols = 0;
             while (ccitt_eol(&c.l)) eols++;
-            if (eob && eols >= 6) break;  // RTC
+            if (eob && eols >= 6) {
+                fin_por_marcador = 1;  // los seis EOL ya quedaron consumidos
+                break;                  // RTC
+            }
             if (K > 0) {
                 if (c.l.pos >= c.l.nbits) break;
                 int tag = (int)ccitt_mira(&c.l, 1);
@@ -1950,29 +2022,53 @@ static int ccitt_decodificar_buf(const uint8_t *src, size_t n, int K, int column
             ok = 0;
             break;
         }
+        bits_ultima_fila = c.l.pos;
     }
     free(tb);
     free(tn);
     free(ref);
     free(fila);
+    if (consumido) {
+        size_t bits = fin_por_marcador ? c.l.pos : bits_ultima_fila;
+        // El límite superior es n*8, así que redondear no pasa de n bytes.
+        size_t bytes = (bits >> 3) + ((bits & 7u) ? 1u : 0u);
+        if (bytes > n) bytes = n;
+        *consumido = bytes;
+    }
     return ok;
 }
 
-int pdf_decodificar_ccitt(const uint8_t *src, size_t n, int K, int columnas,
-                          int filas, int negro1, int con_eol, int alinear,
-                          int eob, uint8_t **out, size_t *out_n) {
+int pdf_decodificar_ccitt_con_fin(const uint8_t *src, size_t n, int K,
+                                  int columnas, int filas, int negro1,
+                                  int con_eol, int alinear, int eob,
+                                  uint8_t **out, size_t *out_n,
+                                  size_t *consumido) {
+    if (consumido) *consumido = 0;
     if (!out || !out_n) return 0;
     *out = NULL;
     *out_n = 0;
     if (!src && n > 0) return 0;
     Buffer b = {0};
-    if (!ccitt_decodificar_buf(src, n, K, columnas, filas, negro1, con_eol, alinear, eob, &b)) {
+    size_t cons = 0;
+    int ok = ccitt_decodificar_buf(src, n, K, columnas, filas, negro1, con_eol,
+                                   alinear, eob, &b, &cons);
+    // El consumo se informa aunque la decodificación quede truncada: quien llama
+    // puede usarlo para situarse en el separador y el EI.
+    if (consumido) *consumido = cons;
+    if (!ok) {
         free(b.p);
         return 0;
     }
     *out = b.p;
     *out_n = b.n;
     return 1;
+}
+
+int pdf_decodificar_ccitt(const uint8_t *src, size_t n, int K, int columnas,
+                          int filas, int negro1, int con_eol, int alinear,
+                          int eob, uint8_t **out, size_t *out_n) {
+    return pdf_decodificar_ccitt_con_fin(src, n, K, columnas, filas, negro1,
+                                         con_eol, alinear, eob, out, out_n, NULL);
 }
 
 static int filtro_ccitt(const uint8_t *src, size_t n, const PdfObj *parms, Buffer *b) {
@@ -1983,7 +2079,8 @@ static int filtro_ccitt(const uint8_t *src, size_t n, const PdfObj *parms, Buffe
     int con_eol = parms ? pdf_bool(pdf_dict_get(parms, "EndOfLine"), 0) : 0;
     int alinear = parms ? pdf_bool(pdf_dict_get(parms, "EncodedByteAlign"), 0) : 0;
     int eob = parms ? pdf_bool(pdf_dict_get(parms, "EndOfBlock"), 1) : 1;
-    return ccitt_decodificar_buf(src, n, K, columnas, filas, negro1, con_eol, alinear, eob, b);
+    return ccitt_decodificar_buf(src, n, K, columnas, filas, negro1, con_eol,
+                                 alinear, eob, b, NULL);
 }
 
 // ------------------------------------------------------------------ decodificación
@@ -2009,7 +2106,8 @@ static const PdfObj *parms_de(const PdfObj *dic, int i) {
 // Decodifica la cadena de filtros de un flujo. Lo que no entiende (DCT, JPX o
 // un filtro raro) se devuelve en bruto a partir de ese punto: decide quien
 // dibuja. El resultado lo libera quien llama con free().
-static uint8_t *decodificar_flujo(PdfDoc *d, const PdfObj *f, size_t *n_out) {
+static uint8_t *decodificar_flujo_piso(PdfDoc *d, const PdfObj *f, size_t *n_out,
+                                     size_t piso_flate) {
     if (n_out) *n_out = 0;
     if (!d || !f || f->tipo != PDF_STREAM) return NULL;
     if (f->u.flujo.inicio > d->tam || f->u.flujo.largo > d->tam - f->u.flujo.inicio) return NULL;
@@ -2084,7 +2182,7 @@ static uint8_t *decodificar_flujo(PdfDoc *d, const PdfObj *f, size_t *n_out) {
         Buffer salida = {0};
         int r;
         if (nombre_es(nombre, "FlateDecode", "Fl")) {
-            r = filtro_flate(actual, actual_n, &salida);
+            r = filtro_flate(actual, actual_n, &salida, piso_flate);
             if (r) r = aplicar_predictor(&salida, parms);
         } else if (nombre_es(nombre, "ASCIIHexDecode", "AHx")) {
             r = filtro_asciihex(actual, actual_n, &salida);
@@ -2126,6 +2224,10 @@ static uint8_t *decodificar_flujo(PdfDoc *d, const PdfObj *f, size_t *n_out) {
     }
     if (n_out) *n_out = b.n;
     return b.p;
+}
+
+static uint8_t *decodificar_flujo(PdfDoc *d, const PdfObj *f, size_t *n_out) {
+    return decodificar_flujo_piso(d, f, n_out, (size_t)256 << 20);
 }
 
 // ------------------------------------------------------------------ object streams
@@ -2198,9 +2300,13 @@ static uint8_t *lru_buscar(PdfDoc *d, uint32_t num, size_t *n) {
     return NULL;
 }
 
-// Datos decodificados de un object stream, en la caché LRU. El puntero vale
-// hasta la siguiente inserción en la caché: se usa solo para leer un objeto.
-static const uint8_t *objstm_datos(PdfDoc *d, uint32_t num, size_t *n, const PdfObj **dic_out) {
+// Datos decodificados de un object stream. Los streams de tamaño razonable
+// viven en la caché LRU (el puntero vale hasta la siguiente inserción); los
+// que superan el presupuesto de la caché se devuelven como búfer propio:
+// *propio no es NULL y el llamante debe liberarlo con free() tras usarlos.
+static const uint8_t *objstm_datos(PdfDoc *d, uint32_t num, size_t *n,
+                                   const PdfObj **dic_out, uint8_t **propio) {
+    if (propio) *propio = NULL;
     size_t cache_n = 0;
     uint8_t *cache = lru_buscar(d, num, &cache_n);
     const PdfObj *stm = resolver_numero(d, (int)num);
@@ -2219,6 +2325,17 @@ static const uint8_t *objstm_datos(PdfDoc *d, uint32_t num, size_t *n, const Pdf
     d->n_decodificando--;
     if (!datos) return NULL;
     d->objstm_decodificados++;
+    if (sn > PDF_OBJSTM_BYTES_MAX) {
+        // Demasiado grande para la caché acumulativa: no se retiene. Sin una
+        // salida propia no hay quien libere el búfer, así que se rechaza.
+        if (!propio) {
+            free(datos);
+            return NULL;
+        }
+        if (n) *n = sn;
+        *propio = datos;
+        return datos;
+    }
     if (!lru_insertar(d, num, datos, sn)) {
         free(datos);
         return NULL;
@@ -2228,6 +2345,8 @@ static const uint8_t *objstm_datos(PdfDoc *d, uint32_t num, size_t *n, const Pdf
 }
 
 static PdfObj *leer_de_objstm(PdfDoc *d, uint32_t numstm, uint32_t indice, int numobjeto) {
+    PdfObj *resultado = NULL;
+    uint8_t *propio = NULL;
     // /N y /First se leen ANTES de tomar el búfer de la caché: resolver sus
     // referencias podría decodificar otro object stream y expulsar el nuestro.
     const PdfObj *stm = resolver_numero(d, (int)numstm);
@@ -2242,51 +2361,66 @@ static PdfObj *leer_de_objstm(PdfDoc *d, uint32_t numstm, uint32_t indice, int n
 
     // A partir de aquí no se resuelve nada más: solo se lee del búfer.
     size_t n = 0;
-    const uint8_t *datos = objstm_datos(d, numstm, &n, NULL);
-    if (!datos || primero > n) return NULL;
+    const uint8_t *datos = objstm_datos(d, numstm, &n, NULL, &propio);
+    if (!datos || primero > n) goto fin;
 
-    Lector l = {d, datos, primero, 0, 0, 0, 0};
-    long long num = -1, off = -1, off_sig = -1;
-    for (size_t i = 0; i < total; i++) {
-        Token t1, t2;
-        if (leer_token(&l, &t1) != 1 || t1.tipo != TK_NUM || !t1.entero) return NULL;
-        if (leer_token(&l, &t2) != 1 || t2.tipo != TK_NUM || !t2.entero) return NULL;
-        if (i == (size_t)indice) {
-            num = t1.ent;
-            off = t2.ent;
-        }
-        if (i == (size_t)indice + 1) off_sig = t2.ent;
-    }
-    if (num != numobjeto) {
-        // El índice de la xref no cuadra: se busca el número en la cabecera.
-        l.pos = 0;
-        off = -1;
-        off_sig = -1;
-        long long previsto = -1;
+    {
+        Lector l = {d, datos, primero, 0, 0, 0, 0};
+        long long num = -1, off = -1, off_sig = -1;
+        int fallo = 0;
         for (size_t i = 0; i < total; i++) {
             Token t1, t2;
-            if (leer_token(&l, &t1) != 1 || t1.tipo != TK_NUM || !t1.entero) return NULL;
-            if (leer_token(&l, &t2) != 1 || t2.tipo != TK_NUM || !t2.entero) return NULL;
-            if (previsto == numobjeto) {
-                off_sig = t2.ent;
-                break;
-            }
-            if (t1.ent == numobjeto) {
+            if (leer_token(&l, &t1) != 1 || t1.tipo != TK_NUM || !t1.entero) { fallo = 1; break; }
+            if (leer_token(&l, &t2) != 1 || t2.tipo != TK_NUM || !t2.entero) { fallo = 1; break; }
+            if (i == (size_t)indice) {
+                num = t1.ent;
                 off = t2.ent;
-                previsto = numobjeto;
+            }
+            if (i == (size_t)indice + 1) off_sig = t2.ent;
+        }
+        if (!fallo && num != numobjeto) {
+            // El índice de la xref no cuadra: se busca el número en la cabecera.
+            l.pos = 0;
+            off = -1;
+            off_sig = -1;
+            long long previsto = -1;
+            for (size_t i = 0; i < total; i++) {
+                Token t1, t2;
+                if (leer_token(&l, &t1) != 1 || t1.tipo != TK_NUM || !t1.entero) { fallo = 1; break; }
+                if (leer_token(&l, &t2) != 1 || t2.tipo != TK_NUM || !t2.entero) { fallo = 1; break; }
+                if (previsto == numobjeto) {
+                    off_sig = t2.ent;
+                    break;
+                }
+                if (t1.ent == numobjeto) {
+                    off = t2.ent;
+                    previsto = numobjeto;
+                }
             }
         }
-        if (off < 0) return NULL;
+        if (fallo || off < 0 || (uint64_t)off > (uint64_t)(n - primero)) goto fin;
+        size_t inicio = primero + (size_t)off;
+        size_t fin_obj = n;
+        if (off_sig >= 0 && (uint64_t)off_sig <= (uint64_t)(n - primero))
+            fin_obj = primero + (size_t)off_sig;
+        if (fin_obj < inicio || fin_obj > n) fin_obj = n;
+
+        // El objeto pedido se parsean solo, con presupuesto de nodos y una
+        // marca de arena: si es un monstruo de contenedores vacíos se aborta y
+        // se deshace toda la basura instanciada, sin retenerla en la arena.
+        ArenaMarca marca = arena_marca(&d->arena);
+        Lector lv = {d, datos, fin_obj, inicio, 0, 0, 0};
+        PdfObj *o = leer_valor_lim(&lv, PDF_OBJSTM_OBJ_NODOS_MAX);
+        if (!o || o->tipo == PDF_STREAM) {  // la especificación prohíbe streams aquí
+            arena_rollback(&d->arena, marca);
+            goto fin;
+        }
+        resultado = o;
     }
-    if (off < 0 || (uint64_t)off > (uint64_t)(n - primero)) return NULL;
-    size_t inicio = primero + (size_t)off;
-    size_t fin = n;
-    if (off_sig >= 0 && (uint64_t)off_sig <= (uint64_t)(n - primero)) fin = primero + (size_t)off_sig;
-    if (fin < inicio || fin > n) fin = n;
-    Lector lv = {d, datos, fin, inicio, 0, 0, 0};
-    PdfObj *o = leer_valor(&lv);
-    if (!o || o->tipo == PDF_STREAM) return NULL;  // la especificación lo prohíbe
-    return o;
+
+fin:
+    free(propio);
+    return resultado;
 }
 
 // ------------------------------------------------------------------ resolución
@@ -3731,9 +3865,13 @@ static int indice_escanear(PdfDoc *d, Esqueleto *e, uint32_t numstm,
     if (n_n <= 0 || first < 0) return 0;
     if ((uint64_t)n_n > (uint64_t)PDF_OBJETOS_MAX) return 0;
     size_t n = 0;
-    const uint8_t *datos = objstm_datos(d, numstm, &n, NULL);
+    uint8_t *propio = NULL;
+    const uint8_t *datos = objstm_datos(d, numstm, &n, NULL, &propio);
     if (!datos) return 0;
-    if ((uint64_t)first > (uint64_t)n) return 0;
+    if ((uint64_t)first > (uint64_t)n) {
+        free(propio);
+        return 0;
+    }
     Lector l = {d, datos, n, 0, 0, 0, 0};
     uint32_t *buf_hijos = NULL;
     uint32_t cap_hijos = 0;
@@ -3763,6 +3901,7 @@ static int indice_escanear(PdfDoc *d, Esqueleto *e, uint32_t numstm,
         }
     }
     free(buf_hijos);
+    free(propio);
     return ok_scan;
 }
 
@@ -5240,6 +5379,14 @@ const PdfObj *pdf_pagina_dict(const PdfPagina *p) {
     return p ? p->pagina : NULL;
 }
 
+static uint8_t *pdf_stream_piso(const PdfObj *o, size_t *n, size_t piso_flate) {
+    if (n) *n = 0;
+    if (!o) return NULL;
+    o = pdf_resolver(o->doc, o);
+    if (!o || o->tipo != PDF_STREAM) return NULL;
+    return decodificar_flujo_piso(o->doc, o, n, piso_flate);
+}
+
 uint8_t *pdf_pagina_contenido(const PdfPagina *p, size_t *n) {
     if (n) *n = 0;
     if (!p) return NULL;
@@ -5261,7 +5408,7 @@ uint8_t *pdf_pagina_contenido(const PdfPagina *p, size_t *n) {
         size_t lim_cont = PDF_DESCOMPRIMIDO_MAX;
         if (k > 1 && total_raw > 0 && total_raw <= PDF_DESCOMPRIMIDO_MAX / 64u) {
             size_t por_razon = total_raw * 64u;
-            if (por_razon < ((size_t)256 << 20)) por_razon = (size_t)256 << 20;
+            if (por_razon < ((size_t)768 << 20)) por_razon = (size_t)768 << 20;
             if (por_razon < lim_cont) lim_cont = por_razon;
         }
         int primera = 1;
@@ -5269,7 +5416,7 @@ uint8_t *pdf_pagina_contenido(const PdfPagina *p, size_t *n) {
             const PdfObj *parte = pdf_array_get(c, i);
             if (!parte || pdf_tipo(parte) != PDF_STREAM) continue;
             size_t m = 0;
-            uint8_t *datos = pdf_stream(parte, &m);
+            uint8_t *datos = pdf_stream_piso(parte, &m, (size_t)768 << 20);
             if (!datos) continue;
             if (primera) {
                 if (m > lim_cont) {
@@ -5304,7 +5451,7 @@ uint8_t *pdf_pagina_contenido(const PdfPagina *p, size_t *n) {
         }
     } else if (c && pdf_tipo(c) == PDF_STREAM) {
         size_t m = 0;
-        uint8_t *datos = pdf_stream(c, &m);
+        uint8_t *datos = pdf_stream_piso(c, &m, (size_t)768 << 20);
         if (datos) {
             b.p = datos;
             b.n = m;

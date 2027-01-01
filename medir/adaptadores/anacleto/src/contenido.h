@@ -85,6 +85,9 @@ typedef struct {
     double interletra;        // Tc
     double interpalabra;      // Tw
     double escala_h;          // Tz/100 (si != 0)
+    const double *guion_trazo;
+    int n_guion_trazo;
+    double fase_trazo;
 } Texto;
 
 // Relleno con patrón (/Pattern cs /P1 scn, o no coloreado
@@ -139,6 +142,8 @@ typedef struct {
     double opacidad;          // opacidad de relleno (/ca) para /ImageMask
     int hay_patron;           // 1 si /ImageMask pinta con el patrón de relleno activo
     PatronRelleno patron;     // patrón de relleno para /ImageMask
+    const PdfObj *cs_obj;        // /ColorSpace resuelto para imagen inline (p. ej. /C0 -> DeviceN)
+    const PdfObj *default_cs[3]; // /DefaultGray, /DefaultRGB, /DefaultCMYK vigentes (o NULL)
 } ImagenPintada;
 
 typedef struct {
@@ -226,7 +231,7 @@ typedef struct {
 // Por defecto no hay límite de operaciones: la arena ya corta por tiempo y un
 // fractal legítimo encadena miles de millones. La profundidad sí se acota.
 #define CONTENIDO_OPERACIONES_POR_DEFECTO INT64_C(0)
-#define CONTENIDO_PROFUNDIDAD_POR_DEFECTO 256
+#define CONTENIDO_PROFUNDIDAD_POR_DEFECTO 512
 
 // Ejecuta el contenido de una página con los límites por defecto.
 AEstado contenido_ejecutar(PdfDoc *documento, PdfPagina *pagina,

@@ -1529,6 +1529,117 @@ static void prueba_indice_objstm_paralelo(void) {
     b_liberar(&bm);
 }
 
+// Regresion de objstm_doce: una entrada de un object stream es un array con
+// cientos de miles de diccionarios vacios. No debe instanciarse entera (y menos
+// retenerla en la arena): el presupuesto de nodos la rechaza y deshace lo
+// parseado, sin romper el resto de objetos del mismo stream.
+static void prueba_objstm_entrada_gigante(void) {
+    if (!inflar_disponible()) return;
+    enum { TAM_XREF = 12 };  // objetos 0..11
+    Buf b = {0};
+    size_t off[TAM_XREF] = {0};
+
+    b_texto(&b, "%PDF-1.5\n");
+    off[1] = b.n;
+    b_texto(&b, "1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+    off[2] = b.n;
+    b_texto(&b, "2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n");
+    off[3] = b.n;
+    b_texto(&b, "3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 200] "
+                "/Resources << /G 10 0 R /P 11 0 R >> >>\nendobj\n");
+
+    // Objeto 10: un array gigante de diccionarios vacios. El 11 es un dict
+    // pequeno en el mismo object stream.
+    const size_t VACIOS = 60000;  // > PDF_OBJSTM_OBJ_NODOS_MAX (50000 en pruebas)
+    Buf cuerpo = {0};
+    b_texto(&cuerpo, "[");
+    for (size_t i = 0; i < VACIOS; i++)
+        b_datos(&cuerpo, (const uint8_t *)"<<>>", 4);
+    b_texto(&cuerpo, "]");
+
+    char cab[160];
+    int cab_n = snprintf(cab, sizeof cab, "10 0 11 %zu ", cuerpo.n);
+    COMPROBAR(cab_n > 0 && (size_t)cab_n < sizeof cab, "cabecera ObjStm gigante");
+    size_t primero = (size_t)cab_n;
+
+    Buf stm = {0};
+    b_datos(&stm, cab, (size_t)cab_n);
+    b_datos(&stm, cuerpo.p, cuerpo.n);
+    b_texto(&stm, "<< /Clave (bien) >>");
+    b_liberar(&cuerpo);
+
+    Buf z = {0};
+    zlib_almacenado(&z, stm.p, stm.n);
+    off[5] = b.n;
+    b_printf(&b,
+              "5 0 obj\n<< /Type /ObjStm /N 2 /First %zu /Length %zu /Filter /FlateDecode >>\nstream\n",
+              primero, z.n);
+    b_datos(&b, z.p, z.n);
+    b_texto(&b, "\nendstream\nendobj\n");
+    b_liberar(&z);
+    b_liberar(&stm);
+
+    // Xref stream 6 con W [1 4 2]: 7 bytes por entrada.
+    size_t off6 = b.n;
+    off[6] = off6;
+    uint8_t filas[TAM_XREF * 7];
+    memset(filas, 0, sizeof filas);
+    for (int k = 1; k <= 6; k++) {
+        if (k == 4) continue;  // el 4 queda libre
+        filas[k * 7] = 1;
+        size_t o = off[k];
+        filas[k * 7 + 1] = (uint8_t)(o >> 24);
+        filas[k * 7 + 2] = (uint8_t)(o >> 16);
+        filas[k * 7 + 3] = (uint8_t)(o >> 8);
+        filas[k * 7 + 4] = (uint8_t)o;
+    }
+    // Objetos 10 (indice 0) y 11 (indice 1), comprimidos en el ObjStm 5.
+    filas[10 * 7] = 2;
+    filas[10 * 7 + 4] = 5;
+    filas[11 * 7] = 2;
+    filas[11 * 7 + 4] = 5;
+    filas[11 * 7 + 6] = 1;
+
+    Buf zx = {0};
+    zlib_almacenado(&zx, filas, sizeof filas);
+    b_printf(&b,
+              "6 0 obj\n<< /Type /XRef /Size %d /Index [0 %d] /W [1 4 2] "
+              "/Root 1 0 R /Length %zu /Filter /FlateDecode >>\nstream\n",
+              TAM_XREF, TAM_XREF, zx.n);
+    b_datos(&b, zx.p, zx.n);
+    b_texto(&b, "\nendstream\nendobj\nstartxref\n");
+    b_printf(&b, "%zu\n%%%%EOF\n", off6);
+    b_liberar(&zx);
+
+    PdfDoc *d = abrir_buf(&b, "objstm entrada gigante");
+    if (d) {
+        COMPROBAR(pdf_paginas(d) == 1, "objstm gigante: una pagina");
+        PdfPagina *p = pdf_pagina(d, 1);
+        COMPROBAR(p != NULL, "objstm gigante: abre la pagina");
+        if (p) {
+            const PdfObj *rec = pdf_pagina_recursos(p);
+            COMPROBAR(rec != NULL, "objstm gigante: recursos de pagina");
+            if (rec) {
+                const PdfObj *g = pdf_dict_get(rec, "G");
+                COMPROBAR(g == NULL, "objstm gigante: el objeto bomba se rechaza");
+                const PdfObj *peq = pdf_dict_get(rec, "P");
+                COMPROBAR(peq != NULL, "objstm gigante: el objeto vecino sigue disponible");
+                if (peq) {
+                    size_t cn = 0;
+                    const uint8_t *cv = pdf_cadena(pdf_dict_get(peq, "Clave"), &cn);
+                    COMPROBAR(cv && cn == 4 && memcmp(cv, "bien", 4) == 0,
+                              "objstm gigante: clave del objeto vecino (%zu)", cn);
+                }
+                COMPROBAR(pdf_dict_get(rec, "G") == NULL,
+                          "objstm gigante: reintentar no deja estado sucio");
+            }
+            pdf_pagina_libre(p);
+        }
+        pdf_cerrar(d);
+    }
+    b_liberar(&b);
+}
+
 static void prueba_reparacion_pages(void) {
     // El catálogo (1 0 obj) sí está en la xref, pero /Pages (2 0 obj) tiene
     // un desplazamiento corrupto (4294967295): pdf_abrir debe reparar igual.
@@ -1638,6 +1749,108 @@ static void prueba_ccitt_api_y_xref_desplazado(void) {
     b_liberar(&b);
 }
 
+// El helper con consumo: además de decodificar, dice cuántos bytes del búfer
+// pertenecen al CCITT, para que la imagen inline no trague un « EI » que va
+// dentro de los datos ni se coma el EI verdadero.
+static void prueba_ccitt_con_fin(void) {
+    // Dos filas blancas de 8 px en G3 1D: cada fila es el código blanco 8
+    // ("10011"). 10 bits en 2 bytes: 10011100 11000000.
+    static const uint8_t g3_filas[] = {0x9C, 0xC0};
+    uint8_t buf[sizeof g3_filas + 4];
+    memcpy(buf, g3_filas, sizeof g3_filas);
+    memcpy(buf + sizeof g3_filas, " EI ", 4);
+
+    uint8_t *out = NULL;
+    size_t out_n = 99, cons = 99;
+    int rc = pdf_decodificar_ccitt_con_fin(buf, sizeof buf, 0, 8, 2, 0, 0, 0, 0,
+                                          &out, &out_n, &cons);
+    COMPROBAR(rc == 1, "ccitt_fin G3 dos filas (rc=%d)", rc);
+    COMPROBAR(out_n == 2, "ccitt_fin out_n=2 (%zu)", out_n);
+    COMPROBAR(out && out[0] == 0xFF && out[1] == 0xFF,
+              "ccitt_fin filas blancas invertidas");
+    COMPROBAR(cons == sizeof g3_filas, "ccitt_fin consumido exacto (%zu)", cons);
+    COMPROBAR(cons == 2 && buf[cons] == ' ' && buf[cons + 1] == 'E' &&
+                  buf[cons + 2] == 'I' && buf[cons + 3] == ' ',
+              "ccitt_fin a partir del consumo esta el EI");
+    free(out);
+
+    // RTC de G3: las dos filas seguidas de seis EOL (72 bits): 82 bits -> 11 bytes.
+    {
+        char bits[160];
+        strcpy(bits, "10011" "10011");
+        for (int i = 0; i < 6; i++) strcat(bits, "000000000001");
+        uint8_t crudo[16] = {0};
+        for (size_t i = 0; bits[i]; i++)
+            if (bits[i] == '1') crudo[i >> 3] |= (uint8_t)(0x80u >> (i & 7));
+        uint8_t todo[20];
+        memcpy(todo, crudo, 11);
+        memcpy(todo + 11, " EI ", 4);
+        out = NULL;
+        out_n = 0;
+        cons = 99;
+        rc = pdf_decodificar_ccitt_con_fin(todo, 15, 0, 8, 0, 0, 0, 0, 1,
+                                           &out, &out_n, &cons);
+        COMPROBAR(rc == 1 && out_n == 2, "ccitt_fin RTC: dos filas (rc=%d n=%zu)", rc, out_n);
+        COMPROBAR(cons == 11, "ccitt_fin RTC consumido=11 (%zu)", cons);
+        free(out);
+    }
+
+    // EOFB de G4: dos filas blancas (dos bits "1") y los dos EOL: 26 bits -> 4 bytes.
+    {
+        const char *bits = "11" "000000000001" "000000000001";
+        uint8_t crudo[8] = {0};
+        for (size_t i = 0; bits[i]; i++)
+            if (bits[i] == '1') crudo[i >> 3] |= (uint8_t)(0x80u >> (i & 7));
+        uint8_t todo[12];
+        memcpy(todo, crudo, 4);
+        memcpy(todo + 4, " EI ", 4);
+        out = NULL;
+        out_n = 0;
+        cons = 99;
+        rc = pdf_decodificar_ccitt_con_fin(todo, 8, -1, 8, 0, 0, 0, 0, 1,
+                                           &out, &out_n, &cons);
+        COMPROBAR(rc == 1 && out_n == 2, "ccitt_fin EOFB G4: dos filas (rc=%d n=%zu)", rc, out_n);
+        COMPROBAR(cons == 4, "ccitt_fin EOFB consumido=4 (%zu)", cons);
+        free(out);
+    }
+
+    // consumido puede ser NULL: el wrapper clasico delega exactamente asi.
+    out = NULL;
+    out_n = 0;
+    COMPROBAR(pdf_decodificar_ccitt_con_fin(g3_filas, sizeof g3_filas, 0, 8, 2, 0, 0, 0, 0,
+                                            &out, &out_n, NULL) == 1,
+              "ccitt_fin tolera consumido NULL");
+    free(out);
+
+    // Guardas de argumentos y fuente vacia.
+    cons = 99;
+    COMPROBAR(pdf_decodificar_ccitt_con_fin(NULL, 4, 0, 8, 1, 0, 0, 0, 0,
+                                            &out, &out_n, &cons) == 0 && cons == 0,
+              "ccitt_fin rechaza src NULL con n>0");
+    COMPROBAR(pdf_decodificar_ccitt_con_fin(g3_filas, 2, 0, 8, 1, 0, 0, 0, 0,
+                                            NULL, &out_n, &cons) == 0,
+              "ccitt_fin rechaza out NULL");
+    out = NULL;
+    out_n = 77;
+    cons = 77;
+    rc = pdf_decodificar_ccitt_con_fin(NULL, 0, 0, 8, 1, 0, 0, 0, 0,
+                                       &out, &out_n, &cons);
+    COMPROBAR(rc == 1 && out == NULL && out_n == 0 && cons == 0,
+              "ccitt_fin fuente vacia: exito sin bytes");
+
+    // Datos truncados: no lee fuera del bufer y el consumo cabe en n.
+    {
+        static const uint8_t trozo[] = {0x9C};
+        out = NULL;
+        out_n = 0;
+        cons = 99;
+        rc = pdf_decodificar_ccitt_con_fin(trozo, sizeof trozo, 0, 8, 2, 0, 0, 0, 0,
+                                           &out, &out_n, &cons);
+        COMPROBAR(cons <= sizeof trozo, "ccitt_fin truncado: consumido dentro (%zu)", cons);
+        if (rc == 1) free(out);
+    }
+}
+
 static void prueba_encrypt_corrupto(void) {
     // Como PDFBOX-4352-0: el trailer apunta a /Encrypt 5 0 R, pero el objeto 5
     // está corrupto ("E<" en lugar de "<<") y no forma un diccionario. Debe
@@ -1690,6 +1903,7 @@ int main(void) {
     prueba_herencia();
     prueba_filtros();
     prueba_ccitt_api_y_xref_desplazado();
+    prueba_ccitt_con_fin();
     prueba_prev();
     prueba_reparacion();
     prueba_reparacion_catalogo();
@@ -1702,6 +1916,7 @@ int main(void) {
     prueba_herencia_parent_falso();
     prueba_indice_descartado();
     prueba_indice_objstm_paralelo();
+    prueba_objstm_entrada_gigante();
     prueba_descenso_repetido();
     prueba_errores();
     if (fallos) {

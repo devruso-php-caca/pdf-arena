@@ -10,7 +10,7 @@ cmake_minimum_required(VERSION 3.20)
 project(arena_orwinkpdf CXX)
 
 set(ORWINKPDF_GIT https://github.com/dafmdev/orwinkpdf.git CACHE STRING "Repositorio de OrwinkPDF")
-set(ORWINKPDF_REF v0.2.0 CACHE STRING "Etiqueta o commit de OrwinkPDF")
+set(ORWINKPDF_REF v0.3.0 CACHE STRING "Etiqueta o commit de OrwinkPDF")
 set(ORWINKPDF_FUENTE "" CACHE PATH "Código local de OrwinkPDF (en lugar de descargarlo)")
 
 include(FetchContent)

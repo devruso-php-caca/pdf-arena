@@ -206,7 +206,7 @@ Las cifras están en la web. Lo que conviene saber al medir y al juzgar (el rest
 
 ## Estabilidad (sección aparte, decidida el 20-12-2026)
 
-Premia aguantar PDFs hostiles: 288 casos y 150 mutaciones, con 45 s y 24 GB de tope. `aguanta` es dar un error limpio o dibujar algo; lo demás es `cierre`, `cuelgue` o `memoria`. **Solo sanitizers, nunca exploits que funcionen.**
+Premia aguantar PDFs hostiles: 318 casos y 150 mutaciones, con 45 s y 24 GB de tope. `aguanta` es dar un error limpio o dibujar algo; lo demás es `cierre`, `cuelgue` o `memoria`. **Solo sanitizers, nunca exploits que funcionen.**
 
 - Los motores que compilamos en C pasan también con ASan y UBSan (`--asan`, binarios de `bin-asan`): un informe del sanitizer cuenta como `cierre` aunque el proceso no muera.
 - Los hallazgos por lector van en `medir/estabilidad_notas.json` (la web los lista en «Fallos encontrados»); el relato, en `HISTORIAL.md` y `LECTORES.md`.
@@ -215,7 +215,7 @@ Premia aguantar PDFs hostiles: 288 casos y 150 mutaciones, con 45 s y 24 GB de t
 
 ## Conformidad (tercer eje, decidido el 20-12-2026)
 
-Mide la amplitud: cuántas de las 353 features del ISO 32000 dibuja cada motor. **La respuesta se sabe por construcción**, nunca por un motor de referencia: la página sale de un color liso, y aprueba quien queda a 16 o menos de media por canal en el 50 % central. Las siete de JBIG2 comparan casilla a casilla (`casillas_jbig2`).
+Mide la amplitud: cuántas de las 489 features del ISO 32000 dibuja cada motor. **La respuesta se sabe por construcción**, nunca por un motor de referencia: la página sale de un color liso, y aprueba quien queda a 16 o menos de media por canal en el 50 % central. Las siete de JBIG2 comparan casilla a casilla (`casillas_jbig2`).
 
 - **Manda la norma, no la mayoría.** Solo entran casos que ISO 32000-1 decide sin ambigüedad.
 - **Descartados, con su porqué en `HISTORIAL.md`**: ICCBased, CalRGB y CalGray, `/Rotate`, sobreimpresión, AES-256, anotaciones sin `/AP`, `/Interpolate false`, fuentes CJK sin incrustar, extracción de texto. Pendientes: `JPXDecode` y AcroForm.
@@ -299,6 +299,7 @@ Los monstruos, la conformidad y la estabilidad los escribimos nosotros, así que
 - **Los jueces se equivocan**, y hay diferencias legítimas. `EXCLUIDOS`, en `reales.py`, lista lo que no se juzga y por qué: los grupos knockout (PDFium, Poppler y PDFKit no los hacen), las 75 variantes `bitmap*` de JBIG2, las anotaciones sin `/AP`, CalRGB, CalGray y CMYK sin perfil, el grosor de las líneas finas, `/BrotliDecode` y unas cuantas páginas diminutas. Quedan 800 páginas. `reales.py sospechas` enseña las que tres o más motores independientes dibujan igual entre sí y distinto de los jueces: ya miradas a ojo el 22-12-2026; mirarlas otra vez si cambian los jueces.
 - Primera medición (22-12-2026; todos los lectores, unos 10 minutos): Darkline 97,8 %, reader-core 96,9, Cota PDF 92,6, LaminaPDF 92,0, Ghostscript 91,4, ZigZagPdf 87,4, KriptaPDF 85,2, PDFinitivo 81,4, Teseo 78,6, Parrocha 75,1, goPDF 70,0, Centollo 63,0, kret 62,0, GoodhartPDF 57,8, Anacleto 55,3, BoquitaPDF 46,4, Churro 27,0 y Galgo 15,9; los jueces, de 94,1 a 97,7.
 - **El adaptador de pdf.js le quitaba decodificadores** (corregido el 23-12-2026): pdfjs-dist 6 lleva CCITT, JBIG2, JPEG 2000 y el motor ICC en `wasm/` (y los CMaps en `cmaps/`), y sin su ruta (`wasmUrl`, `iccUrl`, `cMapUrl`) deja esas imágenes en blanco con un simple aviso. Con ella pasa del 92,8 % al 96,4 % (31 páginas) y a 56/56 en Conformidad. Los monstruos no usan nada de eso (el pergamino sale idéntico). **Si un motor maduro falla algo raro, mirar antes su adaptador** y lo que avisa por la salida de errores.
+- **`reales.py rejuzgar` usa los últimos dibujos guardados de cada lector, también los de un PR sin fusionar** (1-1-2027, Thorpedf 1.1.0): tras ejecutarlo, mirar en el `git diff` que solo cambie lo esperado.
 - El corpus es público y se puede estudiar, pero aquí estudiárselo es aprender a abrir PDFs. No depende de la semilla.
 - Se probó también con tres documentos grandes (el mapa de San Francisco de US Topo, el de Kabul y el manual de Intel; están al final de este fichero). No están en el eje: en los mapas los propios jueces no coinciden (las capas opcionales y las líneas finas).
 

@@ -800,6 +800,113 @@ fin:
     free(raw);
 }
 
+static size_t envolver_zlib(const uint8_t *raw, size_t nr, const uint8_t *datos, size_t nd,
+                           uint8_t *dst) {
+    uint32_t a = adler(datos, nd);
+    dst[0] = 0x78;
+    dst[1] = 0x01;
+    memcpy(dst + 2, raw, nr);
+    dst[2 + nr] = (uint8_t)(a >> 24);
+    dst[3 + nr] = (uint8_t)(a >> 16);
+    dst[4 + nr] = (uint8_t)(a >> 8);
+    dst[5 + nr] = (uint8_t)a;
+    return nr + 6;
+}
+
+static void prueba_consumido(void) {
+    uint8_t sal[64];
+    uint8_t bits[64];
+    uint8_t env[80];
+    uint8_t cola[96];
+    size_t nb, nz, cons = 0;
+    ptrdiff_t r, r2;
+    const uint8_t basura[] = {' ', 'E', 'I', ' ', 'x'};
+
+    COMPROBAR(inflar_consumido(NULL, 4, sal, sizeof sal, 1, &cons) == -1, "src NULL");
+    COMPROBAR(inflar_consumido(VEC_ALMACENADO, sizeof VEC_ALMACENADO, NULL, 8, 1, &cons) == -1,
+              "dst NULL con cap");
+
+    r = inflar_consumido(VEC_ALMACENADO, sizeof VEC_ALMACENADO, sal, sizeof sal, 1, &cons);
+    COMPROBAR(r == 5 && cons == sizeof VEC_ALMACENADO && memcmp(sal, "Hola\n", 5) == 0,
+              "consumido crudo almacenado: r=%td cons=%zu", r, cons);
+
+    memcpy(cola, VEC_ALMACENADO, sizeof VEC_ALMACENADO);
+    memcpy(cola + sizeof VEC_ALMACENADO, basura, sizeof basura);
+    cons = 0;
+    r = inflar_consumido(cola, sizeof VEC_ALMACENADO + sizeof basura, sal, sizeof sal, 1, &cons);
+    COMPROBAR(r == 5 && cons == sizeof VEC_ALMACENADO, "crudo con EI detrás: cons=%zu", cons);
+    r2 = inflar_consumido(cola, sizeof VEC_ALMACENADO + sizeof basura, NULL, 0, 1, &cons);
+    COMPROBAR(r2 == 5 && cons == sizeof VEC_ALMACENADO, "sonda crudo con EI: r=%td cons=%zu", r2, cons);
+
+    nb = empaquetar(VEC_FIJO_A, bits);
+    cons = 99;
+    r = inflar_consumido(bits, nb, sal, sizeof sal, 1, &cons);
+    COMPROBAR(r == 1 && sal[0] == 'A' && cons == nb, "fijo crudo redondea bits: cons=%zu nb=%zu",
+              cons, nb);
+    memcpy(cola, bits, nb);
+    memcpy(cola + nb, basura, sizeof basura);
+    r2 = inflar_consumido(cola, nb + sizeof basura, NULL, 0, 1, &cons);
+    COMPROBAR(r2 == 1 && cons == nb, "sonda fijo con EI: cons=%zu", cons);
+
+    nz = envolver_zlib(bits, nb, (const uint8_t *)"A", 1, env);
+    cons = 0;
+    r = inflar_consumido(env, nz, sal, sizeof sal, 0, &cons);
+    COMPROBAR(r == 1 && cons == nz && sal[0] == 'A', "zlib A: cons=%zu nz=%zu", cons, nz);
+    memcpy(cola, env, nz);
+    memcpy(cola + nz, basura, sizeof basura);
+    r = inflar_consumido(cola, nz + sizeof basura, sal, sizeof sal, 0, &cons);
+    COMPROBAR(r == 1 && cons == nz, "zlib con EI detrás: cons=%zu", cons);
+    r2 = inflar_consumido(cola, nz + sizeof basura, NULL, 0, 1, &cons);
+    COMPROBAR(r2 == -1, "sonda zlib marcada crudo debe fallar");
+    r2 = inflar_consumido(cola, nz + sizeof basura, NULL, 0, 0, &cons);
+    COMPROBAR(r2 == 1 && cons == nz, "sonda zlib con EI: r=%td cons=%zu", r2, cons);
+    COMPROBAR(inflar_consumido(env, nz, NULL, 0, 0, NULL) == 1, "sonda zlib sin consumido");
+
+    env[nz - 1] ^= 1;
+    COMPROBAR(inflar_consumido(env, nz, NULL, 0, 0, &cons) == -1, "sonda adler malo");
+    COMPROBAR(inflar_consumido(env, nz - 1, sal, sizeof sal, 0, &cons) == -1, "zlib truncado");
+    COMPROBAR(inflar_consumido(VEC_ALMACENADO, sizeof VEC_ALMACENADO - 1, NULL, 0, 1, &cons) == -1,
+              "sonda truncada");
+
+    {
+        size_t n = 80000;
+        uint8_t *datos = malloc(n);
+        uint8_t *comp = malloc(n + n / 1000 + 64);
+        uint8_t *out = malloc(n);
+        size_t nc, envn;
+        uint8_t *zenv;
+        if (!datos || !comp || !out) {
+            COMPROBAR(0, "sin memoria (consumido grande)");
+            free(datos);
+            free(comp);
+            free(out);
+            return;
+        }
+        datos_prueba(datos, n);
+        nc = comprimir_almacenado(datos, n, comp, n + n / 1000 + 64);
+        COMPROBAR(nc > 32768, "stream mayor que el anillo: %zu", nc);
+        cons = 0;
+        r = inflar_consumido(comp, nc, out, n, 1, &cons);
+        COMPROBAR(r == (ptrdiff_t)n && cons == nc && memcmp(out, datos, n) == 0,
+                  "consumido grande dst");
+        r2 = inflar_consumido(comp, nc, NULL, 0, 1, &cons);
+        COMPROBAR(r2 == (ptrdiff_t)n && cons == nc, "sonda grande anillo: r=%td cons=%zu", r2, cons);
+        zenv = malloc(nc + 6 + sizeof basura);
+        if (zenv) {
+            envn = envolver_zlib(comp, nc, datos, n, zenv);
+            memcpy(zenv + envn, basura, sizeof basura);
+            r = inflar_consumido(zenv, envn + sizeof basura, out, n, 0, &cons);
+            COMPROBAR(r == (ptrdiff_t)n && cons == envn, "zlib grande con EI dst");
+            r2 = inflar_consumido(zenv, envn + sizeof basura, NULL, 0, 0, &cons);
+            COMPROBAR(r2 == (ptrdiff_t)n && cons == envn, "sonda zlib grande con EI");
+            free(zenv);
+        }
+        free(datos);
+        free(comp);
+        free(out);
+    }
+}
+
 int main(void) {
     prueba_vectores();
     prueba_errores();
@@ -810,6 +917,7 @@ int main(void) {
     prueba_periodos();
     prueba_rgb8_pred();
     prueba_rgb8_ondas_almacenado();
+    prueba_consumido();
     if (fallos) {
         printf("%d fallos\n", fallos);
         return 1;

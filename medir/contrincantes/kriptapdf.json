@@ -6,8 +6,8 @@
   "repo": "https://github.com/Kripta-Studios/KriptaPDF",
   "comando": "estandar",
   "parientes": [
-    {"de": "kret-pdf-engine", "tipo": "deriva", "que": "el de la versión 0.1.0, y lo declara en su NOTICE", "prueba": "https://github.com/Kripta-Studios/KriptaPDF/blob/The_Return_of_the_King/NOTICE"},
-    {"de": "quijote", "tipo": "piezas", "que": "el Deflate continuo de la imagen gigante", "prueba": "https://github.com/Kripta-Studios/KriptaPDF/blob/The_Return_of_the_King/NOTICE"},
-    {"de": "graimitopdf", "tipo": "piezas", "que": "la preparación de la memoria de salida en macOS", "prueba": "https://github.com/Kripta-Studios/KriptaPDF/blob/The_Return_of_the_King/NOTICE"}
+    {"de": "kret-pdf-engine", "tipo": "deriva", "que": "el de la versión 0.1.0, y lo declara en su NOTICE", "prueba": "https://github.com/Kripta-Studios/KriptaPDF/blob/f8c24737cc51ab041d8e081549aa27533bcf35e1/NOTICE"},
+    {"de": "quijote", "tipo": "piezas", "que": "el Deflate continuo de la imagen gigante", "prueba": "https://github.com/Kripta-Studios/KriptaPDF/blob/f8c24737cc51ab041d8e081549aa27533bcf35e1/NOTICE"},
+    {"de": "graimitopdf", "tipo": "piezas", "que": "la preparación de la memoria de salida en macOS", "prueba": "https://github.com/Kripta-Studios/KriptaPDF/blob/f8c24737cc51ab041d8e081549aa27533bcf35e1/NOTICE"}
   ]
 }

@@ -135,4 +135,18 @@ int pdf_decodificar_ccitt(const uint8_t *src, size_t n, int K, int columnas,
                           int filas, int negro1, int con_eol, int alinear,
                           int eob, uint8_t **out, size_t *out_n);
 
+// Igual que pdf_decodificar_ccitt, pero informa además en *consumido (si no es
+// NULL) del número de bytes de `src` que pertenecen a los datos CCITT: el final
+// del marcador EOB/RTC si lo hay, o el final de la última fila pedida, redondeado
+// hacia arriba a byte. Es lo que necesita la imagen inline para no confundir un
+// « EI » dentro de los datos comprimidos con el fin de la imagen: a partir de
+// src + *consumido empieza el separador en blanco y el operador EI. Si la
+// decodificación falla, *consumido es un valor aproximado (0 si no se pudo
+// empezar). Tolerante a consumido == NULL.
+int pdf_decodificar_ccitt_con_fin(const uint8_t *src, size_t n, int K,
+                                  int columnas, int filas, int negro1,
+                                  int con_eol, int alinear, int eob,
+                                  uint8_t **out, size_t *out_n,
+                                  size_t *consumido);
+
 #endif  // ANACLETO_PDF_H

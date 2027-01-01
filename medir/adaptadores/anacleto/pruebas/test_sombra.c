@@ -1293,6 +1293,171 @@ static void prueba_axial_nulo(void) {
     lienzo_libre(l);
 }
 
+// Color constante: el tubo radial solo decide qué píxeles se pintan.
+static void fn_roja(void *ctx, const double *in, double *out) {
+    (void)ctx;
+    (void)in;
+    out[0] = 1.0;
+    out[1] = 0.0;
+    out[2] = 0.0;
+}
+
+// Array de funciones de una salida: el evaluador empaqueta ncomp canales.
+static void fn_por_canal(void *ctx, const double *in, double *out) {
+    (void)ctx;
+    out[0] = in[0];
+    out[1] = 0.0;
+    out[2] = 1.0 - in[0];
+}
+
+static void prueba_radial_tubo(void) {
+    Lienzo *l = lienzo_nuevo(200, 200, 3);
+    SombraDef def = {0};
+    memset(l->datos, 9, (size_t)200 * 200 * 3);
+    def.tipo = SOMBRA_RADIAL;
+    def.coords[0] = 50;
+    def.coords[1] = 100;
+    def.coords[2] = 55;
+    def.coords[3] = 150;
+    def.coords[4] = 100;
+    def.coords[5] = 55;
+    def.ncomp = 3;
+    COMPROBAR(sombra_dibujar(l, &def, matriz_identidad(), (Rect){0, 0, 200, 200},
+                             fn_roja, NULL) == A_OK,
+              "radial tubo devolvió error");
+    // Los dos círculos de radio 55: el de la izquierda y el de la derecha.
+    comprobar_pixel(l, 50, 45, 255, 0, 0, 0);
+    comprobar_pixel(l, 150, 45, 255, 0, 0, 0);
+    comprobar_pixel(l, 100, 100, 9, 9, 9, 0);
+    lienzo_libre(l);
+}
+
+static void prueba_radial_circulos_iguales(void) {
+    Lienzo *l = lienzo_nuevo(100, 100, 3);
+    SombraDef def = {0};
+    memset(l->datos, 9, (size_t)100 * 100 * 3);
+    def.tipo = SOMBRA_RADIAL;
+    def.coords[0] = 50;
+    def.coords[1] = 50;
+    def.coords[2] = 20;
+    def.coords[3] = 50;
+    def.coords[4] = 50;
+    def.coords[5] = 20;
+    def.ncomp = 3;
+    COMPROBAR(sombra_dibujar(l, &def, matriz_identidad(), (Rect){0, 0, 100, 100},
+                             fn_roja, NULL) == A_OK,
+              "radial de círculos iguales devolvió error");
+    // El centro no está en la circunferencia: no se rellena el disco.
+    comprobar_pixel(l, 50, 50, 9, 9, 9, 0);
+    lienzo_libre(l);
+}
+
+static void prueba_axial_por_canal(void) {
+    Lienzo *l = lienzo_nuevo(100, 10, 3);
+    SombraDef def = {0};
+    def.tipo = SOMBRA_AXIAL;
+    def.coords[2] = 100;
+    def.ncomp = 3;
+    COMPROBAR(sombra_dibujar(l, &def, matriz_identidad(), (Rect){0, 0, 100, 10},
+                             fn_por_canal, NULL) == A_OK,
+              "axial por canal devolvió error");
+    comprobar_pixel(l, 50, 5, 129, 0, 126, 1);
+    lienzo_libre(l);
+}
+
+static void prueba_malla_por_canal(void) {
+    Lienzo *l = lienzo_nuevo(100, 100, 3);
+    FlujoBits f;
+    SombraDef def = {0};
+    flujo_init(&f);
+    // Tres vértices con t = 0, 1 y 0.5; /Function pinta (t, 0, 1-t).
+    flujo_bits(&f, 0, 2);
+    flujo_bits(&f, 0, 8);
+    flujo_bits(&f, 0, 8);
+    flujo_bits(&f, 0, 8);
+    flujo_bits(&f, 0, 6);
+    flujo_bits(&f, 0, 2);
+    flujo_bits(&f, 100, 8);
+    flujo_bits(&f, 0, 8);
+    flujo_bits(&f, 255, 8);
+    flujo_bits(&f, 0, 6);
+    flujo_bits(&f, 0, 2);
+    flujo_bits(&f, 0, 8);
+    flujo_bits(&f, 100, 8);
+    flujo_bits(&f, 128, 8);
+    flujo_bits(&f, 0, 6);
+    def.tipo = SOMBRA_MALLA_LIBRE;
+    def.ncomp = 3;
+    def.con_funcion = 1;
+    def.datos = f.datos;
+    def.datos_len = flujo_bytes(&f);
+    def.bits_coord = 8;
+    def.bits_comp = 8;
+    def.bits_flag = 2;
+    const double dec[6] = {0, 255, 0, 255, 0, 1};
+    memcpy(def.decode, dec, sizeof dec);
+    COMPROBAR(sombra_dibujar(l, &def, matriz_identidad(), (Rect){0, 0, 100, 100},
+                             fn_por_canal, NULL) == A_OK,
+              "malla por canal devolvió error");
+    // (10, 10): lam = (0.79, 0.105, 0.105), t ≈ 0.158, color (t, 0, 1-t).
+    comprobar_pixel(l, 10, 10, 40, 0, 215, 8);
+    lienzo_libre(l);
+}
+
+static void prueba_parche_medio_punto(void) {
+    Lienzo *l = lienzo_nuevo(40, 40, 3);
+    FlujoBits f;
+    SombraDef def = {0};
+    const double pts[12][2] = {
+        {20.0, 20.0}, {20.0, 20.0 + 0.5 / 3}, {20.0, 20.0 + 1.0 / 3}, {20.0, 20.5},
+        {20.0 + 0.5 / 3, 20.5}, {20.0 + 1.0 / 3, 20.5}, {20.5, 20.5},
+        {20.5, 20.0 + 1.0 / 3}, {20.5, 20.0 + 0.5 / 3}, {20.5, 20.0},
+        {20.0 + 1.0 / 3, 20.0}, {20.0 + 0.5 / 3, 20.0},
+    };
+    memset(l->datos, 9, (size_t)40 * 40 * 3);
+    flujo_init(&f);
+    flujo_bits(&f, 0, 2);
+    for (int i = 0; i < 12; i++) {
+        flujo_bits(&f, (unsigned)(pts[i][0] / 255.0 * 65535.0 + 0.5), 16);
+        flujo_bits(&f, (unsigned)(pts[i][1] / 255.0 * 65535.0 + 0.5), 16);
+    }
+    for (int i = 0; i < 4; i++) {
+        flujo_bits(&f, 255, 8);
+        flujo_bits(&f, 0, 8);
+        flujo_bits(&f, 0, 8);
+    }
+    def.tipo = SOMBRA_PARCHE_COONS;
+    def.ncomp = 3;
+    def.datos = f.datos;
+    def.datos_len = flujo_bytes(&f);
+    def.bits_coord = 16;
+    def.bits_comp = 8;
+    def.bits_flag = 2;
+    def.vertices_parche = 12;
+    const double dec[10] = {0, 255, 0, 255, 0, 1, 0, 1, 0, 1};
+    memcpy(def.decode, dec, sizeof dec);
+    COMPROBAR(sombra_dibujar(l, &def, matriz_identidad(), (Rect){0, 0, 40, 40},
+                             NULL, NULL) == A_OK,
+              "parche de medio punto devolvió error");
+    comprobar_pixel(l, 20, 20, 255, 0, 0, 0);
+    comprobar_pixel(l, 0, 0, 9, 9, 9, 0);
+    lienzo_libre(l);
+}
+
+static void prueba_ncomp_cuarenta(void) {
+    Lienzo *l = lienzo_nuevo(8, 8, 3);
+    SombraDef def = {0};
+    memset(l->datos, 7, (size_t)8 * 8 * 3);
+    def.tipo = SOMBRA_AXIAL;
+    def.coords[2] = 8;
+    def.ncomp = 40;
+    COMPROBAR(sombra_dibujar(l, &def, matriz_identidad(), (Rect){0, 0, 8, 8},
+                             fn_roja, NULL) == A_ERR_FORMATO,
+              "ncomp 40 debería rechazarse");
+    comprobar_pixel(l, 4, 4, 7, 7, 7, 0);
+    lienzo_libre(l);
+}
+
 int main(void) {
     prueba_tipo1();
     prueba_tipo1_dominio();
@@ -1324,6 +1489,12 @@ int main(void) {
     prueba_errores();
     prueba_dominio_y_fondo();
     prueba_tipo1_precision_y_ss();
+    prueba_radial_tubo();
+    prueba_radial_circulos_iguales();
+    prueba_axial_por_canal();
+    prueba_malla_por_canal();
+    prueba_parche_medio_punto();
+    prueba_ncomp_cuarenta();
     if (fallos) {
         printf("%d fallos\n", fallos);
         return 1;

@@ -799,3 +799,288 @@ def colores_a_la_vez(n):
     return _una(b"".join(b"%.3f %.3f %.3f rg %.2f %.2f %.2f %.2f re f\n" % (r.random(), r.random(), r.random(), r.random() * 490, r.random() * 490,
                                                                            1 + r.random() * 5, 1 + r.random() * 5) for _ in range(n)),
                 b"/ColorSpace 5 0 R ", b"<< " + b" ".join(b"/N%d [/Indexed /DeviceRGB 1 <%012x>]" % (i, i) for i in range(4000)) + b" >>")
+
+
+# --------------------------------------------------------------------------------------------- PRs n.º 203 a 230 (1-1-2027)
+
+_DEGRADADO = b"/Shading << /S << /ShadingType 2 /ColorSpace /DeviceGray /Coords [0 0 500 0] /Function 5 0 R /Extend [true true] >> >> "
+_LLENA = b"q 500 0 0 500 0 0 cm /I Do Q "
+
+
+def _infla(mb, trozo=b" ", despues=b""):
+    return H._repetido(b"", trozo * (1 << 20), mb, despues)
+
+
+@caso("estructura", "Un /Kids en otro objeto con un nodo escrito dentro que apunta a esa misma lista (bucle al abrir; Folium).")
+def hijos_de_si_mismos():
+    o = H.pagina_simple(_CUADRO)
+    o[2] = b"<< /Type /Pages /Kids 5 0 R /Count 9 >>"
+    o[5] = b"[<< /Type /Pages /Parent 2 0 R /Kids 5 0 R /Count 9 >> 3 0 R]"
+    return H.ensamblar(o, 1)
+
+
+@caso("descompresion", "PDF válido: /Contents con cuarenta veces el mismo giga de blancos, comprimido dos veces (Folium, ALICIA).", n=cerca(40))
+def contenidos_gigas(n):
+    o = H.pagina_simple(b"")
+    o[3] = o[3].replace(b"/Contents 4 0 R", b"/Contents [%s5 0 R]" % (b"4 0 R " * n))
+    o[4] = H.flujo(zlib.compress(_infla(1024), 9), b"/Filter [/FlateDecode /FlateDecode] ")
+    o[5] = H.flujo(_CUADRO)
+    return H.ensamblar(o, 1)
+
+
+@caso("estructura", "/Contents con dos millones de referencias a un mismo flujo de ochenta megas (reserva sin tope; pugarte7PDF, goPDF).",
+      n=cerca(2000000), mb=fijo(80))
+def contenidos_dos_millones(n, mb):
+    o = H.pagina_simple(b"")
+    o[3] = o[3].replace(b"/Contents 4 0 R", b"/Contents 5 0 R")
+    o[4] = H.flujo_flate(_infla(mb))
+    o[5] = b"[" + b"4 0 R " * n + b"]"
+    return H.ensamblar(o, 1)
+
+
+@caso("interprete", "PDF válido: tres mil líneas, cada una de su grosor, con una lista de un millón de guiones (memoria; Folium).",
+      n=cerca(500000), lineas=cerca(3000))
+def guiones_un_millon(n, lineas):
+    return _una(b"[" + b"1 2 " * n + b"] 0 d 1 0 0 RG " + b"".join(b"%.3f w 0 %d m 500 %d l S\n" % (1 + i / 1000, i % 500, i % 500) for i in range(lineas)))
+
+
+@caso("interprete", "PDF válido: un estado gráfico con sesenta y cinco mil guiones, elegido un millón de veces (ALICIA).", n=cerca(1000000))
+def gs_un_millon(n):
+    return _una(b"/G gs\n" * n + _CUADRO, b"/ExtGState << /G << /D [[" + b"1 2 " * 32768 + b"] 0] >> >> ")
+
+
+@caso("imagen", "Un JPEG de 65.535 puntos de lado sin un solo dato (memoria; Folium).")
+def jpeg_sin_datos():
+    j = H._JPEG_TABLAS + H._marco_jpeg(0xC0, 65535, 65535, [0x11] * 3) + H._seg_jpeg(0xDA, b"\3\1\0\2\0\3\0\0\x3f\0") + b"\xff\xd9"
+    return _una(_LLENA, b"/XObject << /I 5 0 R >> ", _imagen(j, 65535, 65535, b"/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode "))
+
+
+@caso("imagen", "Una imagen de 2^26 puntos de lado sin datos, ampliada mil millones de veces (reserva por lo que dice; Folium).", lado=fijo(1 << 26))
+def imagen_sin_datos(lado):
+    return _una(b"1e9 0 0 1e9 0 0 cm /I Do", b"/XObject << /I 5 0 R >> ", _imagen(b"", lado, lado, b"/ColorSpace /DeviceGray /BitsPerComponent 1 "))
+
+
+@caso("imagen", "PDF válido: ciento treinta fotos de 62 megapíxeles, todas a página completa (memoria; Folium).", n=cerca(130), lado=fijo(7900))
+def fotos_ciento_treinta(n, lado):
+    d = zlib.compress(zlib.compress(bytes(lado * lado * 3), 9), 9)
+    return _una(b"".join(b"q 500 0 0 500 0 0 cm /I%d Do Q\n" % i for i in range(n)), _xo(5, n, b"I"),
+                *[_imagen(d, lado, lado, b"/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter [/FlateDecode /FlateDecode] ")] * n)
+
+
+@caso("imagen", "PDF válido: una foto de 4.000 puntos de lado dibujada cien veces, con un /DefaultRGB que la cambia (Linze).", n=cerca(100))
+def foto_color_defecto(n):
+    d = zlib.compress(zlib.compress(bytes(4000 * 4000 * 3), 9), 9)
+    return _una(b"".join(b"q 480 0 0 480 %.2f %.2f cm /I Do Q\n" % (i % 10, i // 10) for i in range(n)),
+                b"/XObject << /I 5 0 R >> /ColorSpace << /DefaultRGB [/CalRGB << /WhitePoint [.9505 1 1.089] /Gamma [2.2 2.2 2.2] >>] >> ",
+                _imagen(d, 4000, 4000, b"/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter [/FlateDecode /FlateDecode] "))
+
+
+@caso("imagen", "Un fax que dice tener 65.536 columnas, en una imagen de 4.096 (escritura fuera del búfer; OrwinkPDF).", filas=cerca(5000))
+def fax_columnas(filas):
+    return _una(_LLENA, b"/XObject << /I 5 0 R >> ", _imagen(
+        b"\xff" * (filas // 8) + b"\0\x10\x01", 4096, filas, b"/ColorSpace /DeviceGray /BitsPerComponent 1 /Filter /CCITTFaxDecode "
+        b"/DecodeParms << /K -1 /Columns 65536 /Rows %d >> " % filas))
+
+
+@caso("imagen", "JBIG2 con doscientas regiones MMR de 32.768 puntos de lado y sin datos (pedefeitor, Folium).", n=cerca(200))
+def jbig2_regiones_vacias(n):
+    lado = 1 << 15
+    x = H._segmento(0, 48, struct.pack(">IIIIBH", lado, lado, 0, 0, 0, 0))
+    for k in range(1, n + 1):
+        x += H._segmento(k, 38, struct.pack(">IIIIB", lado, lado, 0, 0, 0) + b"\1" + b"\xff" * 8)
+    return H._con_jbig2(x, lado, lado)
+
+
+@caso("imagen", "PDF válido: JPEG 2000 de 8.000 puntos de lado con precintos de un solo punto (memoria; pedefeitor).", lado=cerca(8000))
+def jpx_precintos(lado):
+    seg = lambda marca, datos: marca + struct.pack(">H", 2 + len(datos)) + datos
+    x = (b"\xff\x4f" + seg(b"\xff\x51", H._siz(lado, lado, 0, 0, lado, lado)) + seg(b"\xff\x52", bytes([1, 0, 0, 1, 0, 0, 4, 4, 0, 1, 0]))
+         + seg(b"\xff\x5c", bytes([0x40, 64])))
+    datos = bytes(lado * lado // 8)
+    x += seg(b"\xff\x90", struct.pack(">HIBB", 0, 14 + len(datos), 0, 1)) + b"\xff\x93" + datos + b"\xff\xd9"
+    return _una(_LLENA, b"/XObject << /I 5 0 R >> ", _imagen(zlib.compress(x, 9), lado, lado,
+                                                             b"/ColorSpace /DeviceGray /Filter [/FlateDecode /JPXDecode] "))
+
+
+@caso("interprete", "Un degradado cuya función es una lista de listas, treinta y dos niveles de dos en dos (2^32; Folium).", n=entre(30, 36))
+def funciones_en_listas(n):
+    return _una(b"/S sh", _DEGRADADO, *[b"[%d 0 R %d 0 R]" % (6 + i, 6 + i) for i in range(n)],
+                b"<< /FunctionType 2 /Domain [0 1] /C0 [1] /C1 [0] /N 1 >>")
+
+
+@caso("interprete", "PDF válido: una costura de ciento veintiocho veces la misma tabla de dieciséis millones de valores (ALICIA).", n=cerca(128))
+def costura_de_tablas(n):
+    return _una(b"/S sh", _DEGRADADO, b"<< /FunctionType 3 /Domain [0 %d] /Bounds [%s] /Encode [%s] /Functions [%s] >>"
+                % (n, b" ".join(b"%d" % i for i in range(1, n)), b"0 1 " * n, b"6 0 R " * n),
+                H.flujo_flate(zlib.compress(bytes(1 << 21), 9), b"/FunctionType 0 /Domain [0 1] /Range [0 1] /Size [16777216] /BitsPerSample 1 "))
+
+
+@caso("interprete", "PDF válido: cuarenta Forms en cadena, cada uno dos veces el siguiente, apenas corrido (2^40; Folium).", n=entre(38, 46))
+def forms_casi_iguales(n):
+    return _una(b"/F Do", b"/XObject << /F 5 0 R >> ", *[_form(b"q /F Do Q q 1 0 0 1 .00%d 0 cm /F Do Q" % (i % 9 + 1),
+                                                               b"/XObject << /F %d 0 R >> " % (6 + i)) for i in range(n)], _form(_CUADRO))
+
+
+@caso("interprete", "PDF válido: un mosaico con una celda de cien mil puntos de lado que se repite cada diez (memoria; OrwinkPDF).", lado=cerca(100000))
+def mosaico_cien_mil(lado):
+    return _una(b"/Pattern cs /P scn 0 0 500 500 re f", b"/Pattern << /P 5 0 R >> ", _mosaico(b"1 0 0 rg 0 0 10 10 re f", b"", lado, 10))
+
+
+@caso("interprete", "PDF válido: doscientas torres de cinco grupos que se multiplican dos veces cada uno (GraimitoPDF).", n=mas(200))
+def torres_de_grupos(n):
+    objetos = []
+    for i in range(n):
+        for k in range(5 * i + 6, 5 * i + 10):
+            objetos.append(_form(b"/M gs /F Do q .5 0 0 .5 125 125 cm /F Do Q", b"/XObject << /F %d 0 R >> /ExtGState << /M << /BM /Multiply /ca .9 >> >> " % k,
+                                 _AISLADO))
+        objetos.append(_form(b"1 %.3f .5 rg %d %d 300 300 re f" % (i / n, i % 200, i % 185), b"", _AISLADO))
+    return _una(b"".join(b"/F%d Do " % i for i in range(n)), b"/XObject << %s>> " % b"".join(b"/F%d %d 0 R " % (i, 5 + 5 * i) for i in range(n)), *objetos)
+
+
+@caso("interprete", "PDF válido: doscientos grupos knockout, uno dentro de otro, casi opacos (Linze).", n=entre(200, 230))
+def knockouts_encajados(n):
+    g = b"/Group << /S /Transparency /K true >> "
+    e = b"/ExtGState << /G << /ca .999 >> >> "
+    return _una(b"/F Do", b"/XObject << /F 5 0 R >> ", *[_form(b"/G gs 0 %.3f 1 rg %d 0 300 500 re f /F Do" % (i / n, i), e + b"/XObject << /F %d 0 R >> "
+                                                               % (6 + i), g) for i in range(n)], _form(_CUADRO, b"", g))
+
+
+@caso("interprete", "PDF válido: cinco mil grupos aislados, uno dentro de otro (memoria y pila; pdfcer, Linze).", n=cerca(5000))
+def aislados_encajados(n):
+    return _una(b"/F Do", b"/XObject << /F 5 0 R >> ", *[_form(b"/F Do 0 0 1 rg %d 0 2 500 re f" % (i % 500), b"/XObject << /F %d 0 R >> " % (6 + i), _AISLADO)
+                                                         for i in range(n)], _form(_CUADRO, b"", _AISLADO))
+
+
+@caso("interprete", "PDF válido: cinco mil cuadros con un degradado de ciento veintiocho tramos como patrón (memoria; pedefeitor).", n=cerca(5000))
+def degradado_cinco_mil(n):
+    f = b"<< /FunctionType 2 /Domain [0 1] /C0 [1 0 0] /C1 [0 0 1] /N 1.7 >>"
+    return _una(b"/Pattern cs " + b"".join(b"/P scn %d %d 9 9 re f\n" % (i % 50 * 10, i // 50 % 50 * 10) for i in range(n)), b"/Pattern << /P 6 0 R >> ",
+                b"<< /FunctionType 3 /Domain [0 1] /Bounds [%s] /Encode [%s] /Functions [%s] >>"
+                % (b" ".join(b"%.5f" % (i / 128) for i in range(1, 128)), b"0 1 " * 128, (f + b" ") * 128),
+                b"<< /PatternType 2 /Shading << /ShadingType 2 /ColorSpace /DeviceRGB /Coords [0 0 500 500] /Function 5 0 R >> >>")
+
+
+@caso("interprete", "PDF válido: cincuenta mil agujas casi verticales y veinte mil casi horizontales, a media tinta y como recorte (Nova).",
+      v=cerca(50000), h=cerca(20000))
+def agujas_cruzadas(v, h):
+    r = random.Random(7)
+    p = b"".join(b"%.3f 200 m %.3f 200 l %.3f 208 l h\n" % (x, x + .004, x + r.random() / 50) for x in (r.uniform(0, 499) for _ in range(v)))
+    p += b"".join(b"0 %.4f m 0 %.4f l 500 %.4f l h\n" % (y, y + .0004, y + r.random() / 500) for y in (r.uniform(200, 208) for _ in range(h)))
+    return _una(b"/G gs 1 0 0 rg " + p + b"f\n" + p + b"W n 0 0 1 rg 0 0 500 500 re f", _MEDIA)
+
+
+@caso("fuente", "Medio millón de `BT` sin ningún `ET` (tiempo cuadrático; Solstice, Anacleto).", n=mas(500000))
+def textos_sin_cerrar(n):
+    return _una(b"BT " * n + _CUADRO)
+
+
+@caso("fuente", "PDF válido: veinte mil textos, cada uno con dos letras a media tinta y de distinto estado (pedefeitor, pdfcer).", n=cerca(20000))
+def textos_translucidos(n):
+    return _una(b"".join(b"BT /F 20 Tf %d %d Td /A gs (a) Tj /B gs (b) Tj ET\n" % (i * 7 % 480, i * 3 % 480) for i in range(n)),
+                b"/Font << /F << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> /ExtGState << /A << /ca .5 >> /B << /ca .4 >> >> ")
+
+
+@caso("fuente", "PDF válido: un CMap con doscientas mil letras de una en una y un rango que pisa a la última (tiempo cuadrático; Linze).", n=mas(200000))
+def cmap_de_una_en_una(n):
+    letras = [b"<%08X> %d" % (0x01000000 + k, k % 3000) for k in range(n)]
+    info = b"/CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> "
+    cmap = (b"/CIDInit /ProcSet findresource begin 12 dict begin begincmap\n" + info + b"def\n/CMapName /C def /CMapType 1 def\n"
+            b"1 begincodespacerange <01000000> <01FFFFFF> endcodespacerange\n"
+            + b"".join(b"%d begincidchar\n%s\nendcidchar\n" % (len(letras[k:k + 100]), b"\n".join(letras[k:k + 100])) for k in range(0, n, 100))
+            + b"1 begincidrange <%08X> <%08X> 36 endcidrange\nendcmap CMapName currentdict /CMap defineresource pop end end" % ((0x01000000 + n - 1,) * 2))
+    return _una(_CUADRO + b"BT /F 40 Tf 50 250 Td <%08X0100000001000100> Tj ET" % (0x01000000 + n - 1), b"/Font << /F 5 0 R >> ",
+                b"<< /Type /Font /Subtype /Type0 /BaseFont /C /Encoding 6 0 R /DescendantFonts [7 0 R] >>",
+                H.flujo_flate(zlib.compress(cmap, 9), b"/Type /CMap /CMapName /C " + info),
+                b"<< /Type /Font /Subtype /CIDFontType2 /BaseFont /C " + info + b"/CIDToGIDMap /Identity /DW 600 >>")
+
+
+@caso("descompresion", "PDF válido: un object stream con trescientos estados gráficos separados por 130 MB de blancos (Linze).", n=cerca(300), mb=mas(130))
+def objstm_trescientos(n, mb):
+    hueco = (mb << 20) // n
+    cab = b" ".join(b"%d %d" % (100 + i, i * (hueco + 20)) for i in range(n)) + b" "
+    cuerpo = b"".join((b"<< /LW %d >>" % (i % 9 + 1)).ljust(hueco + 20) for i in range(n))
+    o = H.pagina_simple(b"".join(b"/G%d gs 0 %d m 500 %d l S\n" % (i, i + 9, i + 9) for i in range(n)),
+                        b"/ExtGState << %s>> " % b"".join(b"/G%d %d 0 R " % (i, 100 + i) for i in range(n)))
+    o[5] = H.flujo_flate(zlib.compress(zlib.compress(cab + cuerpo, 9), 9), b"/Type /ObjStm /N %d /First %d " % (n, len(cab))).replace(
+        b"/Filter /FlateDecode", b"/Filter [/FlateDecode /FlateDecode]")
+    b, off = bytearray(H.HEADER), {}
+    for k in sorted(o):
+        off[k] = len(b)
+        b += b"%d 0 obj\n%s\nendobj\n" % (k, o[k])
+    x, t = len(b), 100 + n
+    off[t] = x
+    ent = b"".join(struct.pack(">BIH", 2, 5, k - 100) if 100 <= k < t else struct.pack(">BIH", 1, off[k], 0) if k in off else bytes(7) for k in range(t + 1))
+    return bytes(b + b"%d 0 obj\n%s\nendobj\nstartxref\n%d\n%%%%EOF\n" % (t, H.flujo(ent, b"/Type /XRef /Size %d /W [1 4 2] /Root 1 0 R " % (t + 1)), x))
+
+
+@caso("estructura", "Cuatro mil tablas de xref encadenadas, todas con la misma /XRefStm de cuarenta mil entradas (pugarte7PDF, goPDF).",
+      n=cerca(4000), entradas=cerca(40000))
+def xrefstm_repetida(n, entradas):
+    o = H.pagina_simple(_CUADRO)
+    b, off = bytearray(H.HEADER), {}
+    for k in sorted(o):
+        off[k] = len(b)
+        b += b"%d 0 obj\n%s\nendobj\n" % (k, o[k])
+    grande = len(b)
+    b += b"9 0 obj\n%s\nendobj\n" % H.flujo_flate(zlib.compress(struct.pack(">BIH", 1, off[4], 0) * entradas, 9),
+                                                   b"/Type /XRef /Size %d /Index [10 %d] /W [1 4 2] /Root 1 0 R " % (10 + entradas, entradas))
+    antes = b""
+    for _ in range(n):
+        x = len(b)
+        b += (b"xref\n0 5\n0000000000 65535 f \n" + b"".join(b"%010d 00000 n \n" % off[k] for k in range(1, 5))
+              + b"trailer\n<< /Size %d /Root 1 0 R /XRefStm %d %s>>\n" % (10 + entradas, grande, antes))
+        antes = b"/Prev %d " % x
+    return bytes(b + b"startxref\n%d\n%%%%EOF\n" % x)
+
+
+@caso("descompresion", "PDF válido: sesenta imágenes en línea de un punto cuyo Flate se infla a 256 MB (pdfcer).", n=cerca(60))
+def inline_infladas(n):
+    z = H._repetido(b"\xff", bytes(1 << 20), 256)
+    return _una(_CUADRO + (b"q 100 0 0 100 200 200 cm BI /W 1 /H 1 /BPC 8 /CS /G /F /Fl ID " + z + b" EI Q\n") * n)
+
+
+@caso("imagen", "PDF válido: treinta mil imágenes en línea LZW, cada una con un comentario raro detrás de su `EI` (tiempo cuadrático; pdfcer).",
+      n=cerca(30000))
+def inline_comentarios(n):
+    lzw = bytes([0x80, 0x1F, 0xE0, 0x20])                      # 256, 127, 257, en códigos de nueve bits
+    return _una(_CUADRO + (b"q 9 0 0 9 200 200 cm BI /W 1 /H 1 /BPC 8 /CS /G /F /LZW ID " + lzw + b" EI %\x80\xf1\nQ\n") * n)
+
+
+@caso("fuente", "Una fuente TrueType de DynaLab cuyo programa repite sin fin una función con otra dentro (memoria liberada; BoquitaPDF).")
+def tt_funcion_dentro():
+    t = H._tablas_noto(b"GSUB", b"GPOS", b"GDEF", b"gasp", b"name", b"cvt ")
+    # Función 0: define dentro la 4000, que no cabe en la tabla; función 1, vacía. El prep las llama 32.767 veces cada una.
+    f = bytes.fromhex("B0002CB80FA02C2D2DB0012C2D")
+    t[b"fpgm"] = f + b"\x2d" * (16384 - len(f))
+    t[b"prep"] = bytes.fromhex("B97FFF00002A") + bytes.fromhex("B97FFF00012A") * 2000
+    return H._con_ttf(t, b"DFKaiShu-SB-Estd-BF", b"BT /F 48 Tf 50 250 Td (Hola) Tj ET")
+
+
+@caso("fuente", "PDF válido: mil quinientas letras distintas que comparten un mismo dibujo de cincuenta mil puntos (memoria; FangPDF, Sangría).",
+      letras=cerca(1500), puntos=cerca(50000))
+def glifos_compartidos(letras, puntos):
+    t = H._noto()
+    r = random.Random(3)
+    cuerpo = struct.pack(">hhhhh", 1, 0, 0, 800, 800) + struct.pack(">HH", puntos - 1, 0) + b"\x01" * puntos
+    xs = [r.randrange(800) for _ in range(puntos)]
+    ys = [r.randrange(800) for _ in range(puntos)]
+    for v in (xs, ys):
+        cuerpo += struct.pack(">%dh" % puntos, *[b - a for a, b in zip([0] + v, v)])
+    cuerpo += b"\0" * (-len(cuerpo) % 4)
+    # Cada letra, sus mismos bytes: en `loca`, hacia delante y hacia atrás, una sí y otra no.
+    largo, n = len(cuerpo), 2 * letras + 2
+    t[b"glyf"], t[b"loca"] = cuerpo, struct.pack(">%dI" % n, *[largo * (k & 1) for k in range(n)])
+    t[b"head"] = t[b"head"][:50] + b"\0\1" + t[b"head"][52:]
+    t[b"maxp"] = t[b"maxp"][:4] + struct.pack(">HHH", n - 1, puntos, 1) + t[b"maxp"][10:]
+    t[b"hhea"] = t[b"hhea"][:34] + struct.pack(">H", 1)
+    t[b"hmtx"] = struct.pack(">Hh", 800, 0) + bytes(2 * (n - 2))
+    cab, datos = struct.pack(">IHHHH", 0x10000, len(t), 128, 3, 16 * len(t) - 128), b""
+    for k in sorted(t):
+        cab += struct.pack(">4sIII", k, 0, 12 + 16 * len(t) + len(datos), len(t[k]))
+        datos += t[k] + b"\0" * (-len(t[k]) % 4)
+    info = b"/CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> "
+    return _una(_CUADRO + b"BT /F 4 Tf 50 250 Td <" + b"".join(b"%04X" % (2 * k) for k in range(letras)) + b"> Tj ET", b"/Font << /F 5 0 R >> ",
+                b"<< /Type /Font /Subtype /Type0 /BaseFont /C /Encoding /Identity-H /DescendantFonts [6 0 R] >>",
+                b"<< /Type /Font /Subtype /CIDFontType2 /BaseFont /C " + info + b"/CIDToGIDMap /Identity /DW 800 /FontDescriptor 7 0 R >>",
+                b"<< /Type /FontDescriptor /FontName /C /Flags 4 /FontBBox [0 0 800 800] /ItalicAngle 0 /Ascent 800 /Descent 0 /CapHeight 700 "
+                b"/StemV 80 /FontFile2 8 0 R >>", H.flujo_flate(zlib.compress(cab + datos, 9), b"/Length1 %d " % len(cab + datos)))

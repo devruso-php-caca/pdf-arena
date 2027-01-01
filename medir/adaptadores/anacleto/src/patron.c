@@ -552,8 +552,8 @@ void patron_pintar(PintorPatron *pp, const Patron *p, Matriz m, Rect region,
     // Celdas solapadas (ISO 32000-1 §8.7.3.1): conservar la /BBox completa
     // cuando abarca decenas de celdas (p. ej. mosaicos lejanos) para no
     // recortar lo que desborda; solo acotar si es absurdamente mayor (mosaico_inmenso).
-    if (sx > 1e-12 && bx1 - bx0 > 64.0 * sx) bx1 = bx0 + 64.0 * sx;
-    if (sy > 1e-12 && by1 - by0 > 64.0 * sy) by1 = by0 + 64.0 * sy;
+    if (sx > 1e-12 && bx1 - bx0 > 512.0 * sx) bx1 = bx0 + 512.0 * sx;
+    if (sy > 1e-12 && by1 - by0 > 512.0 * sy) by1 = by0 + 512.0 * sy;
 
     double imin_d, imax_d, jmin_d, jmax_d;
     if (sx > 1e-12) {

@@ -31,6 +31,9 @@ def prueba(categoria, desc, colores=2, lejos=25, zonas=None, paginas=None, contr
         if contraste:
             CONTRASTE[f.__name__] = contraste
         if zonas:
+            for x0, y0, x1, y1 in zonas:      # como las recorta conformidad.color_zonas: que no quede ninguna vacía
+                for w in (992, 1000, 1008):
+                    assert int(x1 * w / 200) > math.ceil(x0 * w / 200) and int(w - y0 * w / 200) > math.ceil(w - y1 * w / 200), (f.__name__, x0, w)
             ZONAS[f.__name__] = zonas
         if paginas:
             PAGINAS[f.__name__] = paginas
@@ -2249,3 +2252,1242 @@ def notdef_en_differences(r, a, b):
             "<< /Type /FontDescriptor /FontName /Caja /Flags 4 /FontBBox [-200 -300 1200 1200] /ItalicAngle 0 /Ascent 1200 /Descent -300 /CapHeight 1000 /StemV 80 /FontFile 7 0 R >>",
             st(dat, "/Length1 %d /Length2 %d /Length3 %d" % (l1, l2, l3))]
     return a, [b, med(a, b)], lambda: pag(R(a) + rgb(b) + " rg BT /F1 200 Tf 0 0 Td (A) Tj 0 -400 Td (B) Tj ET", "/Font << /F1 5 0 R >>", objs)
+
+
+# ------------------------------------------------------------------------------------------------- PRs n.º 203 a 230 (1-1-2027)
+
+_GRIS = "/Group << /S /Transparency /CS /DeviceGray >> "
+_NEGRITA = "/Font << /F1 %s >>" % (HELV % "-Bold")
+_mascara = lambda n: "/SMask << /Type /Mask /S /Luminosity /G %d 0 R >>" % n
+_funcion_entera = "<< /ShadingType 1 /ColorSpace /DeviceRGB /Domain [0 200 0 200] /Function 5 0 R >>"
+
+
+def _a_lab(r, g, b):
+    """De sRGB (0 a 1) a Lab con blanco D50."""
+    lin = [v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in (r, g, b)]
+    m = ((0.4360747, 0.3850649, 0.1430804), (0.2225045, 0.7168786, 0.0606169), (0.0139322, 0.0971045, 0.7141733))
+    f = [t ** (1 / 3) if t > 0.008856 else 7.787 * t + 16 / 116
+         for t in (sum(a * x for a, x in zip(q, lin)) / w for q, w in zip(m, (0.9642, 1, 0.8249)))]
+    return 116 * f[1] - 16, 500 * (f[0] - f[1]), 200 * (f[1] - f[2])
+
+
+def _icc_cmyk():
+    """Un perfil ICC 2.1 de salida, de CMYK a Lab, con una tabla de dos puntos por tinta: (1-C)(1-K), (1-M)(1-K) y (1-Y)(1-K) en sRGB."""
+    recta, tabla = bytes(range(256)), b""
+    for i in range(16):
+        c, m, y, k = [(i >> s) & 1 for s in (3, 2, 1, 0)]
+        v = _a_lab(*[(1 - x) * (1 - k) for x in (c, m, y)])
+        tabla += bytes(max(0, min(255, round(x))) for x in (v[0] * 2.55, v[1] + 128, v[2] + 128))
+    d50 = [round(x * 65536) for x in (0.9642, 1, 0.8249)]
+    campos = [(b"desc", b"desc" + bytes(4) + struct.pack(">I", 6) + b"arena\0" + bytes(78)), (b"cprt", b"text" + bytes(4) + b"CC0\0"),
+              (b"wtpt", b"XYZ " + bytes(4) + struct.pack(">3i", *d50)),
+              (b"A2B0", b"mft1" + bytes(4) + bytes((4, 3, 2, 0)) + struct.pack(">9i", 65536, 0, 0, 0, 65536, 0, 0, 0, 65536) + recta * 4 + tabla + recta * 3)]
+    indice, datos = b"", b""
+    for nombre, v in campos:
+        indice += nombre + struct.pack(">II", 132 + 12 * len(campos) + len(datos), len(v))
+        datos += v + bytes(-len(v) % 4)
+    cuerpo = struct.pack(">I", len(campos)) + indice + datos
+    cab = struct.pack(">I4sI4s4s4s6H4s4sI4s4sQI3i4s", 128 + len(cuerpo), bytes(4), 0x02100000, b"prtr", b"CMYK", b"Lab ", 2026, 12, 31, 0, 0, 0, b"acsp", bytes(4), 0,
+                      bytes(4), bytes(4), 0, 0, *d50, bytes(4))
+    return cab.ljust(128, b"\0") + cuerpo
+
+
+
+@prueba("transparencia", "Un relleno translúcido y encima otro opaco en Difference: se funde con lo pintado, no con el papel.", 2)
+def fusion_tras_translucida(r, a, b):
+    """(Corchete 0.22.)"""
+    d = tuple((abs(x - y) for x, y in zip(a, b)))
+    w = tuple((abs(y - (x + 255) / 2) for x, y in zip(a, b)))
+    return (med(b, d), [w, d, b], lambda: pag("/A gs " + R(a) + "/D gs " + R(b), gs(A="/ca .5", D="/ca 1 /BM /Difference")))
+
+
+@prueba("color", "/DefaultRGB con una imagen de paleta que se apoya en DeviceRGB.")
+def defecto_imagen_paleta(r, a, b):
+    """(Corchete 0.22.)"""
+    x = _gira(b)
+    return (b, [a, x, med(b, x)], lambda: pag(R(a) + "200 0 0 200 0 0 cm /I Do", "/ColorSpace << %s >> /XObject << /I 6 0 R >>" % _GIRO,
+                                              [_GIRO_FN(), I(zlib.compress(bytes(4)), 2, 2, paleta(x, x))]))
+
+
+def _cmap(n, cuerpo, usa=""):
+    return st("/CIDInit /ProcSet findresource begin 12 dict begin begincmap %s /CIDSystemInfo 3 dict dup begin /Registry "
+              "(Adobe) def /Ordering (Identity) def /Supplement 0 def end def /CMapName /%s def /CMapType 1 def 1 "
+              "begincodespacerange <0000> <FFFF> endcodespacerange %s endcmap CMapName currentdict /CMap defineresource pop " "end end"
+              % (usa and "/%s usecmap" % usa[0], n, cuerpo),
+              "/Type /CMap /CMapName /%s /CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> " % n
+              + (usa and "/UseCMap %d 0 R " % usa[1]), z=True)
+
+
+@prueba("fuente", "Un CMap incrustado con doce mil códigos sueltos: vale también el último.")
+def cmap_doce_mil(r, a, b):
+    """(Corchete 0.22.)"""
+    n = 12000
+    L = ["<%04X> %d" % (4096 + i, 7 if i == n - 1 else 0) for i in range(n)]
+    c = " ".join(("%d begincidchar %s endcidchar" % (len(L[i:i + 100]), " ".join(L[i:i + 100])) for i in range(0, n, 100)))
+    return (b, [a], lambda: pag(R(a) + "%s rg BT /F1 200 Tf <%04X> Tj ET" % (rgb(b), 4096 + n - 1), "/Font << /F1 5 0 R >>",
+                                _cid(5, "10 0 R", "Identity", 7) + [_cmap("Muchos", c)]))
+
+
+@prueba("fuente", "Un CMap que hereda de otro, y así veinte veces.")
+def cmap_veinte_padres(r, a, b):
+    """(Corchete 0.22.)"""
+    objs = [_cmap("P%d" % i, "1 begincidrange <%04X> <%04X> %d endcidrange" % (8192 + i, 8192 + i, 7 if i == 19 else 0), ("P%d" % (i + 1), 11 + i)
+                  if i < 19 else "") for i in range(20)]
+    return (b, [a], lambda: pag(R(a) + "%s rg BT /F1 200 Tf <%04X> Tj ET" % (rgb(b), 8192 + 19), "/Font << /F1 5 0 R >>",
+                                _cid(5, "10 0 R", "Identity", 7) + objs))
+
+
+@prueba("fuente", "Letras Type3 dentro de otras, ocho de hondo, con más texto detrás de cada una.", 2, contraste=(70, 110))
+def type3_ocho_dentro(r, a, b):
+    """(Corchete 0.22.)"""
+    N = 8
+    o = []
+    for i in range(N):
+        proc = "1000 0 0 0 1000 1000 d1 0 0 1000 1000 re f" if i == N - 1 else "1000 0 d0 q .5 0 0 1 0 0 cm BT /F1 1000 Tf (A) Tj ET Q 500 0 500 1000 re f"
+        o += ["<< /Type /Font /Subtype /Type3 /FontBBox [0 0 1000 1000] /FontMatrix [.001 0 0 .001 0 0] /FirstChar 65 "
+              "/LastChar 65 /Widths [1000] /Encoding << /Type /Encoding /Differences [65 /a] >> /CharProcs << /a %d 0 R >> " "/Resources << %s >> >>"
+              % (6 + 2 * i, "" if i == N - 1 else "/Font << /F1 %d 0 R >>" % (7 + 2 * i)), st(proc)]
+    return (b, [a, med(a, b)], lambda: pag(R(a) + rgb(b) + " rg BT /F1 100 Tf (AA) Tj 0 100 Td (AA) Tj ET", "/Font << /F1 5 0 R >>", o))
+
+
+@prueba("fuente", "Un cuarto de millón de letras de una centésima de píxel, pegadas: la tinta se suma.", zonas=[(92, 92, 95, 95)])
+def letras_diminutas(r, a, b):
+    """(Corchete 0.22.) La tinta, igual de lejos del fondo en los tres canales: a quien suma de 8 en 8 bits, si no, el redondeo le
+    deja más o menos tinta según los colores."""
+    a = tuple(x * 60 / 255 for x in a)
+    b = tuple(x + 190 for x in a)
+    s = 0.0058
+    p = 1.4 * s
+    n = int(6 / p)
+    return (b, [a], lambda: pag(R(a) + rgb(b) + " rg BT /F1 %g Tf %.6f Tc 90 90 Td " % (s, p - s) + ("(" + "A" * n + ") Tj 0 %.6f Td " % p) * n
+                                + "ET", "/Font << /F1 5 0 R >>", _caja_ttf(5), z=True), mez(a, b, 0.55), mez(a, b, 0.63), mez(a, b, 0.8))
+
+
+@prueba("filtro", "Imagen en línea con diez mil blancos en el diccionario.")
+def inline_diccionario_largo(r, a, b):
+    """(Corchete 0.22.)"""
+    return (b, [a], lambda: pag(_b(R(a) + "200 0 0 200 0 0 cm BI /W 2 /H 2 /BPC 8 " + " " * 10000 + " /CS /RGB ID ") + bytes(b) * 4 + b" EI"))
+
+
+@prueba("estructura", "Recorte dentro de recorte en una celda de mosaico: doce, cada uno en su `q`.")
+def mosaico_doce_recortes(r, a, b):
+    """(Corchete 0.22.)"""
+    c = "".join(("q %d %d %d %d re W n " % (i, i, 40 - i, 40 - i) for i in range(12))) + R(b, -9, -9, 99, 99) + "Q " * 12 + R(b, 0, 0, 40, 12) + R(b,
+        0, 12, 12, 28)
+    return (b, [a, med(a, b)], lambda: pag(R(a) + PAT + "0 0 200 200 re f", "/Pattern << /P 5 0 R >>", [T(c, "0 0 40 40", 40, 40)]))
+
+
+@prueba("fuente", "Letra rellena con un mosaico cuya celda es otra letra rellena con otro mosaico.")
+def letra_mosaico_letra(r, a, b):
+    """(Corchete 0.22.)"""
+    fu = "/Font << /F1 7 0 R >>"
+    c = "BT /Pattern cs /P scn /F1 %d Tf %s Tj ET "
+    return (b, [a], lambda: pag(R(a) + c % (200, "(A)"), "/Pattern << /P 5 0 R >> " + fu, [
+            T(c % (40, "(A)"), "0 0 40 40", 40, 40, "/Pattern << /P 6 0 R >> " + fu), T(R(b, 0, 0, 10, 10), "0 0 10 10", 10, 10)] + _caja_ttf(7)))
+
+
+@prueba("estructura", "Tres mil Forms que heredan el color, cada uno con el suyo: el último, también.", zonas=[(92, 92, 108, 108)])
+def forms_heredan_tres_mil(r, a, b):
+    """(BoquitaPDF 3.3.0.)"""
+    cs = [tuple((r.randrange(256) for _ in range(3))) for _ in range(64)]
+    return (b, [a, (0, 0, 0), med(a, b)], lambda: pag(R(a) + "".join(("%s rg /F Do " % rgb(cs[i % 64]) for i in range(3000))) + rgb(b) + " rg /F Do",
+                                                      "/XObject << /F 5 0 R >>", [F("90 90 m 110 90 l 111 100 l 110 110 l 90 110 l f")], z=True))
+
+
+@prueba("estructura", "Una capa apagada dentro de cien marcas de contenido: al cerrarlas, se vuelve a pintar.")
+def capa_cien_marcas(r, a, b):
+    """(BoquitaPDF 3.3.0.)"""
+    return (b, [a], lambda: pag(R(a) + "/X BMC " * 100 + "/OC /M BDC 0 0 5 5 re f EMC " + "EMC " * 100 + R(b), "/Properties << /M 5 0 R >>",
+                                ["<< /Type /OCG /Name (A) >>"], extra={
+            1: b"<< /Type /Catalog /Pages 2 0 R /OCProperties << /OCGs [5 0 R] /D << /OFF [5 0 R] /Order [5 0 R] >> >> >>"}))
+
+
+@prueba("estructura", "Mil trescientos rellenos con un mosaico, tres Forms adentro: manda el último.", 3)
+def mosaico_tres_forms(r, a, b, c):
+    """(BoquitaPDF 3.3.0.)"""
+    P = lambda k, o: T(R(k, 0, 0, 20, 20) + "BT /F1 1 Tf (A) Tj ET", "0 0 20 20", 20, 20, "/Font << /F1 %d 0 R >>" % o)
+    dentro = (PAT + "45 45 110 110 re f ") * 1300 + "/Q scn 45 45 110 110 re f"
+    return (c, [a, b, med(b, c)], lambda: pag(R(a) + "/F Do", "/XObject << /F 5 0 R >>", [F("/F Do", res="/XObject << /F 6 0 R >>"),
+            F("/F Do", res="/XObject << /F 7 0 R >>"), F(dentro, res="/Pattern << /P 8 0 R /Q 9 0 R >>", z=True), P(b, 10), P(c, 10)]
+            + _caja_ttf(10)))
+
+
+@prueba("estructura", "Mosaico cuya celda es cien veces mayor que su paso, con una marca en cada esquina.", contraste=(105, 125))
+def mosaico_diez_mil_copias(r, a, b):
+    """(BoquitaPDF 3.3.0.) Cada copia pinta un cuadradito de 1x2 en la esquina de abajo y otro, desplazado, en la de arriba: entre los dos llenan el paso."""
+    c = rgb(b) + " rg 0 0 m 4.02 0 l 4.02 8.02 l 0 8.02 l h f 788 784 m 792.02 784 l 792.02 792.02 l 788 792.02 l h f"
+    return (b, [a, med(a, b)], lambda: pag(R(a) + PAT + "0 0 200 200 re f", "/Pattern << /P 5 0 R >>", [T(c, "0 0 800 800", 8, 8)]))
+
+
+@prueba("filtro", "Máscara de imagen de un millón y un píxeles de ancho por uno de alto.")
+def mascara_millon(r, a, b):
+    """(BoquitaPDF 3.3.0.)"""
+    n = 1000001
+    return (b, [a], lambda: pag(R(a) + rgb(b) + " rg 200 0 0 200 0 0 cm /I Do", "/XObject << /I 5 0 R >>",
+                                [st(zlib.compress(bytes((n + 7) // 8), 9),
+                                    "/Type /XObject /Subtype /Image /ImageMask true /Width %d /Height 1 /BitsPerComponent 1 /Filter /FlateDecode"
+                                    % n)]))
+
+
+@prueba("estructura", "Nombres de recursos de cien letras: un patrón y un espacio de color.", 3)
+def nombres_cien_letras(r, a, b, c):
+    """(BoquitaPDF 3.3.0.)"""
+    n = "N" * 99
+    return (med(b, c), [a, med(a, b), med(a, c)], lambda: pag(R(a) + "/%sE cs 1 scn 0 0 100 200 re f /Pattern cs /%sP scn 100 0 100 200 re f"
+                                                              % (n, n), "/ColorSpace << /%sE %s /%sD %s >> /Pattern << /%sP 5 0 R /%sQ 6 0 R >>"
+                                                              % (n, tinta(b), n, tinta(a), n, n),
+                                                              [T(R(c, 0, 0, 20, 20), "0 0 20 20", 20, 20),
+                                                               T(R(a, 0, 0, 20, 20), "0 0 20 20", 20, 20)]))
+
+
+@prueba("estructura", "Celda de mosaico que pide un espacio de color sin decir el color: es negro.")
+def mosaico_cs_a_negro(r, a, b):
+    """(BoquitaPDF 3.3.0.)"""
+    return (mez(a, (0, 0, 0), 0.6), [mez(a, b, 0.6), a], lambda: pag(R(a) + PAT + "0 0 200 200 re f", "/Pattern << /P 5 0 R >>",
+                                                                     [T(rgb(b) + " rg /DeviceRGB cs 0 0 12 20 re f", "0 0 20 20", 20, 20)]))
+
+
+@prueba("estructura", "Celda de mosaico con un trazo y una escala desigual: el grosor cambia con la dirección.", zonas=[(40, 40, 160, 160)])
+def mosaico_grosor_desigual(r, a, b):
+    """(BoquitaPDF 3.3.0.) Con 4 0 0 1, la línea vertical mide 8 de ancho y la horizontal, 2, en una celda de 40."""
+    return (mez(a, b, 1 - (1 - 8 / 40) * (1 - 2 / 40)), [mez(a, b, 1 - (1 - 8 / 40) * (1 - 8 / 40)), a],
+            lambda: pag(R(a) + PAT + "0 0 200 200 re f", "/Pattern << /P 5 0 R >>", [T(rgb(b)
+            + " RG 4 0 0 1 0 0 cm 2 w 5 -10 m 5 60 l S -5 20 m 20 20 l S", "0 0 40 40", 40, 40)]))
+
+
+@prueba("sombreado", "Parches de Coons cuyas banderas llevan bits de más: solo cuentan los dos últimos.")
+def parche_banderas(r, a, b):
+    """(BoquitaPDF 3.3.0.)"""
+    pts = [(0, 0), (0, 66), (0, 133), (0, 200), (66, 200), (133, 200), (200, 200), (200, 133), (200, 66), (200, 0), (133, 0), (66, 0)]
+    d = bytes([252]) + b"".join((bytes([x, y]) for x, y in pts)) + bytes(b) * 4
+    return (b, [a], lambda: pag(R(a) + "/S sh", "/Shading << /S 5 0 R >>", [st(d,
+            "/ShadingType 6 /ColorSpace /DeviceRGB /BitsPerCoordinate 8 /BitsPerComponent 8 /BitsPerFlag 8 /Decode [0 255 0 255 0 1 0 1 0 1]")]))
+
+
+@prueba("sombreado", "Tres mil parches, uno encima de otro: gana el último.")
+def parches_tres_mil(r, a, b):
+    """(BoquitaPDF 3.3.0.)"""
+    pts = [(0, 0), (0, 66), (0, 133), (0, 200), (66, 200), (133, 200), (200, 200), (200, 133), (200, 66), (200, 0), (133, 0), (66, 0)]
+    p = b"\x00" + b"".join((bytes([x, y]) for x, y in pts))
+    return (b, [a], lambda: pag(R(a) + "/S sh", "/Shading << /S 5 0 R >>", [st((p + bytes(a) * 4) * 3000 + p + bytes(b) * 4,
+            "/ShadingType 6 /ColorSpace /DeviceRGB /BitsPerCoordinate 8 /BitsPerComponent 8 /BitsPerFlag 8 /Decode [45 180 45 180 0 1 0 1 0 1]",
+            z=True)]))
+
+
+@prueba("estructura", "Mil doscientos recortes circulares, uno dentro de otro, cada uno en su `q`: al cerrarlos todos, se pinta fuera.")
+def recortes_mil_doscientos(r, a, b):
+    """(BoquitaPDF 3.3.0.)"""
+    k = 0.5523
+
+    def cir(R_):
+        q = k * R_
+        return "%.2f 100 m %.2f %.2f %.2f %.2f 100 %.2f c %.2f %.2f %.2f %.2f %.2f 100 c %.2f %.2f %.2f %.2f 100 %.2f c %.2f " "%.2f %.2f %.2f %.2f 100 c h " % (
+                100 + R_, 100 + R_, 100 + q, 100 + q, 100 + R_, 100 + R_, 100 - q, 100 + R_, 100 - R_, 100 + q, 100 - R_, 100 - R_, 100 - q, 100 - q,
+                100 - R_, 100 - R_, 100 + q, 100 - R_, 100 + R_, 100 - q, 100 + R_)
+    return (b, [a], lambda: pag(R(a) + "".join(("q " + cir(30 - i * 0.02) + "W n " for i in range(1200))) + "Q " * 1200 + R(b), z=True))
+
+
+@prueba("transparencia", "Doscientos patrones, cada uno dentro del siguiente.")
+def patrones_doscientos_dentro(r, a, b):
+    """(BoquitaPDF 3.3.0.)"""
+    N = 200
+    o = [T(PAT + "0 0 200 200 re f" if i < N - 1 else R(b), "0 0 200 200", 300, 300, "/Pattern << /P %d 0 R >>" % (6 + i) if i < N - 1 else "") for i
+         in range(N)]
+    return (b, [a], lambda: pag(R(a) + PAT + "0 0 200 200 re f", "/Pattern << /P 5 0 R >>", o))
+
+
+@prueba("transparencia", "Una letra translúcida encima de otra, con veinte letras más entre las dos: el fondo se ve una sola vez.", zonas=[(95, 70, 105, 130)])
+def texto_tapa_lejos(r, a, b):
+    """(pdf-common 0.2.0.) §9.3.8, como texto_se_tapa, pero la que se repite está veinte letras antes."""
+    I_ = "1 0 0 1 77.76 50 Tm (I) Tj "
+    otras = "".join(("/F1 12 Tf 1 0 0 1 %d 8 Tm (x) Tj " % (6 + 9 * i) for i in range(20)))
+    return (med(a, b), [mez(a, b, 0.75), b], lambda: pag(R(a) + "/A gs %s rg BT /F1 160 Tf " % rgb(b) + I_ + otras + "/F1 160 Tf " + I_ + "ET",
+                                                         gs(A="/ca .5") + "/Font << /F1 %s >>" % (HELV % "-Bold")))
+
+
+@prueba("transparencia", "Máscara de luminosidad en CMYK, vacía y sin `/BC`: parte del negro, así que no se ve nada.", contraste=(70, 105))
+def mascara_cmyk_vacia(r, a, b):
+    """(pdf-common 0.2.0.) Tabla 144: sin /BC, el fondo es el valor inicial del espacio de color, que es el negro."""
+    m = st(b"", "/Type /XObject /Subtype /Form /BBox [0 0 200 200] /Group << /S /Transparency /CS /DeviceCMYK >>")
+    return (a, [b], lambda: pag(R(a) + "/M gs " + R(b), "/ExtGState << /M << /SMask << /S /Luminosity /G 5 0 R >> >> >>", [m]))
+
+
+@prueba("transparencia", "Un Form pequeño, cuatrocientas veces, con un trazo translúcido y los rellenos opacos.")
+def forms_trazo_translucido(r, a, b):
+    """(FangPDF 0.1.1 y Sangría.) §11.6.4.4: el trazo lleva /CA, no /ca."""
+    c = "/G gs " + rgb(b) + " RG " + "".join(("q 1 0 0 1 %d %d cm /F Do Q " % (x * 10, y * 10) for y in range(20) for x in range(20)))
+    return (med(a, b), [b], lambda: pag(R(a) + c, gs(G="/CA .5 /ca 1") + "/XObject << /F 5 0 R >>", [F("20 w 0 5 m 10 5 l S", caja="0 0 10 10")]))
+
+
+@prueba("color", "Imagen en Lab con el `/Decode` de siempre, escrito: es lo mismo que no ponerlo.", 1)
+def lab_decode_escrito(r, a):
+    """(FangPDF 0.1.1 y Sangría.) Tabla 90: el /Decode por defecto de Lab es [0 100 amin amax bmin bmax]."""
+    m = (r.randint(100, 170), r.randint(128, 150), r.randint(105, 150))
+    o = tuple((min(255, max(0, round(v))) for v in _lab(m[0] / 2.55, m[1] * 200 / 255 - 100, m[2] * 200 / 255 - 100)))
+    return (o, [(255, 255, 255), a], lambda: pag(R(a) + "200 0 0 200 0 0 cm /I Do", "/XObject << /I 5 0 R >>",
+                                                 [I(zlib.compress(bytes(m) * 16), 4, 4,
+                                                    "[/Lab << /WhitePoint [.9505 1 1.089] /Range [-100 100 -100 100] >>]",
+                                                    "/Decode [0 100 -100 100 -100 100]")]))
+
+
+@prueba("filtro", "Imagen de paleta de ocho bits con `/Decode [0 1]`: el valor más alto es la entrada 1.", 3)
+def paleta_decode_corto(r, a, b, c):
+    """(FangPDF 0.1.1 y Sangría.)"""
+    return (b, [c, a], lambda: pag(R(a) + "200 0 0 200 0 0 cm /I Do", "/XObject << /I 5 0 R >>",
+                                   [I(zlib.compress(b"\xff" * 16), 4, 4, paleta(*[a, b] + [c] * 254), "/Decode [0 1]")]))
+
+
+@prueba("filtro", "Imagen de paleta de ocho bits con `/Decode [1 0]`: el valor más bajo es la entrada 1.", 3)
+def paleta_decode_vuelto(r, a, b, c):
+    """(FangPDF 0.1.1 y Sangría.)"""
+    return (b, [c, a], lambda: pag(R(a) + "200 0 0 200 0 0 cm /I Do", "/XObject << /I 5 0 R >>",
+                                   [I(zlib.compress(bytes(16)), 4, 4, paleta(*[a, b] + [c] * 254), "/Decode [1 0]")]))
+
+
+@prueba("estructura", "Una marca de contenido que no es `/OC` y nombra una capa apagada: no la apaga.")
+def marca_no_es_capa(r, a, b):
+    """(FangPDF 0.1.1 y Sangría.) §8.11.3.2: solo la etiqueta OC ata el contenido a la capa."""
+    return (b, [a], lambda: pag(R(a) + "/Span /M BDC " + R(b) + " EMC", "/Properties << /M 5 0 R >>", ["<< /Type /OCG /Name (A) >>"],
+                                extra={
+                                       1: b"<< /Type /Catalog /Pages 2 0 R /OCProperties << /OCGs [5 0 R] /D << /OFF [5 0 R] /Order [5 0 R] >> >> >>"}))
+
+
+@prueba("sombreado", "Sombreado con una función de seis mil tramos: los últimos también cuentan.")
+def costura_seis_mil(r, a, b):
+    """(FangPDF 0.1.1 y Sangría.)"""
+    n = 6000
+    fn = "<< /FunctionType 3 /Domain [0 1] /Functions [%s] /Bounds [%s] /Encode [%s] >>" % ("6 0 R " * 4200 + "7 0 R " * (n - 4200),
+        " ".join(("%.6f" % (i / n) for i in range(1, n))), "0 1 " * n)
+    return (b, [a], lambda: pag(R(a) + "/S sh",
+                                "/Shading << /S << /ShadingType 2 /ColorSpace /DeviceRGB /Coords [-600 0 200 0] /Function 5 0 R >> >>",
+                                [fn, exp(a, a), exp(b, b)]))
+
+
+@prueba("estructura", "Un Form que descomprimido ocupa cien megas, casi todo blancos: lo del final, también.")
+def form_cien_megas(r, a, b):
+    """(FangPDF 0.1.1 y Sangría.)"""
+    return (b, [a], lambda: pag(R(a) + "/F Do", "/XObject << /F 5 0 R >>", [F(" " * (100 << 20) + R(b), z=True)]))
+
+
+@prueba("transparencia", "Estado gráfico con setenta claves privadas y `/ca` al final.")
+def estado_setenta_claves(r, a, b):
+    """(FangPDF 0.1.1 y Sangría.)"""
+    return (med(a, b), [b], lambda: pag(R(a) + "/G gs " + R(b), gs(G=" ".join(("/ABCD_%d 0" % i for i in range(70))) + " /ca .5")))
+
+
+@prueba("estructura", "Un mosaico dentro de otro, con la marca seis pasos más allá de su celda.")
+def mosaico_dentro_lejos(r, a, b):
+    """(FangPDF 0.1.1 y Sangría.)"""
+    return (b, [a], lambda: pag(R(a) + PAT + "0 0 200 200 re f", "/Pattern << /P 5 0 R >>",
+                                [T(PAT + "0 0 20 20 re f", "0 0 20 20", 20, 20, "/Pattern << /P 6 0 R >>"), T(R(b, 24, 0, 4, 4), "0 0 40 4", 4, 4)]))
+
+
+@prueba("transparencia", "Un patrón de sombreado con su propio estado gráfico en Multiply.")
+def patron_sombreado_multiply(r, a, b):
+    """(FangPDF 0.1.1 y Sangría.) Tabla 76 y §11.6.7: el patrón se pinta como con `sh`, en un grupo no aislado y con los parámetros
+    de su /ExtGState que afecten a ese operador; el modo de fusión es uno."""
+    return (mul(a, b), [b, a], lambda: pag(R(a) + PAT + "0 0 200 200 re f", "/Pattern << /P 5 0 R >>",
+                                           [
+                                            "<< /PatternType 2 /ExtGState << /Type /ExtGState /BM /Multiply >> /Shading << /ShadingType 2 /ColorSpace "
+                                            "/DeviceRGB /Coords [0 0 200 0] /Extend [true true] /Function %s >> >>" % exp(b, b)]))
+
+
+def _programa(c):
+    return st(c, "/FunctionType 4 /Domain [0 200 0 200] /Range [0 1 0 1 0 1]")
+
+
+@prueba("estructura", "Ochenta mosaicos diminutos encadenados: al final está el color.")
+def mosaicos_ochenta(r, a, b):
+    """(pugarte7PDF 1.0.2.)"""
+    n = 80
+    o = [T(PAT + "0 0 10 10 re f", "0 0 10 10", 10, 10, "/Pattern << /P 6 0 R >>")]
+    for i in range(1, n):
+        o.append(T(PAT + "0 0 .06 .06 re f", "0 0 .06 .06", 0.06, 0.06, "/Pattern << /P %d 0 R >>" % (6 + i)))
+    o.append(T(rgb(b) + " rg 0 0 1 1 re f", "0 0 .06 .06", 0.06, 0.06))
+    return (b, [a, (255, 255, 255)], lambda: pag(R(a) + PAT + "0 0 200 200 re f", "/Pattern << /P 5 0 R >>", o))
+
+
+@prueba("transparencia", "Un mosaico de celdas pequeñas que se funde en Difference.", 2)
+def mosaico_diferencia(r, a, b):
+    """(pugarte7PDF 1.0.2.)"""
+    return (tuple((abs(x - y) for x, y in zip(a, b))), [tuple((x + y - 2 * x * y / 255 for x, y in zip(a, b))), b, a],
+            lambda: pag(R(a) + PAT + "0 0 200 200 re f", "/Pattern << /P 5 0 R >>", [T("/M gs " + rgb(b) + " rg 0 0 2 2 re f", "0 0 2 2", 2, 2,
+            "/ExtGState << /M << /BM /Difference >> >>")]))
+
+
+@prueba("estructura", "Guiones finísimos en trazos más cortos que un guion: cada trazo empieza el patrón de nuevo.", zonas=[(92, 20, 108, 180)], contraste=(100, 250))
+def guiones_empiezan(r, a, b):
+    """(pugarte7PDF 1.0.2.)"""
+    return (b, [med(a, b)], lambda: pag(R(a) + rgb(b) + " RG 200 w [.006 .006] 0 d " + "".join(
+            ("%.4f 100 m %.4f 100 l " % (90 + 0.005 * i, 90 + 0.005 * i + 0.0055) for i in range(4000))) + "S"), mez(a, b, 0.75))
+
+
+@prueba("estructura", "Miles de tiras finas, cada una dos veces y en sentidos opuestos: las vueltas suman cero.")
+def tiras_que_se_anulan(r, a, b):
+    """(pugarte7PDF 1.0.2.)"""
+    return (a, [b, med(a, b)], lambda: pag(R(a) + rgb(b) + " rg " + "".join((
+            "%.3f 0 m %.3f 0 l %.3f 200 l %.3f 200 l h %.3f 0 m %.3f 200 l %.3f 200 l %.3f 0 l h "
+            % (x, x + 0.045, x + 0.045, x, x, x, x + 0.045, x + 0.045) for x in (i * 0.05 for i in range(4000)))) + "f"))
+
+
+@prueba("estructura", "Un mosaico de caja enorme con dos marcas en esquinas opuestas, que juntas lo llenan.")
+def mosaico_esquinas(r, a, b):
+    """(pugarte7PDF 1.0.2.)"""
+    return (b, [med(a, b), a], lambda: pag(R(a) + PAT + "0 0 200 200 re f", "/Pattern << /P 5 0 R >>",
+                                           [T(rgb(b) + " rg 0 0 4 8 re f 396 392 4 8 re f", "0 0 400 400", 8, 8)]))
+
+
+@prueba("transparencia", "Setenta mil letras translúcidas en el mismo sitio y en un objeto de texto: cuentan una vez.", zonas=[(90, 90, 110, 110)])
+def letras_setenta_mil(r, a, b):
+    """(pugarte7PDF 1.0.2.)"""
+    return (med(a, b), [b, mez(a, b, 0.75)], lambda: pag(R(a) + "/A gs " + rgb(b) + " rg BT /F1 30 Tf 85 85 Td [" + "(A) 1000 " * 70000 + "] TJ ET",
+                                                         gs(A="/ca .5") + "/Font << /F1 5 0 R >>", _caja_ttf(5)))
+
+
+@prueba("estructura", "Un solo trazo que repasa tres mil veces las mismas líneas: lo pisado cuenta una vez.", zonas=[(94, 94, 106, 106)],
+        contraste=(90, 250))
+def trazo_repasado(r, a, b):
+    """(pugarte7PDF 1.0.2.)"""
+    return (mez(a, b, 0.6), [b], lambda: pag(R(a) + rgb(b) + " RG .3 w " + "".join(("%g 90 m %g 110 l " % (75 + 0.5 * i, 75 + 0.5 * i) for i
+            in range(100))) * 3000 + "S"))
+
+
+@prueba("sombreado", "Ciento veintiocho rondas de cuentas enteras con el módulo par.")
+def rondas_modulo_par(r, a, b):
+    """(pugarte7PDF 1.0.2.)"""
+    m = r.choice([250, 254, 246])
+    ks = [r.randrange(1, m) for _ in range(128)]
+    x = y = 0
+    x2 = y2 = 0
+    for k in ks:
+        x, y = (y, (x + y * y + 3 * y + k) % m)
+    for k in ks:
+        x2, y2 = (y2, (x2 + y2 * y2 + k) % m)
+    c = "{ 1000 div cvi exch 1000 div cvi exch " + "".join(("dup 3 1 roll dup dup mul exch 3 mul add add %d add %d mod " % (k, m) for k
+                                                            in ks)) + "%d div exch %d div exch .5 }" % (m - 1, m - 1)
+    return ((255 * x / (m - 1), 255 * y / (m - 1), 127.5), [a, (255 * x2 / (m - 1), 255 * y2 / (m - 1), 127.5)],
+            lambda: pag(R(a) + "/S sh", "/Shading << /S %s >>" % _funcion_entera, [_programa(c)]))
+
+
+@prueba("sombreado", "Ciento veintiocho rondas en las que el resto sale negativo: lleva el signo del dividendo.")
+def rondas_resto_negativo(r, a, b):
+    """(pugarte7PDF 1.0.2.)"""
+    m = 251
+    ks = [r.randrange(1, m) for _ in range(128)]
+    x = y = 0
+    x2 = y2 = 0
+    for k in ks:
+        x, y = (y, int(math.fmod(x - (y * y + k), m)))
+    for k in ks:
+        x2, y2 = (y2, (x2 - (y2 * y2 + k)) % m)
+    c = "{ 1000 div cvi exch 1000 div cvi exch " + "".join(("dup dup mul %d add 3 -1 roll exch sub %d mod " % (k, m) for k
+                                                            in ks)) + "abs 250 div exch abs 250 div exch .5 }"
+    return ((255 * abs(x) / 250, 255 * abs(y) / 250, 127.5), [a, (255 * x2 / 250, 255 * y2 / 250, 127.5)],
+            lambda: pag(R(a) + "/S sh", "/Shading << /S %s >>" % _funcion_entera, [_programa(c)]))
+
+
+@prueba("transparencia", "Una máscara que pone el blanco dentro de q y Q y rellena fuera: rellena de negro.")
+def mascara_color_en_q(r, a, b):
+    """(Solstice 0.14.0.)"""
+    return (a, [b, med(a, b)], lambda: pag(R(a) + "/M gs " + R(b), "/ExtGState << /M << /SMask << /S /Luminosity /G 5 0 R >> >> >>",
+                                           [F("0 g q 1 g Q 0 0 200 200 re f", G.replace(">>", "/CS /DeviceGray >>"))]))
+
+
+@prueba("transparencia", "Sesenta grupos del tamaño de la página, uno dentro de otro, y al fondo uno translúcido con dos capas.", 3)
+def grupos_sesenta(r, a, b, c):
+    """(Solstice 0.14.0.)"""
+    n = 60
+    o = [F("/M gs /F Do", GI, gs(M="/BM /Multiply") + "/XObject << /F %d 0 R >>" % (6 + i)) for i in range(n - 1)]
+    o[-1] = F("/A gs /F Do", GI, gs(A="/ca .5") + "/XObject << /F %d 0 R >>" % (4 + n))
+    o.append(F(R(b) + R(c), GI))
+    return (mez((255,) * 3, c, 0.5), [mez(mez((255,) * 3, b, 0.5), c, 0.5), c, b], lambda: pag("/F Do", "/XObject << /F 5 0 R >>", o))
+
+
+@prueba("sombreado", "Una función que cambia de sitio sus dos entradas dentro de un if.")
+def funcion_if_cambia(r, a, b):
+    """(Solstice 0.14.0.)"""
+    u, v = (r.uniform(0.05, 0.25), r.uniform(0.75, 0.95))
+    return ((255 * v, 255 * u, 127.5), [(255 * u, 255 * u, 127.5), (255 * v, 255 * v, 127.5), (255 * u, 255 * v, 127.5)],
+            lambda: pag(R(a) + "/S sh", "/Shading << /S << /ShadingType 1 /ColorSpace /DeviceRGB /Domain [0 200 0 200] /Function 5 0 R >> >>",
+                        [st("{ 1000000 div %.4f add exch 1000000 div %.4f add exch 1 index 0 gt { exch } if .5 }" % (v, u),
+                            "/FunctionType 4 /Domain [0 200 0 200] /Range [0 1 0 1 0 1]")]))
+
+
+@prueba("filtro", "Una foto en miles de tiras de menos de medio píxel: cada columna, de su color.", 3, zonas=[(20, 65, 80, 135)])
+def foto_en_tiras(r, a, b, c):
+    """(Solstice 0.14.0.)"""
+    return (b, [med(b, c), c], lambda: pag(R(a) + "".join(("q 200 0 0 .05 0 %.2f cm /I Do Q " % (i * 0.05) for i in range(4000))),
+                                           "/XObject << /I 5 0 R >>", [st(bytes(b) * 32 + bytes(c) * 32,
+            "/Type /XObject /Subtype /Image /Width 64 /Height 1 /ColorSpace /DeviceRGB /BitsPerComponent 8")]))
+
+
+_DOS_FORMS = "/XObject << /A 6 0 R /B 7 0 R >>"
+
+
+@prueba("transparencia", "Dos formularios opacos, uno sobre otro, y el primero otra vez encima: se ve el primero.")
+def forms_aba(r, a, b):
+    """(Anacleto 0.8.0.)"""
+    return (a, [b, med(a, b)], lambda: pag("/X Do", "/XObject << /X 5 0 R >>", [F("/A Do /B Do /A Do", "", _DOS_FORMS), F(R(a)), F(R(b))]))
+
+
+@prueba("transparencia", "Veinte formularios alternos en la página: se ve el último.")
+def forms_alternos(r, a, b):
+    """(Anacleto 0.8.0.)"""
+    return (a, [b, med(a, b)], lambda: pag("/B Do /A Do " * 20, "/XObject << /A 5 0 R /B 6 0 R >>", [F(R(a)), F(R(b))]))
+
+
+@prueba("transparencia", "El mismo formulario translúcido por dentro, dos veces seguidas: cuentan las dos.")
+def forms_ca_dentro(r, a, b):
+    """(Anacleto 0.8.0.)"""
+    return (mez(a, b, 0.75), [mez(a, b, 0.5), a, b], lambda: pag(R(a) + "/X Do", "/XObject << /X 5 0 R >>",
+                                                                 [F("/A Do /A Do", "", _DOS_FORMS), F("/G gs " + R(b), "", gs(G="/ca .5")), F(R(b))]))
+
+
+@prueba("estructura", "Anotación con apariencia propia y /CA: manda la apariencia.")
+def anotacion_ca_con_ap(r, a, b):
+    """(Anacleto 0.8.0.)"""
+    return (b, [mez(a, b, 0.3), a], lambda: pag(R(a), "", [F(R(b)),
+                                                           "<< /Type /Annot /Subtype /Square /Rect [0 0 200 200] /F 4 /CA .3 /AP << /N 5 0 R >> >>"],
+                                                extra={
+                                                       3: b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 200] /Resources << >> /Contents 4 0 R /Annots [6 0 R] >>"}))
+
+
+@prueba("filtro", "Una imagen opaca con /ca .5 sobre otro color: a medias.")
+def imagen_translucida(r, a, b):
+    """(Anacleto 0.8.0.)"""
+    return (med(a, b), [a, b], lambda: pag(R(a) + "/H gs q 200 0 0 200 0 0 cm /I Do Q", gs(H="/ca .5") + "/XObject << /I 5 0 R >>",
+                                           [st(bytes(b) * 4,
+                                               "/Type /XObject /Subtype /Image /Width 2 /Height 2 /ColorSpace /DeviceRGB /BitsPerComponent 8")]))
+
+
+@prueba("filtro", "Tiras de imagen más finas que un píxel de un color, y encima otras iguales de otro: se ve el segundo.", 3)
+def tiras_finas_dos(r, a, b, c):
+    """(Anacleto 0.8.0.)"""
+    i = lambda n: "".join(("q 200 0 0 .05 0 %.2f cm /%s Do Q " % (k * 0.05, n) for k in range(4000)))
+    o = lambda v: st(bytes(v), "/Type /XObject /Subtype /Image /Width 1 /Height 1 /ColorSpace /DeviceRGB /BitsPerComponent 8")
+    return (c, [med(b, c), b, a], lambda: pag(R(a) + i("I") + i("J"), "/XObject << /I 5 0 R /J 6 0 R >>", [o(b), o(c)]))
+
+
+@prueba("transparencia", "Con una máscara que lo tapa todo, un Form sin grupo que dentro la quita con /SMask /None y pinta: se ve.")
+def form_quita_mascara(r, a, b):
+    """(Folium.)"""
+    return (b, [a, med(a, b)], lambda: pag(R(a) + "/M gs /F Do", gs(M=_mascara(5)) + "/XObject << /F 6 0 R >>",
+                                           [F("0 g 0 0 200 200 re f", _GRIS), F("/N gs " + R(b), "", gs(N="/SMask /None"))]))
+
+
+@prueba("transparencia", "Con una máscara a medias, un Form sin grupo con dos cuadros opacos del mismo color, uno encima de otro: cada "
+        "uno pasa por la máscara.")
+def form_solape_mascara(r, a, b):
+    """(Folium.)"""
+    return (mez(a, b, 0.75), [med(a, b), a, b], lambda: pag(R(a) + "/M gs /F Do", gs(M=_mascara(5)) + "/XObject << /F 6 0 R >>",
+                                                            [F(".5 g 0 0 200 200 re f", _GRIS), F(R(b) * 2)]))
+
+
+@prueba("filtro", "Una imagen de 16 bits con una máscara por color que solo coincide en el byte alto: no se tapa nada.")
+def mascara_color_16(r, a, b):
+    """(Folium.)"""
+    hi = bytes(b)
+    d = b"".join((bytes((v, 255)) for v in hi)) * 64
+    m = " ".join(("%d %d" % (v * 256, v * 256 + 3) for v in hi))
+    return (b, [a, med(a, b)], lambda: pag(R(a) + "q 200 0 0 200 0 0 cm /I Do Q", "/XObject << /I 5 0 R >>",
+                                           [st(d,
+                                               "/Type /XObject /Subtype /Image /Width 8 /Height 8 /BitsPerComponent 16 /ColorSpace /DeviceRGB /Mask [%s]"
+                                               % m)]))
+
+
+@prueba("color", "El color inicial de un ICCBased de cuatro tintas es 0 0 0 0, o sea, papel: en Multiply no cambia el fondo.")
+def icc_cuatro_inicial(r, a, b):
+    """(Folium.) §8.6.5.5: el color inicial es 0 en todas las componentes."""
+    return (a, [(0, 0, 0), med(a, (0, 0, 0))], lambda: pag(R(a) + "/M gs /I cs 0 0 200 200 re f", gs(M="/BM /Multiply")
+                                                           + "/ColorSpace << /I [/ICCBased 5 0 R] >>",
+                                                           [st(_icc_cmyk(), "/N 4 /Alternate /DeviceCMYK", True)]))
+
+
+@prueba("filtro", "Una imagen en línea comprimida con LZW y, tras su EI, un comentario con una letra acentuada: lo que sigue se pinta.")
+def comentario_tras_ei(r, a, b):
+    """(pdfcer 0.209.0.)"""
+    i = lambda cm: b"q " + cm + b" cm BI /W 8 /H 8 /BPC 8 /CS /RGB /F /LZW ID " + C.lzw_encode(bytes(a) * 64) + b" EI %\xf1\n Q\n"
+    return (b, [a, med(a, b)], lambda: pag(i(b"200 0 0 200 0 0") + _b(R(b)) + i(b"1 0 0 1 0 0")))
+
+
+@prueba("transparencia", "La opacidad del ExtGState, como referencia a otro objeto.")
+def ca_indirecta(r, a, b):
+    """(pdfcer 0.209.0.)"""
+    return (med(a, b), [a, b], lambda: pag(R(a) + "/G gs " + R(b), gs(G="/ca 5 0 R"), ["0.5"]))
+
+
+@prueba("estructura", "El grosor de línea del ExtGState, como referencia a otro objeto.")
+def grosor_indirecto(r, a, b):
+    """(pdfcer 0.209.0.)"""
+    return (b, [a, med(a, b)], lambda: pag(R(a) + "/G gs %s RG 0 100 m 200 100 l S" % rgb(b), gs(G="/LW 5 0 R"), ["400"]))
+
+
+@prueba("transparencia", "En un grupo knockout, un mosaico cuya celda pinta otro mosaico a medias: borra lo de debajo, y no se ve.", 3)
+def knockout_mosaico_doble(r, a, b, c):
+    """(pdfcer 0.209.0.)"""
+    return (mez(a, c, 0.5), [mez(b, c, 0.5), c, a, b], lambda: pag(R(a) + "/F Do", "/XObject << /F 5 0 R >>",
+                                                                   [F(R(b) + PAT + "0 0 200 200 re f", GK, "/Pattern << /P 6 0 R >>"),
+                                                                    T("/G gs /Pattern cs /Q scn 0 0 20 20 re f", "0 0 20 20", 20, 20, gs(G="/ca .5")
+                                                                      + "/Pattern << /Q 7 0 R >>"), T(R(c, 0, 0, 10, 10), "0 0 10 10", 10, 10)]))
+
+
+def _tk(tr, extra=""):
+
+    def g(r, a, b, c):
+        return (med(a, c), [med(b, c), mez(b, c, 0.75), b, c], lambda: pag(R(a)
+                + "BT %d Tr .2 w /F1 160 Tf %s rg %s RG 1 0 0 1 77.76 50 Tm (I) Tj /A gs %s rg %s RG 1 0 0 1 77.76 50 Tm (I) Tj ET"
+                % (tr, rgb(b), rgb(b), rgb(c), rgb(c)), gs(A="/ca .5 /CA .5") + "/Font << /F1 %s >>" % (HELV % "-Bold")))
+    return g
+
+
+for tr, n in ((4, "rellena y recorta"), (2, "rellena y traza")):
+    g = _tk(tr)
+    g.__name__ = "texto_se_tapa_modo_%d" % tr
+    prueba("transparencia", "La misma letra dos veces, la segunda translúcida, con el modo que %s: tapa a la primera." % n, 3,
+           zonas=[(95, 70, 105, 130)])(g)
+
+
+@prueba("capas", "Un OCMD cuyo /Type es una referencia a otro objeto.")
+def ocmd_tipo_indirecto(r, a, b):
+    """(pdfcer 0.209.0.)"""
+    return (a, [b], lambda: pag(R(a) + "/OC /M BDC " + R(b) + "EMC", "/Properties << /M << /Type 6 0 R /OCGs 5 0 R /P /AllOff >> >>",
+                                ["<< /Type /OCG /Name (Encendida) >>", "/OCMD"], extra={
+            1: b"<< /Type /Catalog /Pages 2 0 R /OCProperties << /OCGs [5 0 R] /D << /Order [5 0 R] >> >> >>"}))
+
+
+@prueba("filtro", "Imagen de un píxel, girada, con una máscara de 4200×4200 que tapa la mitad.", zonas=[(50, 50, 100, 150)])
+def mascara_4200_girada(r, a, b):
+    """(Sanguina 0.3.1.)"""
+    return (b, [a, med(a, b)], lambda: pag(R(a) + "q 850 15 -15 850 -300 -300 cm /I Do Q", "/XObject << /I 5 0 R >>",
+                                           [I(zlib.compress(bytes(b)), 1, 1, dic="/Mask 6 0 R"),
+                                            st((b"\x00" * 262 + b"\x0f" + b"\xff" * 262) * 4200,
+                                               "/Type /XObject /Subtype /Image /Width 4200 /Height 4200 /ImageMask true /BitsPerComponent 1", True)]))
+
+
+@prueba("estructura", "Mosaico cuya celda pinta media en Normal y media en Multiply: la segunda se funde con la página.", 3)
+def mosaico_dos_modos(r, a, b, c):
+    """(Sanguina 0.3.1.)"""
+    return (med(b, mul(a, c)), [med(b, c), med(b, a), med(a, c)], lambda: pag(R(a) + PAT + "0 0 200 200 re f", "/Pattern << /P 5 0 R >>",
+            [T(R(b, 0, 0, 5, 10) + "/M gs " + R(c, 5, 0, 5, 10), "0 0 10 10", 10, 10, gs(M="/BM /Multiply"))]))
+
+
+@prueba("transparencia", "Una letra Type 3 dos veces en el mismo objeto de texto, la segunda translúcida: tapa a la primera.", 3)
+def type3_se_tapa(r, a, b, c):
+    """(Sanguina 0.3.1.)"""
+    return (med(a, c), [med(b, c), b, c], lambda: pag(R(a) + "BT /T 200 Tf %s rg 1 0 0 1 0 0 Tm (A) Tj /A gs %s rg 1 0 0 1 0 0 Tm (A) Tj ET"
+                                                      % (rgb(b), rgb(c)), gs(A="/ca .5") + "/Font << /T 5 0 R >>",
+                                                      [
+                                                       "<< /Type /Font /Subtype /Type3 /FontBBox [0 0 1 1] /FontMatrix [1 0 0 1 0 0] /FirstChar 65 /LastChar 65 "
+                                                       "/Widths [1] /Encoding << /Type /Encoding /Differences [65 /a] >> /CharProcs << /a 6 0 R >> /Resources << >> >>",
+                                                       st("1 0 0 0 1 1 d1 0 0 1 1 re f")]))
+
+
+@prueba("estructura", "Un recorte que repite un rectángulo, con otro al revés dentro y mil cajitas más: el centro sigue dentro.",
+        zonas=[(70, 70, 130, 130)])
+def recorte_repetido(r, a, b):
+    """(Linze.)"""
+    return (b, [a, med(a, b)], lambda: pag(R(a) + "20 20 160 160 re 20 20 160 160 re 60 60 m 60 140 l 140 140 l 140 60 l h "
+                                           + "".join(("%.2f %.2f .3 .3 re " % (1 + i % 40 * 0.4, 1 + i // 40 * 0.4) for i in range(1100))) + "W n "
+                                           + R(b)))
+
+
+@prueba("estructura", "Un recorte con cientos de miles de rayitas que tapan un cuarto de cada fila.", contraste=(92, 118))
+def recorte_denso(r, a, b):
+    """(Linze.)"""
+    e = 200 / 992
+    n = 496
+    return (mez(a, b, 0.25), [a], lambda: pag(R(a) + "q %.9f 0 0 %.9f 0 0 cm " % (e, e) + "".join(
+            ("%d %.2f 1 .25 re " % (248 + i, 248 + j + 0.55) for j in range(n) for i in range(n))) + "W n " + R(b, 0, 0, 992, 992) + "Q", z=True), b)
+
+
+@prueba("estructura", "Quinientos veinte recortes encajados, y al final uno pequeño: fuera de él no se pinta.", zonas=[(110, 110, 118, 118)])
+def recortes_520(r, a, b):
+    """(Linze.)"""
+    o = lambda d: "%.3f 100 m 100 %.3f l %.3f 100 l 100 %.3f l h W n " % (100 - d, 100 + d, 100 + d, 100 - d)
+    return (a, [b, med(a, b)], lambda: pag(R(a) + "".join(("q " + o(96 - 0.1 * i) for i in range(520))) + o(10) + R(b) + "Q " * 520))
+
+
+def _ve(n, on):
+
+    def g(r, a, b):
+        v = "[/Not " * n + "5 0 R" + "]" * n
+        return (a, [b], lambda: pag(R(a) + "/OC /M BDC " + R(b) + "EMC", "/Properties << /M 6 0 R >>",
+                                    ["<< /Type /OCG /Name (Una) >>", "<< /Type /OCMD /VE %s >>" % v],
+                                    extra={1: ("<< /Type /Catalog /Pages 2 0 R /OCProperties << /OCGs [5 0 R] /D << /Order [5 0 R] %s >> >> >>"
+                                               % ("" if on else "/OFF [5 0 R]")).encode()}))
+    return g
+
+
+for n, on in ((65, True), (66, False)):
+    g = _ve(n, on)
+    g.__name__ = "ocmd_not_%d" % n
+    prueba("capas", "Una expresión de visibilidad con %d negaciones, que la oculta." % n)(g)
+
+
+@prueba("color", "El mismo Form en tres páginas, y /DefaultRGB solo en la tercera.", paginas=(1, 2, 3))
+def form_default_tercera(r, a, b):
+    """(Linze.)"""
+    h = "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 200] /Resources << /XObject << /F 7 0 R >> %s >> /Contents 4 0 R >>"
+    return (b, [a, _gira(b)], lambda: pag("0 g /F Do", "/XObject << /F 7 0 R >>", [_GIRO_FN(), h % "",
+            st("%s rg " % rgb(_gira(b)) + "".join(("0 %.2f 200 40 re f " % (i * 0.5) for i in range(400))),
+               "/Type /XObject /Subtype /Form /BBox [0 0 200 200]"), h % ("/ColorSpace << %s >>" % _GIRO)],
+            extra={2: b"<< /Type /Pages /Kids [3 0 R 6 0 R 8 0 R] /Count 3 >>"}))
+
+
+@prueba("estructura", "Ciento veinte mil cuadros de un Form que está a cuatro niveles: también los últimos.", zonas=[(50, 180, 150, 196)])
+def forms_hondos_120000(r, a, b):
+    """(Linze.)"""
+    x = lambda k: "/XObject << /F %d 0 R >>" % k
+    return (b, [a, med(a, b)], lambda: pag(R(a) + "/F Do", x(5), [F("/F Do", "", x(6)), F("/F Do", "", x(7)),
+                                                                  F("".join(("q 1 0 0 1 %.2f %.2f cm /F Do Q " % (i % 300 * 0.67, i // 300 * 0.495)
+            for i in range(120000))), "", x(8), z=True), F(R(b, 0, 0, 2, 2), caja="0 0 2 2")]))
+
+
+@prueba("estructura", "Un mosaico a cuatro niveles con cinco mil rectángulos rellenos de otro mosaico: también los últimos.",
+        zonas=[(50, 180, 150, 196)])
+def mosaicos_hondos_5000(r, a, b):
+    """(Linze.)"""
+    p = lambda k: "/Pattern << /P %d 0 R >>" % k
+    t = lambda s, k: T(s, "0 0 200 200", 200, 200, p(k))
+    u = PAT + "0 0 200 200 re f"
+    return (b, [a, med(a, b)], lambda: pag(R(a) + u, p(5), [t(u, 6), t(u, 7), t(u, 8), t(PAT
+            + "".join(("%.1f %.1f 8 8 re f " % (i % 50 * 4, i // 50 * 2) for i in range(5000))), 9), T(R(b, 0, 0, 2, 2), "0 0 2 2", 2, 2)]))
+
+
+@prueba("estructura", "Mosaico de una décima de punto de ancho y toda la página de alto, con cien barras: cada una en su sitio.",
+        zonas=[(50, 60.3 + 2 * k, 150, 60.7 + 2 * k) for k in range(0, 40, 3)])
+def mosaico_estrecho_largo(r, a, b):
+    """(Linze.)"""
+    return (b, [a, med(a, b)], lambda: pag(R(a) + PAT + "0 0 200 200 re f", "/Pattern << /P 5 0 R >>",
+                                           [T("".join((R(b, 0, 2 * k, 0.1, 1) for k in range(100))), "0 0 .1 200", 0.1, 200)]))
+
+
+def _blancos(mib, cola, cab=b"", doble=False):
+    """Flujo Flate de `mib` MiB de espacios entre `cab` y `cola`."""
+    z = zlib.compressobj(9)
+    t = [z.compress(cab)]
+    e = b" " * (1 << 20)
+    for _ in range(mib):
+        t.append(z.compress(e))
+    d = b"".join(t + [z.compress(cola), z.flush()])
+    return zlib.compress(d, 9) if doble else d
+
+
+def _crudo(d, dic):
+    return b"<< " + dic.encode() + b" /Length %d >>\nstream\n" % len(d) + d + b"\nendstream"
+
+
+_FL = "/Filter /FlateDecode"
+_FFL = "/Filter [/FlateDecode /FlateDecode]"
+_FORMA = "/Type /XObject /Subtype /Form /BBox [0 0 200 200] "
+
+
+@prueba("fuente", "Una letra grande, un mosaico cuya celda escribe la misma letra pequeñita, y otra vez la grande: con su tamaño.", 3,
+        zonas=[(95, 70, 105, 130)])
+def letra_tras_celda(r, a, b, c):
+    """(Vitela 0.6.0.)"""
+    i = lambda q: "BT /F1 160 Tf %s rg 1 0 0 1 77.76 50 Tm (I) Tj ET " % rgb(q)
+    return (c, [b, a, med(b, c)], lambda: pag(R(a) + i(b) + PAT + "0 0 200 20 re f " + i(c), "/Pattern << /P 5 0 R >> /Font << /F1 6 0 R >>",
+                                              [T("BT /F1 5 Tf 2 2 Td (I) Tj ET", "0 0 10 10", 10, 10, "/Font << /F1 6 0 R >>"), HELV % "-Bold"]))
+
+
+@prueba("estructura", "Un recorte de cuatrocientas rayas que deja pasar la mitad; se rellena la mitad izquierda y después toda la página.", 3,
+        zonas=[(110, 20, 190, 180)], contraste=(95, 250))
+def recorte_medio(r, a, c, b):
+    """(Vitela 0.6.0.)"""
+    return (med(a, c), [mez(a, c, 0.25)], lambda: pag(R(a) + "".join(("%.2f 0 .25 200 re " % (i * 0.5) for i in range(400))) + "W n "
+                                                      + R(b, 0, 0, 100, 200) + R(c)), mez(a, c, 0.85), c)
+
+
+_banda_fina = lambda b: "%s RG 200 w [.001 .001] 0 d 0 100 m 200 100 l S " % rgb(b)
+
+
+@prueba("estructura", "Una banda de guiones invisibles de puro finos y, después, un grupo pequeñito y translúcido en una esquina.")
+def rayas_y_grupo(r, a, b):
+    """(Vitela 0.6.0.)"""
+    return (med(a, b), [a, mez(a, b, 0.1)], lambda: pag(R(a) + _banda_fina(b) + "/G gs /F Do", gs(G="/ca .2") + "/XObject << /F 5 0 R >>",
+                                                        [F(R(b), G, caja="0 0 20 20")]), b)
+
+
+@prueba("estructura", "Una banda de guiones invisibles de puro finos y, después, un relleno con mosaico en otro sitio.")
+def rayas_y_mosaico(r, a, b):
+    """(Vitela 0.6.0.)"""
+    return (med(a, b), [a, mez(a, b, 0.75)], lambda: pag(R(a) + _banda_fina(b) + PAT + "0 0 200 20 re f", "/Pattern << /P 5 0 R >>",
+                                                         [T(R(b, 0, 0, 5, 10), "0 0 10 10", 10, 10)]), b)
+
+
+@prueba("sombreado", "Una función PostScript que repite cuarenta veces el mismo paso y reescribe su salida en cada uno.",
+        zonas=[(80, 50, 95, 150), (130, 50, 145, 150), (30, 50, 45, 150)])
+def tipo4_salida_reescrita(r, a, b):
+    """(Vitela 0.6.0.)"""
+    e = lambda q: " ".join(("%.4f" % (v / 255) for v in q))
+    return (b, [a, med(a, b)], lambda: pag("/S sh",
+                                           "/Shading << /S << /ShadingType 1 /ColorSpace /DeviceRGB /Domain [0 1 0 1] /Matrix [200 0 0 200 0 0] /Function 5 0 R >> >>",
+                                           [st("{ pop 8 mul cvi 2 mod 0 eq { 0 } { .7 } ifelse 0 " + "pop dup .5 lt { .1 add } if dup .1 add " * 40
+                                               + "exch pop .75 gt { %s } { %s } ifelse }" % (e(b), e(a)),
+                                               "/FunctionType 4 /Domain [0 1 0 1] /Range [0 1 0 1 0 1]")]))
+
+
+@prueba("sombreado", "Degradado cuyos extremos se salen de 0 a 1: se recorta el color de cada punto, no los extremos.", 1, zonas=[(99, 50, 101, 150)])
+def degradado_fuera_de_rango(r, a):
+    """(Vitela 0.6.0.)"""
+    return (a, [(128,) * 3], lambda: pag("/S sh",
+                                         "/Shading << /S << /ShadingType 2 /ColorSpace /DeviceRGB /Coords [0 0 200 0] /Function << /FunctionType 2 "
+                                         "/Domain [0 1] /N 1 /C0 [%s] /C1 [%s] >> >> >>" % (" ".join(("%.4f" % (v / 255 - 1) for v in a)),
+            " ".join(("%.4f" % (v / 255 + 1) for v in a)))))
+
+
+@prueba("estructura", "Trazo con remate cuadrado que acaba fuera de la página: la esquina del remate entra.", zonas=[(2, 97, 8, 103)])
+def remate_cuadrado_esquina(r, a, b):
+    """(Vitela 0.6.0.)"""
+    return (b, [a, med(a, b)], lambda: pag(R(a) + "%s RG 1 M 2 J 200 w -400 -180 m -120 100 l S" % rgb(b)))
+
+
+@prueba("estructura", "Mosaico con la celda ciento cincuenta veces mayor que su paso y un solo punto pintado lejos del origen: lo cubre todo.", contraste=(70, 150))
+def mosaico_punto_lejos(r, a, b):
+    """(Vitela 0.6.0.)"""
+    return (b, [a, med(a, b)], lambda: pag(R(a) + PAT + "0 0 200 200 re f", "/Pattern << /P 5 0 R >>",
+                                           [T(R(b, 560, 560, 4, 4), "0 0 600 600", 4, 4)]))
+
+
+@prueba("estructura", "Un path con 250.000 tiras, todas en la misma fila de píxeles.")
+def tiras_en_una_fila(r, a, b):
+    """(Vitela 0.6.0.)"""
+    return (b, [a, med(a, b)], lambda: pag(R(b) + "%s rg " % rgb(a) + "".join(("%.3f %.7f .5 .001 re " % (i * 37 % 19950 * 0.01, 180.02 + i * 6e-07)
+            for i in range(250000))) + "f", z=True))
+
+
+@prueba("transparencia", "Un grupo knockout con trescientos objetos a toda página: solo se ve el último.", 3)
+def knockout_300(r, a, b, c):
+    """(KriptaPDF, al revisar el PR n.º 223.)"""
+    return (mez(a, c, 0.5), [mez(b, c, 0.5), b, c], lambda: pag(R(a) + "/F Do", "/XObject << /F 5 0 R >>",
+                                                                [F("/G gs " + R(b) * 299 + R(c), GK, gs(G="/ca .5"))]))
+
+
+@prueba("transparencia", "Un grupo knockout con trescientos cuadritos en una esquina y, después, dos objetos a toda página: solo se ve el último.", 3, contraste=(105, 250))
+def knockout_300_chicos(r, a, b, c):
+    """(KriptaPDF, al revisar el PR n.º 223.)"""
+    return (mez(a, c, 0.5), [mez(b, c, 0.5), mez(med(a, b), c, 0.5), b, c], lambda: pag(R(a) + "/F Do", "/XObject << /F 5 0 R >>",
+                                                                [F("/G gs " + "".join((R(b, i % 30 * 6, i // 30 * 2, 5, 5) for i in range(299)))
+                                                                   + R(b) + R(c), GK, gs(G="/ca .5"))]))
+
+
+@prueba("estructura", "Mosaico de seis centésimas de ancho y cuatro mil puntos de alto: se ve su mitad de abajo.")
+def mosaico_estrecho_4000(r, a, b):
+    """(KriptaPDF, al revisar el PR n.º 223.)"""
+    return (b, [a, med(a, b)], lambda: pag(R(a) + PAT + "0 0 200 200 re f", "/Pattern << /P 5 0 R >>",
+                                           [T(R(b, 0, 0, 0.06, 2000), "0 0 .06 4000", 0.06, 4000)]))
+
+
+@prueba("estructura", "Cinco mosaicos encajados; el último, estrecho y con una banda sí y otra no.", 3,
+        zonas=[(50, 85, 150, 95), (110, 125, 150, 135)], contraste=(110, 250))
+def mosaicos_cinco_estrecho(r, a, b, c):
+    """(KriptaPDF, al revisar el PR n.º 223.)"""
+    p = lambda k: "/Pattern << /P %d 0 R >>" % k
+    t = lambda k: T(R(c, 0, 0, 10, 10) + PAT + "0 0 200 200 re f", "0 0 200 200", 200, 200, p(k))
+    return (b, [a, med(a, b)], lambda: pag(R(a) + PAT + "0 0 200 200 re f", p(5), [t(6), t(7), t(8), t(9),
+            T(R(b, 0, 0, 0.3, 20), "0 0 .3 40", 0.3, 40)]))
+
+
+@prueba("transparencia", "Dos letras translúcidas, una encima de otra, rellenas con un mosaico: dentro del mismo texto no se suman.",
+        zonas=[(95, 70, 105, 130)])
+def letras_translucidas_patron(r, a, b):
+    """(KriptaPDF, al revisar el PR n.º 223.)"""
+    return (med(a, b), [mez(a, b, 0.75), a, b], lambda: pag(R(a) + "/G gs " + PAT + "BT /F1 160 Tf -44.48 Tc 1 0 0 1 77.76 50 Tm (II) Tj ET",
+                                                            gs(G="/ca .5") + _NEGRITA + "/Pattern << /P 5 0 R >>",
+                                                            [T(R(b, 0, 0, 10, 10), "0 0 10 10", 10, 10)]))
+
+
+@prueba("estructura", "Cinco Forms, cada uno con 420 MiB de blancos delante de su dibujo: también el quinto.")
+def cinco_forms_blancos(r, a, b):
+    """(KriptaPDF, al revisar el PR n.º 223.)"""
+    return (b, [a, med(a, b)], lambda: pag(R(a) + "".join(("/F%d Do " % i for i in range(5))), "/XObject << %s >>"
+                                           % " ".join(("/F%d %d 0 R" % (i, 5 + i) for i in range(5))),
+                                           [_crudo(_blancos(420, _b(R(b) if i == 4 else R(a))), _FORMA + _FL) for i in range(5)]))
+
+
+@prueba("estructura", "Un Form con una imagen en línea, 600 MiB de blancos y, después, su dibujo.")
+def blancos_tras_imagen(r, a, b):
+    """(KriptaPDF, al revisar el PR n.º 223.)"""
+    return (b, [a, med(a, b)], lambda: pag(R(a) + "/F Do", "/XObject << /F 5 0 R >>", [_crudo(
+            _blancos(600, _b(R(b)), b"q 1 0 0 1 0 0 cm BI /W 1 /H 1 /BPC 8 /CS /G ID x EI Q "), _FORMA + _FL)]))
+
+
+@prueba("estructura", "Un Form comprimido dos veces, con 600 MiB de blancos delante de su dibujo.")
+def blancos_doble_flate(r, a, b):
+    """(KriptaPDF, al revisar el PR n.º 223.)"""
+    return (b, [a, med(a, b)], lambda: pag(R(a) + "/F Do", "/XObject << /F 5 0 R >>", [_crudo(_blancos(600, _b(R(b)), doble=True), _FORMA + _FFL)]))
+
+
+def _partida(a85):
+
+    def g(r, a, b):
+        s = " " * 200 + "Tj ET"
+        return (b, [a, med(a, b)], lambda: pag("", "", [st(R(a) + "%s rg BT /F1 160 Tf 1 0 0 1 77.76 50 Tm (I)" % rgb(b)),
+                                                        st(base64.a85encode(s.encode()) + b"~>", "/Filter /ASCII85Decode") if a85 else st(s)],
+                                               extra={3: _b(
+                                                            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 200] /Resources << /Font << /F1 %s >> >> /Contents [5 0 R 6 0 R] >>"
+                                                            % (HELV % "-Bold"))}))
+    return g
+
+
+for k, n in ((0, "sin comprimir"), (1, "en ASCII85")):
+    g = _partida(k)
+    g.__name__ = "cadena_y_tj_partidos" + ("_a85" if k else "")
+    prueba("fuente", "La cadena acaba un trozo de /Contents y su Tj va en el siguiente, %s." % n, zonas=[(95, 70, 105, 130)])(g)
+
+
+def _miles(n):
+    return "".join(("%.2f %.2f .02 .02 re f " % (i % 500 * 0.03, i // 500 * 0.03) for i in range(n)))
+
+
+@prueba("transparencia", "Doscientos mil cuadritos en una esquina y, después, un cuadro en Multiply: se funde con el fondo.")
+def fusion_tras_200000(r, a, b):
+    """(Haydee 0.3.0.)"""
+    return (mul(a, b), [a, b], lambda: pag(R(a) + _miles(200001) + "/M gs " + R(b), gs(M="/BM /Multiply"), z=True))
+
+
+@prueba("transparencia", "Una máscara suave, doscientos mil cuadritos sin ella y, al volver, un cuadro a toda página: con su máscara.")
+def mascara_tras_200000(r, a, b):
+    """(Haydee 0.3.0.)"""
+    return (med(a, b), [a, b], lambda: pag(R(a) + "/K gs " + R(b, 190, 190, 5, 5) + "q /N gs " + _miles(200001) + "Q " + R(b),
+                                           gs(K="/SMask << /Type /Mask /S /Luminosity /G 5 0 R >>", N="/SMask /None"),
+                                           [F(".5 g 0 0 200 200 re f", "/Group << /S /Transparency /CS /DeviceGray >> ")], z=True))
+
+
+_TEJAS = lambda t: "".join(("q 1 0 0 1 %d %d cm /F Do Q " % (x, y) for x in range(0, 200, t) for y in range(0, 200, t)))
+
+
+@prueba("estructura", "Un Form que traza sin fijar el grosor, llamado con tres grosores distintos: cada vez, con el suyo.")
+def form_hereda_grosor(r, a, b):
+    """(Haydee 0.3.0.)"""
+    return (b, [a, med(a, b)], lambda: pag(R(a) + "1 w /F Do 2 w /F Do 10 w " + _TEJAS(10), "/XObject << /F 5 0 R >>",
+                                           [F("%s RG 0 5 m 10 5 l S" % rgb(b), caja="0 0 10 10")]))
+
+
+@prueba("estructura", "Tres páginas con el mismo Form, que traza sin fijar el grosor; la tercera lo llama con otro.", paginas=(1, 2, 3))
+def form_hereda_grosor_tercera(r, a, b):
+    """(Haydee 0.3.0.)"""
+    h = "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 200] /Resources << /XObject << /F 5 0 R >> >> /Contents %d 0 R >>"
+    fina = R(a) + "1 w " + _TEJAS(40)
+    return (b, [a, med(a, b)], lambda: pag(fina, "/XObject << /F 5 0 R >>", [F("%s RG 0 20 m 40 20 l S" % rgb(b), caja="0 0 40 40"), h % 4, h % 8,
+            st(R(a) + "40 w " + _TEJAS(40))], extra={2: b"<< /Type /Pages /Kids [3 0 R 6 0 R 7 0 R] /Count 3 >>"}))
+
+
+@prueba("transparencia", "Un Form sin grupo con dos cuadros translúcidos, uno encima de otro, llamado muchas veces: se suman.")
+def form_solape_repetido(r, a, b):
+    """(Haydee 0.3.0.)"""
+    return (mez(a, b, 0.75), [med(a, b), a, b], lambda: pag(R(a) + "/G gs " + _TEJAS(10), gs(G="/ca .5") + "/XObject << /F 5 0 R >>",
+                                                            [F(R(b, 0, 0, 10, 10) * 2, caja="0 0 10 10")]))
+
+
+@prueba("sombreado", "Malla de tres mil columnas, una de cada color.")
+def malla_columnas(r, a, b):
+    """(Haydee 0.3.0.)"""
+
+    def h():
+        import numpy as np
+        w, n = (3000, 202)
+        v = np.zeros((n, w), dtype=[("x", ">u2"), ("y", ">u2"), ("c", "u1", 3)])
+        v["x"] = np.round(np.linspace(0, 65535, w))[None]
+        v["y"] = np.round(np.linspace(0, 65535, n))[:, None]
+        v["c"][:, ::2] = list(bytes(a))
+        v["c"][:, 1::2] = list(bytes(b))
+        return pag("/S sh", "/Shading << /S 5 0 R >>", [st(v.tobytes(),
+                                                           "/ShadingType 5 /ColorSpace /DeviceRGB /BitsPerCoordinate 16 /BitsPerComponent 8 /VerticesPerRow 3000 /Decode "
+                                                           "[0 200 0 200 0 1 0 1 0 1]", True)])
+    return (med(a, b), [a, b], h)
+
+
+@prueba("filtro", "Imagen de 8000×8000 con dos filas de cada ocho de otro color.", zonas=[(50, 50, 150, 150)])
+def imagen_filas_8(r, a, b):
+    """(Haydee 0.3.0.)"""
+
+    def h():
+        import numpy as np
+        m = np.empty((8000, 8000, 3), "u1")
+        m[:] = list(bytes(b))
+        m[np.arange(8000) % 8 < 2] = list(bytes(a))
+        m[:, ::8, 0] ^= np.random.default_rng(7).integers(0, 2, (8000, 1000), "u1")
+        return pag("q 200 0 0 200 0 0 cm /I Do Q", "/XObject << /I 5 0 R >>", [I(zlib.compress(m.tobytes(), 1), 8000, 8000)])
+    return (mez(a, b, 0.75), [a, b, med(a, b)], h)
+
+
+@prueba("estructura", "Dieciséis mil cuatrocientas llamadas a un Form y, al final, una a otro que lo tapa todo.")
+def forms_16400(r, a, b):
+    """(Haydee 0.3.0.)"""
+    return (b, [a, med(a, b)], lambda: pag(R(a) + "/F Do " * 16400 + "/H Do", "/XObject << /F 5 0 R /H 6 0 R >>",
+                                           [F(R(a, 0, 0, 20, 20), caja="0 0 20 20"), F(R(b))]))
+
+
+@prueba("estructura", "Un recorte con sesenta mil cajitas en una esquina y, al final, un rectángulo que ocupa toda la página.")
+def recorte_60000(r, a, b):
+    """(Haydee 0.3.0.)"""
+    return (b, [a, med(a, b)], lambda: pag(R(a) + "".join(("%.2f %.2f .02 .02 re " % (i % 300 * 0.03, i // 300 * 0.03) for i in range(60000)))
+                                           + "0 0 200 200 re W n " + R(b), z=True))
+
+
+# --- ALICIA 0.1.1 (226)
+@prueba("transparencia", "Seiscientas rayas en Multiply que cruzan la página y, después, un cuadro: se funde con el fondo.")
+def multiply_seiscientas(r, a, b):
+    return mul(a, b), [a, b], lambda: pag(R(a) + "/M gs 0 G .2 w " + "0 0 m 2 200 l 198 0 m 200 200 l S " * 600 + R(b), gs(M="/BM /Multiply"))
+
+
+@prueba("sombreado", "Doscientos sombreados a toda página, uno encima de otro: se ve el último.")
+def sombras_doscientas(r, a, b):
+    s = lambda c: "<< /ShadingType 2 /ColorSpace /DeviceRGB /Coords [0 0 200 0] /Extend [true true] /Function %s >>" % exp(c, c)
+    return b, [a], lambda: pag("/A sh " * 200 + "/B sh", "/Shading << /A %s /B %s >>" % (s(a), s(b)))
+
+
+@prueba("filtro", "Imagen de un bit por píxel, de 20.000 por 20.000, con su paleta.")
+def unbit_veinte_mil(r, a, b):
+    return b, [a], lambda: pag(R(a) + "200 0 0 200 0 0 cm /I Do", "/XObject << /I 5 0 R >>", [I(zlib.compress(bytes(50000000), 9), 20000, 20000, paleta(b, a), bits=1)])
+
+
+@prueba("filtro", "Veinticinco fotos de 3.000 por 3.000, una encima de otra: se ve la última.")
+def fotos_veinticinco(r, a, b):
+    foto = lambda c: I(zlib.compress(bytes(c) * 9000000, 6), 3000, 3000)
+    return b, [a], lambda: pag("200 0 0 200 0 0 cm " + "".join("/I%d Do " % i for i in range(25)), "/XObject << %s >>" % " ".join("/I%d %d 0 R" % (i, 5 + i) for i in range(25)),
+                               [foto((a[0], a[1], i)) for i in range(24)] + [foto(b)])
+
+
+@prueba("color", "Seiscientos mil cambios de tinta, cada uno con su cuenta, y al final un cuadro.")
+def tintas_seiscientas_mil(r, a, b):
+    f = "{ " + "dup mul sqrt " * 20 + "dup %.4f mul exch dup %.4f mul exch %.4f mul }" % tuple(v / 255 for v in b)
+    return b, [a], lambda: pag(R(a) + "/T cs " + "".join("%.6f scn 0 0 1 1 re f\n" % (i / 1e6) for i in range(600000)) + "1 scn 0 0 200 200 re f",
+                               "/ColorSpace << /T [/Separation /Tinta /DeviceRGB 5 0 R] >>", [st(f, "/FunctionType 4 /Domain [0 1] /Range [0 1 0 1 0 1]")], z=True)
+
+
+@prueba("transparencia", "Una máscara que lleva otra dentro, y así seis veces; la del fondo lo tapa todo.")
+def mascaras_seis_dentro(r, a, b):
+    m = lambda n: "/ExtGState << /S << %s >> >>" % _mascara(n)
+    return a, [b], lambda: pag(R(a) + "/S gs " + R(b), m(5), [F("/S gs 1 g 0 0 200 200 re f", _GRIS, m(6 + i)) for i in range(5)] + [F("0 g 0 0 200 200 re f", _GRIS)])
+
+
+@prueba("transparencia", "Veinte grupos no aislados, uno dentro de otro, y al fondo un cuadro en Multiply: se funde con la página.")
+def grupos_veinte_multiply(r, a, b):
+    return mul(a, b), [a, b], lambda: pag(R(a) + "/F Do", "/XObject << /F 5 0 R >>", [
+        F("/F Do", G, "/XObject << /F %d 0 R >>" % (6 + i)) for i in range(19)] + [F("/M gs " + R(b), G, gs(M="/BM /Multiply"))])
+
+
+@prueba("estructura", "Un nombre con una letra de Latin-1, escrita tal cual en el contenido y como #E9 en los recursos.")
+def nombre_con_acento(r, a, b):
+    """§7.3.5: el byte 233 es un carácter regular, y las dos formas son el mismo nombre."""
+    return b, [a], lambda: pag(R(a) + "/F\xe9 Do", "/XObject << /F#E9 5 0 R >>", [F(R(b))])
+
+
+@prueba("estructura", "Un nombre que no es UTF-8, escrito como #E9 en los dos sitios.")
+def nombre_no_utf8(r, a, b):
+    return b, [a], lambda: pag(R(a) + "/F#E9 Do", "/XObject << /F#E9 5 0 R >>", [F(R(b))])
+
+
+@prueba("sombreado", "Una malla de casi un millón de vértices apretada en cuatro centésimas de la página.", zonas=[(97.5, 97.5, 102.5, 102.5)])
+def malla_apretada(r, a, b):
+    def hacer():
+        import numpy as np
+        w, h = 1000, 950
+        v = np.zeros((h, w), dtype=[("x", ">u2"), ("y", ">u2"), ("c", "u1", 3)])
+        v["x"], v["y"], v["c"] = np.round(np.linspace(0, 65535, w))[None], np.round(np.linspace(0, 65535, h))[:, None], list(b)
+        return pag(R(a) + "/S sh", "/Shading << /S 5 0 R >>", [st(v.tobytes(), "/ShadingType 5 /ColorSpace /DeviceRGB /BitsPerCoordinate 16 "
+                                                                 "/BitsPerComponent 8 /VerticesPerRow 1000 /Decode [96 104 96 104 0 1 0 1 0 1]", True)])
+    return b, [a, med(a, b)], hacer
+
+
+@prueba("sombreado", "Una función larga con un seno: rayas de cuatro décimas de punto, cada una en su sitio.", zonas=[(k * 0.8 - 1e-6, 60, k * 0.8 + 0.400001, 140) for k in range(75, 175, 4)
+                                                                                                      if all(int((k * 0.8 + 0.400001) * w / 200) > math.ceil((k * 0.8 - 1e-6) * w / 200) for w in (992, 1000, 1008))], contraste=(90, 250))
+def seno_de_rayas(r, a, b):
+    f = "{ pop 450 mul sin " + "2 mul 2 div " * 30 + "0 gt { %s } { %s } ifelse }" % (rgb(b), rgb(a))
+    return b, [a, med(a, b)], lambda: pag("/S sh", "/Shading << /S << /ShadingType 1 /ColorSpace /DeviceRGB /Domain [0 200 0 200] /Function 5 0 R >> >>",
+                                          [st(f, "/FunctionType 4 /Domain [0 200 0 200] /Range [0 1 0 1 0 1]")])
+
+
+@prueba("fuente", "Un texto de recorte (`7 Tr`) que solo lleva espacios: no recorta nada.")
+def recorte_de_espacios(r, a, b):
+    """§9.3.6: «if the only glyphs shown have no outlines (for example, if they are ASCII SPACE characters), no clipping shall occur»."""
+    return b, [a], lambda: pag(R(a) + "BT /F1 20 Tf 7 Tr 10 10 Td (  ) Tj ET " + R(b), _NEGRITA)
+
+
+@prueba("fuente", "Letra Type3 en modo de recorte (`7 Tr`): se pinta igual, porque a esas solo les afecta el 3.")
+def type3_modo_siete(r, a, b):
+    """§9.3.6, como `type3_modo`."""
+    return b, [a], lambda: pag(R(a) + rgb(b) + " rg BT 7 Tr /F1 200 Tf (A) Tj ET", "/Font << /F1 5 0 R >>", _t3("1000 0 0 0 1000 1000 d1 0 0 1000 1000 re f"))
+
+
+# Un JP2 de 16x16 en gris, todo a cero, hecho con OpenJPEG sin pérdida.
+_JP2_NEGRO = (
+    "AAAADGpQICANCocKAAAAFGZ0eXBqcDIgAAAAAGpwMiAAAAAtanAyaAAAABZpaGRyAAAAEAAAABAAAQcHAAAAAAAPY29scgEAAAAAABEAAACUanAyY/9P/1EA"
+    "KQAAAAAAEAAAABAAAAAAAAAAAAAAABAAAAAQAAAAAAAAAAAAAQcBAf9SAAwAAAABAAQEBAAB/1wAEEBASEhQSEhQSEhQSEhQ/2QAJQABQ3JlYXRlZCBieSBP"
+    "cGVuSlBFRyB2ZXJzaW9uIDIuNS40/5AACgAAAAAAFgAB/5PfgAgHgICAgP/Z")
+
+
+@prueba("filtro", "Imagen en JPEG 2000 con un `/Decode` que la da la vuelta: no se hace caso.")
+def jpx_decode(r, a, b):
+    """§7.4.9: «Decode shall be ignored, except in the case where the image is treated as a mask»."""
+    return b, [a, med(a, b)], lambda: pag("200 0 0 200 0 0 cm /I Do", "/XObject << /I 5 0 R >>", [
+        st(base64.b64decode(_JP2_NEGRO), "/Type /XObject /Subtype /Image /Width 16 /Height 16 /BitsPerComponent 8 /Decode [1 0] /Filter /JPXDecode "
+           "/ColorSpace [/Separation /Tinta /DeviceRGB %s]" % exp(b, a))])
+
+
+# --- OrwinkPDF 0.3.0 (227)
+@prueba("transparencia", "El mismo Form tres veces, las dos primeras con una máscara que lo tapa y la tercera con otra que no.")
+def form_mascara_cambia(r, a, b):
+    return b, [a], lambda: pag(R(a) + "/A gs /F Do /F Do /B gs /F Do", "/XObject << /F 5 0 R >> /ExtGState << /A << %s >> /B << %s >> >>" % (_mascara(6), _mascara(7)),
+                               [F(R(b)), F("0 g 0 0 200 200 re f", _GRIS), F("1 g 0 0 200 200 re f", _GRIS)])
+
+
+def _veinte_megas(c, espacio, dic):
+    """Una imagen de 5.000 por 4.000 de un solo color."""
+    return I(zlib.compress(bytes(c) * 20000000, 9), 5000, 4000, espacio, dic)
+
+
+@prueba("filtro", "Imagen de veinte millones de píxeles con una máscara suave que la tapa entera.")
+def grande_con_smask(r, a, b):
+    return a, [b], lambda: pag(R(a) + "200 0 0 200 0 0 cm /I Do", "/XObject << /I 5 0 R >>", [
+        _veinte_megas(b, "/DeviceRGB", "/SMask 6 0 R"), I(zlib.compress(bytes(4)), 2, 2, "/DeviceGray")])
+
+
+@prueba("filtro", "Imagen de veinte millones de píxeles, todos del color que su máscara quita.")
+def grande_con_mask(r, a, b):
+    return a, [b], lambda: pag(R(a) + "200 0 0 200 0 0 cm /I Do", "/XObject << /I 5 0 R >>", [
+        _veinte_megas(b, "/DeviceRGB", "/Mask [%d %d %d %d %d %d]" % tuple(v for x in b for v in (x, x)))])
+
+
+@prueba("filtro", "Imagen de veinte millones de píxeles en Lab, sin `/Decode`.", 1)
+def grande_en_lab(r, a):
+    m = r.randint(100, 170), r.randint(128, 150), r.randint(105, 150)
+    o = tuple(min(255, max(0, round(v))) for v in _lab(m[0] / 2.55, m[1] * 200 / 255 - 100, m[2] * 200 / 255 - 100))
+    return o, [a, (0, 0, 0), (255, 255, 255)], lambda: pag(R(a) + "200 0 0 200 0 0 cm /I Do", "/XObject << /I 5 0 R >>", [
+        _veinte_megas(m, "[/Lab << /WhitePoint [.9505 1 1.089] /Range [-100 100 -100 100] >>]", "")])
+
+
+@prueba("filtro", "Imagen de 262.144 píxeles de ancho y 64 de alto.")
+def imagen_muy_ancha(r, a, b):
+    return b, [a, med(a, b)], lambda: pag(R(a) + "200 0 0 200 0 0 cm /I Do", "/XObject << /I 5 0 R >>", [I(zlib.compress(bytes(b) * (262144 * 64), 9), 262144, 64)])
+
+
+@prueba("transparencia", "Letra translúcida, rellena con un mosaico de rayas y recortada: cada raya, en su sitio.", 3, zonas=[(x, 60, x + 6, 140) for x in (42, 62, 102, 142)])
+def letra_mosaico_recortada(r, a, b, c):
+    return b, [c, a, med(b, c)], lambda: pag(R(a) + "q 33 33 130 130 re W n /A gs " + PAT + "BT /F1 200 Tf (A) Tj ET Q",
+                                             gs(A="/ca .99") + "/Pattern << /P 5 0 R >> /Font << /F1 6 0 R >>",
+                                             [T(R(b, 0, 0, 10, 20) + R(c, 10, 0, 10, 20), "0 0 20 20", 20, 20), *_caja_ttf(6)])
+
+
+def _jpeg_enorme(c, ancho, alto):
+    """Un JPEG 4:4:4 de un solo color: una fila de bloques entre dos marcas de reinicio, repetida hasta llenar el alto."""
+    y, cb, cr = (sum(k * v for k, v in zip(f, c)) + s for f, s in (((0.299, 0.587, 0.114), -128), ((-0.168736, -0.331264, 0.5), 0), ((0.5, -0.418688, -0.081312), 0)))
+    bloque = lambda v, q: C._bloque(round(8 * v / q))
+    n = ancho // 8
+    d = C.jpeg_baseline(ancho, 16, [(1, 1, 1, 0, 0), (2, 1, 1, 1, 1), (3, 1, 1, 1, 1)],
+                        [[[bloque(y, C._JPEG_QL[0])], [bloque(cb, C._JPEG_QC[0])], [bloque(cr, C._JPEG_QC[0])]]] * (2 * n), n)
+    i = d.index(b"\xff\xda")
+    i += 2 + struct.unpack(">H", d[i + 2:i + 4])[0]
+    fila = d[i:d.index(b"\xff\xd0", i)]
+    sof = d.index(b"\xff\xc0") + 5
+    return d[:sof] + struct.pack(">H", alto) + d[sof + 2:i] + b"".join(
+        fila + (bytes([255, 0xD0 + k % 8]) if k < alto // 8 - 1 else b"") for k in range(alto // 8)) + b"\xff\xd9"
+
+
+@prueba("filtro", "JPEG de 6.000 por 4.000 sin submuestrear el color (4:4:4).")
+def jpeg_444_grande(r, a, b):
+    return b, [a, med(a, b)], lambda: pag(R(a) + "200 0 0 200 0 0 cm /I Do", "/XObject << /I 5 0 R >>", [
+        st(_jpeg_enorme(b, 6000, 4000), "/Type /XObject /Subtype /Image /Width 6000 /Height 4000 /BitsPerComponent 8 /ColorSpace /DeviceRGB /Filter /DCTDecode")])
+
+
+# --- pdfcer 0.209.0 (213), Nova 0.7.0 (217) y pedefeitor 0.1.0-rc.4 (225)
+@prueba("color", "Texto en CMYK con sobreimpresión (`/OPM 1`) puesta dentro de BT, en un documento con perfil de salida CMYK: se ve.", zonas=[(95, 70, 105, 130)])
+def texto_opm_perfil(r, a, b):
+    """(pdfcer 0.209.0: no pinta el objeto de texto.) El negro va a medias para que valga con perfil y sin él."""
+    oi = "/OutputIntents [<< /Type /OutputIntent /S /GTS_PDFX /OutputConditionIdentifier (Arena) /Info (Arena) /DestOutputProfile 5 0 R >>]"
+    return mez(a, (24, 22, 23), 0.5), [a], lambda: pag(
+        R(a) + "BT 0 0 0 1 k /G gs /F1 160 Tf 77.76 50 Td (I) Tj ET", gs(G="/OP true /op true /OPM 1 /ca .5") + _NEGRITA, [st(_icc_cmyk(), "/N 4", True)],
+        extra={1: _b("<< /Type /Catalog /Pages 2 0 R %s >>" % oi)})
+
+
+@prueba("transparencia", "Dos letras translúcidas en el mismo sitio, la segunda en espejo: en el mismo texto cuentan una vez, y no se anulan.")
+def letras_espejadas(r, a, b):
+    return med(a, b), [a, b, mez(a, b, 0.75)], lambda: pag(
+        R(a) + "/A gs " + rgb(b) + " rg BT /F1 200 Tf (A) Tj -1 0 0 1 200 0 Tm (A) Tj ET", gs(A="/ca .5") + "/Font << /F1 5 0 R >>", _caja_ttf(5))
+
+
+@prueba("fuente", "Cinco mil letras Type3 pequeñas, translúcidas y con un `/FontBBox` descomunal.")
+def type3_caja_enorme(r, a, b):
+    return med(a, b), [a, b], lambda: pag(
+        R(a) + "/A gs " + rgb(b) + " rg BT /F1 3 Tf 3 TL 0 198 Td " + "(%s) Tj T* " % ("A" * 67) * 67 + "ET", gs(A="/ca .5") + "/Font << /F1 5 0 R >>",
+        _t3("1000 0 d0 0 0 1000 1000 re f", "-9000000 -9000000 9000000 9000000"))
+
+
+_TOUNICODE = """/CIDInit /ProcSet findresource begin
+12 dict begin
+begincmap
+/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def
+/CMapName /Adobe-Identity-UCS def
+/CMapType 2 def
+1 begincodespacerange
+<00> <FF>
+endcodespacerange
+1 beginbfrange
+<41> <5A> <0041>
+endbfrange
+endcmap
+CMapName currentdict /CMap defineresource pop
+end
+end"""
+
+
+@prueba("fuente", "Letra estándar con el `/ToUnicode` de siempre, cuya cabecera lleva un diccionario.", zonas=[(95, 70, 105, 130)])
+def tounicode_cabecera(r, a, b):
+    """(pedefeitor 0.1.0-rc.4: no acaba nunca, y le pasa con uno de cada diez PDFs corrientes.)"""
+    return b, [a], lambda: pag(R(a) + rgb(b) + " rg BT /F1 160 Tf 77.76 50 Td (I) Tj ET", "/Font << /F1 %s >>" % (HELV % "-Bold").replace(">>", "/ToUnicode 5 0 R >>"), [st(_TOUNICODE)])
+
+
+# --- GraimitoPDF 0.1.8 (229) y Solstice 0.15.0 (230), leídas antes de medirlos
+@prueba("estructura", "Un mosaico dentro de otro; el de dentro, macizo con un agujero.", zonas=[(98, 98, 102, 102)])
+def mosaico_agujero_dentro(r, a, b):
+    """Al agrandarlo diez veces, el agujero ocupa el centro de la página."""
+    return b, [a], lambda: pag(PAT + "0 0 200 200 re f", "/Pattern << /P 5 0 R >>", [
+        _b(T(R(b) + PAT + "0 0 200 200 re f", "0 0 200 200", 200, 200, "/Pattern << /P 6 0 R >>", "/Matrix [10 0 0 10 -904 -904] ")),
+        T(rgb(a) + " rg 0 0 200 200 re 100.1 100.1 .6 .6 re f*", "0 0 200 200", 200, 200)])
+
+
+@prueba("transparencia", "Grupo aislado en CMYK: cian en Screen sobre negro es blanco, porque en CMYK se funde al revés que en RGB.")
+def screen_en_cmyk(r, a, b):
+    """§11.3.5.1: los colores sustractivos se funden con sus complementos. El grupo va a medias sobre el fondo."""
+    return med(a, (255,) * 3), [med(a, (0, 174, 239)), med(a, (0, 0, 0)), a], lambda: pag(R(a) + "/A gs /F Do", gs(A="/ca .5") + "/XObject << /F 5 0 R >>", [
+        F("0 0 0 1 k 0 0 200 200 re f /S gs 1 0 0 0 k 0 0 200 200 re f", "/Group << /S /Transparency /I true /CS /DeviceCMYK >> ", gs(S="/BM /Screen"))])
+
+
+@prueba("estructura", "Un mosaico de paso 1 con la celda de 100 por 100: media columna la pone una copia y la otra media, otra de cien pasos más allá.", 3, contraste=(70, 95))
+def mosaico_cien_copias(r, b, c, a):
+    return med(b, c), [b, c, med(a, b), med(a, c)], lambda: pag(R(a) + PAT + "45 45 110 110 re f", "/Pattern << /P 5 0 R >>", [
+        T(PAT + "0 0 .5 1 re f " + R(c, 99.5, 99, 0.5, 1), "0 0 100 100", 1, 1, "/Pattern << /P 6 0 R >>"), T(R(b, 0, 0, 10, 10), "0 0 10 10", 10, 10)])
+
+
+@prueba("fuente", "Letra Type3 que pone su propia opacidad: dentro manda la suya.")
+def type3_opacidad_propia(r, a, b):
+    return b, [a, med(a, b)], lambda: pag(R(a) + "/A gs BT /F1 200 Tf (A) Tj ET", gs(A="/ca .5") + "/Font << /F1 5 0 R >>",
+                                          _t3("1000 0 d0 /O gs %s rg 0 0 1000 1000 re f" % rgb(b), res=gs(O="/ca 1")))
+
+
+@prueba("estructura", "Un trazo de guiones finísimos con una línea larga y diez mil cortas: la larga sale a medias.", zonas=[(50, 92, 150, 108)], contraste=(70, 250))
+def guiones_mezclados(r, a, b):
+    return med(a, b), [a], lambda: pag(R(a) + rgb(b) + " RG [.01 .01] 0 d 20 w 0 100 m 200 100 l " + "".join(
+        "%d %.3f m %.2f %.3f l " % (i % 200, 20 + i // 200 * 0.01, i % 200 + 0.01, 20 + i // 200 * 0.01) for i in range(10000)) + "S"), b
+
+
+@prueba("estructura", "Un Form que dibuja doscientas mil veces otro y, al final, uno que lo tapa.")
+def forms_doscientos_mil(r, a, b):
+    return b, [a], lambda: pag(R(a) + "/A Do", "/XObject << /A 5 0 R >>", [
+        F("/B Do " * 200000 + "/C Do", "", "/XObject << /B 6 0 R /C 7 0 R >>", z=True), F(R(a, 98, 98, 4, 4)), F(R(b))])
+
+
+@prueba("estructura", "Mil quinientos recortes con forma de estrella, cada uno en su `q`, todos dentro de otro.", zonas=[(50, 50, 150, 150)])
+def recortes_estrella(r, a, b):
+    def estrella(radio, n=700):
+        p = [(100 + radio * (1 - 0.1 * (i % 2)) * math.cos(i * math.pi / n), 100 + radio * (1 - 0.1 * (i % 2)) * math.sin(i * math.pi / n)) for i in range(2 * n)]
+        return "%.3f %.3f m " % p[0] + "".join("%.3f %.3f l " % q for q in p[1:]) + "h W n "
+    return b, [a, med(a, b)], lambda: pag(R(a) + "q " + estrella(98) + "".join("q " + estrella(88 + i % 7) + R(b) + "Q " for i in range(1500)) + "Q", z=True)
+
+
+@prueba("fuente", "Medio millón de objetos de texto vacíos y, después, un cuadro.")
+def textos_vacios(r, a, b):
+    return b, [a], lambda: pag(R(a) + "BT ET " * 500000 + R(b), z=True)

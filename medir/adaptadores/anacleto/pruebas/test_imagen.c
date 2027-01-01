@@ -9,6 +9,8 @@
 #include "imagen.h"
 
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
 static int fallos;
 static int comprobaciones;
@@ -65,6 +67,12 @@ static uint8_t *copiar_datos(const uint8_t *p, size_t n) {
     uint8_t *c = a_malloc(n);
     if (c) memcpy(c, p, n);
     return c;
+}
+
+AEstado pdf_imagen_fuente_def(PdfDoc *d, const PdfObj *obj, FuenteImagen *f,
+                              const PdfObj *const def_cs[3]) {
+    (void)def_cs;
+    return pdf_imagen_fuente(d, obj, f);
 }
 
 AEstado pdf_imagen_fuente(PdfDoc *d, const PdfObj *obj, FuenteImagen *f) {
@@ -1360,6 +1368,108 @@ static void prueba_matte_callback(void) {
     imagen_reducida_liberar(&im);
 }
 
+// Imagen de 0,25 px de alto: §10.6.5, el píxel tocado se pinta entero.
+static void prueba_imagen_fina(void) {
+    uint8_t rojo[12] = {255, 0, 0, 255, 0, 0, 255, 0, 0, 255, 0, 0};
+    ImagenReducida im = {2, 2, rojo, NULL};
+    Lienzo *l = lienzo_nuevo(8, 8);
+    const uint8_t *d;
+    int paso, y, x, pintados = 0;
+    COMPROBAR(l != NULL);
+    if (!l) return;
+    // Alto 0,25 px, de y=3,00 a y=3,25; ancho 4 px.
+    Matriz m = {4.0, 0.0, 0.0, -0.25, 1.0, 3.25};
+    COMPROBAR(imagen_dibujar_reducida(&im, l, m, rect_vacio()) == A_OK);
+    d = lienzo_datos(l);
+    paso = lienzo_paso(l);
+    for (y = 0; y < 8; y++) {
+        for (x = 0; x < 8; x++) {
+            int a = d[y * paso + x * 4 + 3];
+            if (a) {
+                pintados++;
+                COMPROBAR(a == 255);
+                COMPROBAR_IGUAL(d[y * paso + x * 4 + 0], 255);
+                COMPROBAR_IGUAL(d[y * paso + x * 4 + 1], 0);
+            }
+        }
+    }
+    COMPROBAR(pintados >= 4);
+    // Varias tiras apiladas cubren una banda opaca, no un destenido.
+    lienzo_borrar(l);
+    for (int i = 0; i < 16; i++) {
+        Matriz mi = {4.0, 0.0, 0.0, -0.25, 1.0, 3.0 + (i + 1) * 0.25};
+        COMPROBAR(imagen_dibujar_reducida(&im, l, mi, rect_vacio()) == A_OK);
+    }
+    d = lienzo_datos(l);
+    COMPROBAR_IGUAL(d[4 * paso + 2 * 4 + 0], 255);
+    COMPROBAR_IGUAL(d[4 * paso + 2 * 4 + 3], 255);
+    lienzo_libre(l);
+
+    // Decodificar pidiendo 1 px de alto no tira una fuente 2x2.
+    {
+        static const uint8_t px[12] = {10, 20, 30, 40, 50, 60, 70, 80, 90, 11, 22, 33};
+        FuenteImagen f = fuente(2, 2, 8, IM_ESPACIO_RGB, 3, px, sizeof px);
+        ImagenReducida out = {0};
+        COMPROBAR(imagen_decodificar(&f, 4, 1, &out) == A_OK);
+        COMPROBAR(out.alto >= 1 && out.rgb != NULL);
+        imagen_reducida_liberar(&out);
+    }
+}
+
+// Ampliar por bilineal: 2x2 a 8x8, esquinas y centro coherentes, y dos pasadas iguales.
+static void prueba_ampliar_bilineal(void) {
+    uint8_t cuadro[12] = {255, 0, 0, 0, 255, 0, 0, 0, 255, 255, 255, 255};
+    ImagenReducida im = {2, 2, cuadro, NULL};
+    Lienzo *a = lienzo_nuevo(8, 8);
+    Lienzo *b = lienzo_nuevo(8, 8);
+    Matriz m = {8.0, 0.0, 0.0, -8.0, 0.0, 8.0};
+    COMPROBAR(a && b);
+    if (!a || !b) {
+        lienzo_libre(a);
+        lienzo_libre(b);
+        return;
+    }
+    COMPROBAR(imagen_dibujar_reducida(&im, a, m, rect_vacio()) == A_OK);
+    COMPROBAR(imagen_dibujar_reducida(&im, b, m, rect_vacio()) == A_OK);
+    COMPROBAR(memcmp(lienzo_datos(a), lienzo_datos(b), (size_t)lienzo_paso(a) * 8u) == 0);
+    {
+        const uint8_t *d = lienzo_datos(a);
+        int paso = lienzo_paso(a);
+        COMPROBAR(d[0] > 200 && d[3] == 255);  // esquina superior izquierda, rojo
+        COMPROBAR(d[7 * paso + 7 * 4 + 3] == 255);
+    }
+    lienzo_libre(a);
+    lienzo_libre(b);
+
+    // Camino paralelo de ampliación (>= 65536 px).
+    {
+        const int sw = 80, sh = 80, dw = 320, dh = 320;
+        uint8_t *pix = malloc((size_t)sw * (size_t)sh * 3u);
+        Lienzo *la = lienzo_nuevo(dw, dh);
+        Lienzo *lb = lienzo_nuevo(dw, dh);
+        COMPROBAR(pix && la && lb);
+        if (pix && la && lb) {
+            ImagenReducida imu;
+            Matriz mb = {(double)dw, 0.0, 0.0, -(double)dh, 0.0, (double)dh};
+            for (int y = 0; y < sh; y++)
+                for (int x = 0; x < sw; x++) {
+                    size_t i = ((size_t)y * (size_t)sw + (size_t)x) * 3u;
+                    pix[i] = (uint8_t)x;
+                    pix[i + 1] = (uint8_t)y;
+                    pix[i + 2] = (uint8_t)(x ^ y);
+                }
+            imu = (ImagenReducida){sw, sh, pix, NULL};
+            COMPROBAR(imagen_dibujar_reducida(&imu, la, mb, rect_vacio()) == A_OK);
+            COMPROBAR(imagen_dibujar_reducida(&imu, lb, mb, rect_vacio()) == A_OK);
+            COMPROBAR(memcmp(lienzo_datos(la), lienzo_datos(lb),
+                             (size_t)lienzo_paso(la) * (size_t)dh) == 0);
+        }
+        free(pix);
+        lienzo_libre(la);
+        lienzo_libre(lb);
+    }
+}
+
 int main(void) {
     prueba_gris();
     prueba_bpc();
@@ -1390,6 +1500,8 @@ int main(void) {
     prueba_dibujo_alfa();
     prueba_dibujo_repetido();
     prueba_borde_fraccional_y_caja();
+    prueba_imagen_fina();
+    prueba_ampliar_bilineal();
 #ifdef ANACLETO_PRUEBAS
     prueba_neon_escalar();
 #endif

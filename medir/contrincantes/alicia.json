@@ -1,0 +1,8 @@
+{
+  "id": "alicia",
+  "orden": 99,
+  "nota": "motor propio en Rust, sin dependencias",
+  "autor": "Naxomiun",
+  "repo": "https://github.com/Naxomiun/alicia",
+  "comando": "estandar"
+}

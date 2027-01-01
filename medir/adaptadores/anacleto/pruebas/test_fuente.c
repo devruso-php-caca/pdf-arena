@@ -1392,6 +1392,184 @@ static void prueba_g_digits_cff_enc_y_subr_endchar(void) {
     }
 }
 
+static void prueba_regresion_afii_post_t2_t1_fi_fl(void) {
+    // 1. Nombres cirílicos Adobe Glyph List (afii10017..afii10097).
+    comprueba(nombre_glifo_a_unicode("afii10017") == 0x0410, "AGL afii10017 -> А");
+    comprueba(nombre_glifo_a_unicode("afii10023") == 0x0401, "AGL afii10023 -> Ё");
+    comprueba(nombre_glifo_a_unicode("afii10049") == 0x042F, "AGL afii10049 -> Я");
+    comprueba(nombre_glifo_a_unicode("afii10065") == 0x0430, "AGL afii10065 -> а");
+    comprueba(nombre_glifo_a_unicode("afii10071") == 0x0451, "AGL afii10071 -> ё");
+    comprueba(nombre_glifo_a_unicode("afii10097") == 0x044F, "AGL afii10097 -> я");
+    comprueba(nombre_glifo_a_unicode("afii10050") == -1, "AGL afii10050 fuera de subconjunto");
+
+    // 2. Anchos AFM exactos para fi/fl en fuentes estándar 14 (no caer en ®/¯).
+    casi_igual(fuente_std14_ancho(0, 174, 0xFB01), 0.500, 1e-9, "Helvetica fi AFM");
+    casi_igual(fuente_std14_ancho(0, 175, 0xFB02), 0.500, 1e-9, "Helvetica fl AFM");
+    casi_igual(fuente_std14_ancho(1, 174, 0xFB01), 0.611, 1e-9, "Helvetica-Bold fi AFM");
+    casi_igual(fuente_std14_ancho(4, 174, 0xFB01), 0.556, 1e-9, "Times-Roman fi AFM");
+    casi_igual(fuente_std14_ancho(5, 175, 0xFB02), 0.556, 1e-9, "Times-Bold fl AFM");
+    casi_igual(fuente_std14_ancho(6, 174, 0xFB01), 0.500, 1e-9, "Times-Italic fi AFM");
+
+    // 3. TrueType sin cmap con tabla post v1.0 (0x00010000): GID 1 = ".null", GID 3 = "space", etc.
+    {
+        uint8_t head[54], hhea[36], maxp[6], hmtx[16], glyf[48], loca[10], post[32];
+        memset(head, 0, sizeof head);
+        pon_u16b(head + 18, 1000);
+        memset(hhea, 0, sizeof hhea);
+        pon_u16b(hhea + 4, 800);
+        pon_u16b(hhea + 6, (uint16_t)(int16_t)-200);
+        pon_u16b(hhea + 34, 4);
+        memset(maxp, 0, sizeof maxp);
+        pon_u16b(maxp + 4, 4);
+        memset(hmtx, 0, sizeof hmtx);
+        pon_u16b(hmtx + 0, 500);
+        pon_u16b(hmtx + 4, 500);
+        pon_u16b(hmtx + 8, 500);
+        pon_u16b(hmtx + 12, 600);
+        memset(glyf, 0, sizeof glyf);
+        pon_u16b(glyf + 0, 1);
+        pon_u16b(glyf + 10, 3);
+        glyf[14] = 0x01 | 0x10 | 0x20;
+        glyf[15] = 0x01 | 0x02 | 0x10 | 0x20;
+        glyf[16] = 0x01 | 0x04 | 0x10 | 0x20;
+        glyf[17] = 0x01 | 0x02 | 0x20;
+        glyf[18] = 150; glyf[19] = 150; glyf[20] = 150;
+        pon_u16b(loca + 0, 0);
+        pon_u16b(loca + 2, 0);
+        pon_u16b(loca + 4, 0);
+        pon_u16b(loca + 6, 0);
+        pon_u16b(loca + 8, 12);
+        memset(post, 0, sizeof post);
+        pon_u32b(post + 0, 0x00010000u);
+        TabSint tabs[7] = {
+            {"glyf", glyf, 24}, {"head", head, sizeof head}, {"hhea", hhea, sizeof hhea},
+            {"hmtx", hmtx, sizeof hmtx}, {"loca", loca, sizeof loca}, {"maxp", maxp, sizeof maxp},
+            {"post", post, sizeof post},
+        };
+        uint8_t buf[1024];
+        size_t n = arma_sfnt(buf, tabs, 7);
+        Fuente *f = fuente_ttf(buf, n);
+        comprueba(f != NULL, "TTF post v1.0 carga");
+        if (f) {
+            RutaGlifo g;
+            Rect c = rect_vacio();
+            comprueba(fuente_glifo_nombre(f, "space", &g, &c) == 1, "TTF post v1.0 space GID 3");
+            casi_igual(c.x1, 0.15, 1e-6, "TTF post v1.0 caja GID 3");
+            glifo_libre(&g);
+            fuente_libre(f);
+        }
+    }
+
+    // 4. Operadores Type 2 aritméticos / lógicos / almacenamiento / condicionales.
+    {
+        // (10 + 5) * 2 - 4 = 26 -> div by 2 = 13; put 0, get 0; rmoveto (0, 13); endchar
+        // 10=149, 5=144, add=12 10, 2=141, mul=12 24, 4=143, sub=12 11, 2=141, div=12 12,
+        // dup=12 27, 0=139, put=12 20, drop=12 18, 0=139, get=12 21, 139=0, exch=12 28,
+        // rmoveto=21, endchar=14
+        static const uint8_t t2_ops[] = {
+            149, 144, 12, 10, 141, 12, 24, 143, 12, 11, 141, 12, 12,
+            12, 27, 139, 12, 20, 12, 18, 139, 12, 21,
+            140, 140, 12, 3, 12, 5, 139, 12, 15,
+            12, 18, 139, 21, 14
+        };
+        comprueba(fuente_prueba_t2(t2_ops, sizeof t2_ops) == 0, "Type 2 ops aritmética/storage");
+    }
+
+    // 5. Type 1 con flex (OtherSubrs 1/2/0) y seac con sbx != 0.
+    {
+        // subr 0: 3 0 callothersubr pop pop setcurrentpoint return
+        static const uint8_t sub0[] = {142, 139, 12, 16, 12, 17, 12, 17, 12, 33, 11};
+        // subr 1: 0 1 callothersubr return
+        static const uint8_t sub1[] = {139, 140, 12, 16, 11};
+        // subr 2: 0 2 callothersubr return
+        static const uint8_t sub2[] = {139, 141, 12, 16, 11};
+        // /A: hsbw(50, 500); rmoveto(0,0); flex 7 pasos (ref + 2 cúbicas hasta x=250); close; endchar
+        // Paso 0: ref (100, 0) -> dx=100, dy=0
+        // Paso 1: c1 (50, 20) -> dx=-50, dy=20
+        // Paso 2: c2 (80, 40) -> dx=30, dy=20
+        // Paso 3: mid (150, 40) -> dx=70, dy=0
+        // Paso 4: c3 (200, 40) -> dx=50, dy=0
+        // Paso 5: c4 (230, 20) -> dx=30, dy=-20
+        // Paso 6: end (250, 0) -> dx=20, dy=-20
+        // Finish: 50 250 0 0 callsubr
+        static const uint8_t cs_flex[] = {
+            189, 248, 136, 13,       // 50 500 hsbw
+            139, 139, 21,            // 0 0 rmoveto -> (50, 0)
+            140, 10,                 // 1 callsubr (begin flex)
+            239, 139, 21, 141, 10,   // ref (150, 0) -> (100, 0) rmoveto, 2 callsubr
+            89, 159, 21, 141, 10,    // c1 (-50, 20)
+            169, 159, 21, 141, 10,   // c2 (30, 20)
+            209, 139, 21, 141, 10,   // mid (70, 0)
+            189, 139, 21, 141, 10,   // c3 (50, 0)
+            169, 119, 21, 141, 10,   // c4 (30, -20)
+            159, 119, 21, 141, 10,   // end (20, -20) -> (300, 0)
+            189, 247, 192, 139, 139, 10, // 50 300 0 0 callsubr
+            139, 189, 5,             // 0 50 rlineto -> (300, 50) si X/Y no están invertidos
+            9, 14
+        };
+        uint8_t s0[16], s1[16], s2[16], nd[16], af[96];
+        memcpy(s0, "\x01\x02\x03\x04", 4); memcpy(s0 + 4, sub0, sizeof sub0); t1_cifra(s0, 4 + sizeof sub0, 4330);
+        memcpy(s1, "\x01\x02\x03\x04", 4); memcpy(s1 + 4, sub1, sizeof sub1); t1_cifra(s1, 4 + sizeof sub1, 4330);
+        memcpy(s2, "\x01\x02\x03\x04", 4); memcpy(s2 + 4, sub2, sizeof sub2); t1_cifra(s2, 4 + sizeof sub2, 4330);
+        static const uint8_t cs_nd[] = {139, 248, 136, 13, 14};
+        memcpy(nd, "\x01\x02\x03\x04", 4); memcpy(nd + 4, cs_nd, sizeof cs_nd); t1_cifra(nd, 4 + sizeof cs_nd, 4330);
+        memcpy(af, "\x01\x02\x03\x04", 4); memcpy(af + 4, cs_flex, sizeof cs_flex); t1_cifra(af, 4 + sizeof cs_flex, 4330);
+
+        char priv[1024];
+        int np = snprintf(priv, sizeof priv,
+                          "xxxxdup /Private 8 dict dup begin\n/lenIV 4 def\n/Subrs 3 array\n");
+        np += snprintf(priv + np, sizeof priv - (size_t)np, "dup 0 %zu RD ", 4 + sizeof sub0);
+        memcpy(priv + np, s0, 4 + sizeof sub0); np += (int)(4 + sizeof sub0);
+        np += snprintf(priv + np, sizeof priv - (size_t)np, " ND\ndup 1 %zu RD ", 4 + sizeof sub1);
+        memcpy(priv + np, s1, 4 + sizeof sub1); np += (int)(4 + sizeof sub1);
+        np += snprintf(priv + np, sizeof priv - (size_t)np, " ND\ndup 2 %zu RD ", 4 + sizeof sub2);
+        memcpy(priv + np, s2, 4 + sizeof sub2); np += (int)(4 + sizeof sub2);
+        np += snprintf(priv + np, sizeof priv - (size_t)np,
+                       " ND\n/CharStrings 2 dict dup begin\n/.notdef %zu RD ", 4 + sizeof cs_nd);
+        memcpy(priv + np, nd, 4 + sizeof cs_nd); np += (int)(4 + sizeof cs_nd);
+        np += snprintf(priv + np, sizeof priv - (size_t)np, " ND\n/A %zu RD ", 4 + sizeof cs_flex);
+        memcpy(priv + np, af, 4 + sizeof cs_flex); np += (int)(4 + sizeof cs_flex);
+        np += snprintf(priv + np, sizeof priv - (size_t)np, " ND\nend\nend\n");
+
+        uint8_t eexec[1024];
+        memcpy(eexec, priv, (size_t)np);
+        t1_cifra(eexec, (size_t)np, 55665);
+
+        uint8_t t1buf[2560];
+        int nc = snprintf((char *)t1buf, sizeof t1buf,
+                          "%%!PS-AdobeFont-1.0: FlexTest\n"
+                          "/FontMatrix [0.001 0 0 0.001 0 0] def\n"
+                          "currentfile eexec\n");
+        static const char hexd[] = "0123456789ABCDEF";
+        for (int i = 0; i < np; i++) {
+            t1buf[nc + 2 * i] = (uint8_t)hexd[eexec[i] >> 4];
+            t1buf[nc + 2 * i + 1] = (uint8_t)hexd[eexec[i] & 15];
+        }
+        Fuente *ft1 = fuente_type1(t1buf, (size_t)nc + (size_t)np * 2);
+        comprueba(ft1 != NULL, "Type 1 flex carga");
+        if (ft1) {
+            RutaGlifo g;
+            Rect c = rect_vacio();
+            comprueba(fuente_glifo_nombre(ft1, "A", &g, &c) == 1, "Type 1 flex dibuja");
+            // Exactamente 1 MOVER, 2 CURVA, 1 LINEA, 1 CERRAR (sin saltos ni cierres extra).
+            int nm = 0, nc2 = 0, nl = 0, ncl = 0;
+            for (size_t i = 0; i < g.n; i++) {
+                if (g.segmentos[i].tipo == GLIFO_MOVER) nm++;
+                else if (g.segmentos[i].tipo == GLIFO_CURVA) nc2++;
+                else if (g.segmentos[i].tipo == GLIFO_LINEA) nl++;
+                else if (g.segmentos[i].tipo == GLIFO_CERRAR) ncl++;
+            }
+            comprueba(nm == 1 && nc2 == 2 && nl == 1 && ncl == 1,
+                      "Type 1 flex segmentos exactos");
+            casi_igual(c.x0, 0.05, 1e-6, "Type 1 flex x0");
+            casi_igual(c.x1, 0.30, 1e-6, "Type 1 flex x1 (setcurrentpoint sin invertir X/Y)");
+            casi_igual(c.y1, 0.05, 1e-6, "Type 1 flex y1");
+            glifo_libre(&g);
+            fuente_libre(ft1);
+        }
+    }
+}
+
 int main(void) {
     prueba_rutas();
     prueba_codificaciones();
@@ -1411,6 +1589,7 @@ int main(void) {
     prueba_post_y_macroman_cmap();
     prueba_agl_y_ttc();
     prueba_g_digits_cff_enc_y_subr_endchar();
+    prueba_regresion_afii_post_t2_t1_fi_fl();
     prueba_incrustada();
     if (fallos) {
         fprintf(stderr, "%d fallo(s)\n", fallos);
