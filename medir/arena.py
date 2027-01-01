@@ -140,8 +140,8 @@ GRAIMITO_TAG = 'v0.1.7'
 TIZONA_TAG = 'v0.1.3'
 # Commit de PelicanoPDF que se compila (ver compilar), la 0.6.1; su binario `pelicanopdf` ya es el adaptador.
 PELICANOPDF_COMMIT = '3e537c40ce96a9783191c5be0d73cfdb896c4967'
-# Commit de Azahar que se compila (ver compilar), la 0.4.2.
-AZAHAR_COMMIT = 'bb19ecade268b6b06016ff7cc84ce31a229b4597'
+# Commit de Azahar que se compila (ver compilar), la 0.4.3.
+AZAHAR_COMMIT = '2330486c62a8098b4bc111cd4e8013c6b43b40d0'
 # Etiqueta de Nova que se compila (ver compilar), commit 429c822; su binario `nova` ya es el adaptador.
 NOVA_TAG = 'v0.7.0'
 # Etiqueta de ALICIA que se compila (ver compilar), commit 2013095; su binario `alicia` ya es el adaptador.
