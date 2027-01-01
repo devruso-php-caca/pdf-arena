@@ -126,7 +126,7 @@ COLIBRI_COMMIT = 'ed26b2a2f8f039cbdeac77f7df0fc2092b3d640827a89c1531bb702459e349
 # Commit de pedefeitor (v0.1.0-rc.1) que se compila (ver compilar); repositorio git en SHA-256.
 PEDEFEITOR_COMMIT = '2695850144cb18baab0be84e0c6be9d92ed48144df97b41c173f429e573bd179'
 # Etiqueta de Fiuu-Boom que se compila (ver compilar).
-FIUUBOOM_TAG = 'v0.10.0'
+FIUUBOOM_TAG = 'v0.11.0'
 # Etiqueta de H1st0ry PDF que se compila (ver compilar), commit ce33bbb; su binario `h1st0ry` ya es el adaptador.
 H1ST0RY_TAG = 'v0.1.13'
 # Linze (antes Lince; el id y el repositorio siguen siendo `lince`): cargo install descarga el adaptador y el motor de la misma revisión.
