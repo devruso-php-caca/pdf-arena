@@ -1,0 +1,8 @@
+{
+  "id": "jina",
+  "orden": 99,
+  "nota": "motor propio en Rust + AVX2/NEON sin crates externos",
+  "autor": "Space-Scofield",
+  "repo": "https://github.com/Space-Scofield/Jina",
+  "comando": "estandar"
+}
