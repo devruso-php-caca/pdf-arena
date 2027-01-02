@@ -6,6 +6,6 @@
   "repo": "https://github.com/kudedev/centollo-pdf",
   "comando": "estandar",
   "parientes": [
-    {"de": "hayro", "tipo": "piezas", "que": "adaptaciones locales de los decodificadores CCITT, JBIG2 y JPEG 2000. Antes de la versión 1.0, Hayro también era su motor", "prueba": "https://github.com/kudedev/centollo-pdf/blob/c0abb8c8acb5f0e63898ce4a91a32b6514752f2a/NOTICE"}
+    {"de": "hayro", "tipo": "piezas", "que": "adaptaciones locales de los decodificadores CCITT, JBIG2 y JPEG 2000. Antes de la versión 1.0, Hayro también era su motor", "prueba": "https://github.com/kudedev/centollo-pdf/blob/f458437a7d3dced31cb7f0c2a721ba0241614bb3/NOTICE"}
   ]
 }
