@@ -16,6 +16,7 @@ int main(int argc, char **argv) {
     lp_context_options opciones;
     lp_context_options_init(&opciones);
     opciones.font_dir = LAMINA_FUENTES;  // hilos: todos los núcleos (lo que hace el motor por defecto)
+    opciones.system_fonts = 1;           // fuentes no incrustadas: la misma instalada en el sistema, si la hay
     lp_context *ctx = NULL;
     if (lp_context_create(&opciones, &ctx) != LP_OK) { evento_error("abrir", 0, lp_error_message()); return 1; }
 

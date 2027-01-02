@@ -9,7 +9,7 @@ cmake_minimum_required(VERSION 3.24)
 project(arena_laminapdf C CXX)
 
 set(LAMINAPDF_GIT https://github.com/SecureCMD/laminapdf.git CACHE STRING "Repositorio de LeyendaPDF")
-set(LAMINAPDF_REF v0.11.1 CACHE STRING "Etiqueta o commit de LeyendaPDF")
+set(LAMINAPDF_REF v0.11.7 CACHE STRING "Etiqueta o commit de LeyendaPDF")
 set(LAMINAPDF_FUENTE "" CACHE PATH "Código local de LeyendaPDF (en lugar de descargarlo)")
 
 include(FetchContent)
